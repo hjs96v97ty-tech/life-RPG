@@ -1,6 +1,15 @@
-const STORAGE_KEY = "life_rpg_save_v2";
+const STORAGE_KEY = "life_rpg_save_v3";
+const DAILY_LOGIN_XP = 10;
 
-// Lista Paesi e Fusi Orari IANA
+const STREAK_MILESTONES = [
+  { days: 3, emblem: "🔥", it: "Il Costante", en: "The Steady" },
+  { days: 10, emblem: "⚡", it: "L'Inarrestabile", en: "The Unstoppable" },
+  { days: 30, emblem: "🛡️", it: "Veterano della Routine", en: "Routine Veteran" },
+  { days: 100, emblem: "⏳", it: "Guardiano del Tempo", en: "Timekeeper" },
+  { days: 200, emblem: "🏛️", it: "Titano della Disciplina", en: "Discipline Titan" },
+  { days: 300, emblem: "👑", it: "Leggenda Vivente", en: "Living Legend" }
+];
+
 const TIMEZONES = [
   { id: "Europe/Rome", label: "🇮🇹 Italia / Roma (CET)" },
   { id: "Europe/London", label: "🇬🇧 Regno Unito / Londra (GMT)" },
@@ -17,7 +26,6 @@ const TIMEZONES = [
   { id: "Australia/Sydney", label: "🇦🇺 Australia / Sydney (AEST)" }
 ];
 
-// Dizionario multilingua (IT / EN)
 const I18N = {
   it: {
     onb_subtitle: "Trasforma la tua vita quotidiana in un'avventura.",
@@ -97,7 +105,14 @@ const I18N = {
     shop_coins: "monete",
     shop_redeem: "Riscatta Ricompensa",
     shop_insufficient: "Monete insufficienti",
-    toast_new_day: "🌅 Nuovo giorno rilevato! Missioni giornaliere resettate automaticamente.",
+    streak_day_one: "giorno",
+    streak_day_many: "giorni",
+    honors_label: "Onorificenze:",
+    no_honor_equipped: "Nessun soprannome",
+    milestone_heading: "Traguardo di Serie Sbloccato!",
+    milestone_desc: "Hai mantenuto la tua fiamma accesa! Ecco il tuo nuovo soprannome d'onorificenza:",
+    milestone_btn: "✨ Fantastico!",
+    toast_daily_bonus: "🔥 Nuovo giorno! +{xp} XP bonus accesso (Serie: {streak})",
     toast_settings_saved: "✅ Impostazioni aggiornate!",
     confirm_reset: "Vuoi davvero cancellare tutti i progressi e ricreare il personaggio?"
   },
@@ -179,7 +194,14 @@ const I18N = {
     shop_coins: "coins",
     shop_redeem: "Redeem Reward",
     shop_insufficient: "Not enough coins",
-    toast_new_day: "🌅 New day detected! Daily quests automatically reset.",
+    streak_day_one: "day",
+    streak_day_many: "days",
+    honors_label: "Honorifics:",
+    no_honor_equipped: "No title",
+    milestone_heading: "Streak Milestone Unlocked!",
+    milestone_desc: "You kept your flame burning! Here is your new honorific title:",
+    milestone_btn: "✨ Awesome!",
+    toast_daily_bonus: "🔥 New day! +{xp} daily login XP (Streak: {streak})",
     toast_settings_saved: "✅ Settings updated!",
     confirm_reset: "Do you really want to erase all progress and recreate your character?"
   }
@@ -254,10 +276,10 @@ const STAT_ICONS = {
 
 let state = null;
 let clockInterval = null;
+let pendingMilestones = [];
 
-// --- GESTIONE DATA & ORA REALE NEL FUSO ORARIO SCELTO ---
+// --- DATA, FUSO ORARIO & SERIE (STREAK) ---
 function getLocalDateKey(tz) {
-  // Restituisce YYYY-MM-DD nel fuso orario scelto (es. "2026-12-02")
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: tz,
     year: "numeric",
@@ -266,19 +288,98 @@ function getLocalDateKey(tz) {
   }).format(new Date());
 }
 
+function diffDaysBetweenKeys(prevKey, currKey) {
+  if (!prevKey || !currKey || prevKey === currKey) return 0;
+  const [y1, m1, d1] = prevKey.split("-").map(Number);
+  const [y2, m2, d2] = currKey.split("-").map(Number);
+  const utc1 = Date.UTC(y1, m1 - 1, d1);
+  const utc2 = Date.UTC(y2, m2 - 1, d2);
+  return Math.round((utc2 - utc1) / (1000 * 60 * 60 * 24));
+}
+
+function ensureStreakStructure() {
+  if (!state.streak) {
+    state.streak = {
+      count: 1,
+      unlockedMilestones: [],
+      equippedHonorific: null
+    };
+  }
+  if (!Array.isArray(state.streak.unlockedMilestones)) {
+    state.streak.unlockedMilestones = [];
+  }
+}
+
+function checkNewMilestones(previousStreak, currentStreak) {
+  STREAK_MILESTONES.forEach((m) => {
+    const alreadyUnlocked = state.streak.unlockedMilestones.includes(m.days);
+    if (!alreadyUnlocked && previousStreak < m.days && currentStreak >= m.days) {
+      state.streak.unlockedMilestones.push(m.days);
+      state.streak.equippedHonorific = m.days;
+      pendingMilestones.push(m);
+    }
+  });
+  if (pendingMilestones.length > 0) {
+    processNextMilestoneModal();
+  }
+}
+
+function processNextMilestoneModal() {
+  if (pendingMilestones.length === 0) return;
+  const m = pendingMilestones.shift();
+  const lang = state.character.lang || "it";
+  const dict = I18N[lang];
+  const honorName = lang === "en" ? m.en : m.it;
+
+  document.getElementById("milestone-emblem").textContent = m.emblem;
+  document.getElementById("milestone-days").textContent =
+    lang === "en" ? `${m.days}-DAY STREAK` : `SERIE DI ${m.days} GIORNI`;
+  document.getElementById("milestone-heading").textContent = dict.milestone_heading;
+  document.getElementById("milestone-desc").textContent = dict.milestone_desc;
+  document.getElementById("milestone-honor-name").textContent = `${m.emblem} «${honorName}»`;
+  document.getElementById("btn-close-milestone").textContent = dict.milestone_btn;
+  document.getElementById("milestone-modal").classList.remove("hidden");
+}
+
 function checkAutomaticDayRollover(notify = true) {
   if (!state || !state.character) return;
+  ensureStreakStructure();
+
   const tz = state.character.timezone || "Europe/Rome";
   const todayKey = getLocalDateKey(tz);
 
-  if (state.lastActiveDate !== todayKey) {
-    state.quests.forEach((q) => (q.completed = false));
+  if (!state.lastActiveDate) {
     state.lastActiveDate = todayKey;
     saveState();
-    renderQuests();
+    return;
+  }
+
+  if (state.lastActiveDate !== todayKey) {
+    const dayGap = diffDaysBetweenKeys(state.lastActiveDate, todayKey);
+    const prevStreak = state.streak.count || 0;
+
+    if (dayGap === 1) {
+      state.streak.count = prevStreak + 1;
+    } else {
+      state.streak.count = 1;
+    }
+
+    state.quests.forEach((q) => (q.completed = false));
+    state.lastActiveDate = todayKey;
+
+    // Bonus XP quotidiano automatico all'ingresso nel nuovo giorno
+    addXpAndCoins(DAILY_LOGIN_XP, "disciplina", false);
+    checkNewMilestones(prevStreak, state.streak.count);
+
+    saveState();
+    renderAll();
+
     if (notify) {
       const lang = state.character.lang || "it";
-      showToast(I18N[lang].toast_new_day);
+      const msg = I18N[lang].toast_daily_bonus
+        .replace("{xp}", DAILY_LOGIN_XP)
+        .replace("{streak}", state.streak.count);
+      showToast(msg);
     }
   }
 }
@@ -314,7 +415,6 @@ function startLiveClock() {
     document.getElementById("live-date").textContent = `📅 ${dateStr}`;
     document.getElementById("live-time").textContent = `${countryLabel} ${timeStr}`;
 
-    // Controlla ogni secondo se è scattata la mezzanotte nel paese scelto
     checkAutomaticDayRollover(true);
   };
 
@@ -324,8 +424,9 @@ function startLiveClock() {
 
 // --- INIZIALIZZAZIONE ---
 function populateTimezones() {
-  const selects = [document.getElementById("char-tz"), document.getElementById("set-tz")];
-  selects.forEach((sel) => {
+  const tzIds = ["char-tz", "set-tz"];
+  tzIds.forEach((id) => {
+    const sel = document.getElementById(id);
     if (!sel) return;
     sel.innerHTML = "";
     TIMEZONES.forEach((tz) => {
@@ -334,6 +435,7 @@ function populateTimezones() {
       opt.textContent = tz.label;
       sel.appendChild(opt);
     });
+    if (!sel.value) sel.value = "Europe/Rome";
   });
 }
 
@@ -348,7 +450,6 @@ function applyTranslations(lang) {
     }
   });
 
-  // Placeholder dinamici
   const phMap = {
     "new-quest-title": "ph_quest",
     "new-boss-title": "ph_boss",
@@ -368,27 +469,28 @@ function applyTranslations(lang) {
 
 function init() {
   populateTimezones();
+  bindEvents();
 
-  // Migrazione automatica se esiste un salvataggio della versione v1
-  const savedV2 = localStorage.getItem(STORAGE_KEY);
+  const savedV3 = localStorage.getItem(STORAGE_KEY);
+  const savedV2 = localStorage.getItem("life_rpg_save_v2");
   const savedV1 = localStorage.getItem("life_rpg_save_v1");
 
-  if (savedV2) {
-    state = JSON.parse(savedV2);
+  if (savedV3) {
+    state = JSON.parse(savedV3);
+    ensureStreakStructure();
     showApp();
-  } else if (savedV1) {
-    state = JSON.parse(savedV1);
-    state.character.lang = "it";
-    state.character.timezone = "Europe/Rome";
-    state.lastActiveDate = getLocalDateKey("Europe/Rome");
+  } else if (savedV2 || savedV1) {
+    state = JSON.parse(savedV2 || savedV1);
+    state.character.lang = state.character.lang || "it";
+    state.character.timezone = state.character.timezone || "Europe/Rome";
+    ensureStreakStructure();
     saveState();
     showApp();
   } else {
     applyTranslations("it");
+    document.getElementById("char-tz").value = "Europe/Rome";
     document.getElementById("onboarding-screen").classList.remove("hidden");
   }
-
-  bindEvents();
 }
 
 function saveState() {
@@ -398,7 +500,7 @@ function saveState() {
 function showApp() {
   document.getElementById("onboarding-screen").classList.add("hidden");
   document.getElementById("app-screen").classList.remove("hidden");
-  checkAutomaticDayRollover(false);
+  checkAutomaticDayRollover(true);
   renderAll();
   startLiveClock();
 }
@@ -423,7 +525,7 @@ function getXpNeeded(difficulty) {
   return 100;
 }
 
-function addXpAndCoins(xpAmount, statKey = null) {
+function addXpAndCoins(xpAmount, statKey = null, emitToast = true) {
   const lang = state.character.lang || "it";
   const dict = I18N[lang];
   const xpPerLevel = getXpNeeded(state.character.difficulty);
@@ -437,7 +539,7 @@ function addXpAndCoins(xpAmount, statKey = null) {
     if (state.statXp[statKey] >= 50) {
       state.statXp[statKey] -= 50;
       state.stats[statKey] += 1;
-      showToast(`⬆️ ${dict["stat_" + statKey]} -> ${state.stats[statKey]}!`);
+      if (emitToast) showToast(`⬆️ ${dict["stat_" + statKey]} -> ${state.stats[statKey]}!`);
     }
   }
 
@@ -449,10 +551,12 @@ function addXpAndCoins(xpAmount, statKey = null) {
     leveledUp = true;
   }
 
-  if (leveledUp) {
-    showToast(`🎉 LEVEL UP! Lv ${state.character.level} (${getTitleForLevel(state.character.level, lang)})!`);
-  } else {
-    showToast(`+${xpAmount} XP | +${earnedCoins} 🪙`);
+  if (emitToast) {
+    if (leveledUp) {
+      showToast(`🎉 LEVEL UP! Lv ${state.character.level} (${getTitleForLevel(state.character.level, lang)})!`);
+    } else {
+      showToast(`+${xpAmount} XP | +${earnedCoins} 🪙`);
+    }
   }
 
   saveState();
@@ -464,6 +568,7 @@ function renderAll() {
   const lang = state.character.lang || "it";
   applyTranslations(lang);
   renderHero();
+  renderStreakAndHonors();
   renderStats();
   renderQuests();
   renderBosses();
@@ -507,6 +612,62 @@ function renderHero() {
   } else {
     banner.classList.add("hidden");
   }
+}
+
+function renderStreakAndHonors() {
+  ensureStreakStructure();
+  const lang = state.character.lang || "it";
+  const dict = I18N[lang];
+  const count = state.streak.count || 1;
+
+  const flameEl = document.getElementById("streak-flame");
+  flameEl.className = "streak-flame";
+  if (count >= 30) flameEl.classList.add("tier-3");
+  else if (count >= 10) flameEl.classList.add("tier-2");
+  else if (count >= 3) flameEl.classList.add("tier-1");
+
+  document.getElementById("streak-count").textContent = count;
+  document.getElementById("streak-label").textContent =
+    count === 1 ? dict.streak_day_one : dict.streak_day_many;
+
+  // Soprannome equipaggiato accanto al nome
+  const honorEl = document.getElementById("display-honorific");
+  const equippedDays = state.streak.equippedHonorific;
+  const equippedObj = STREAK_MILESTONES.find((m) => m.days === equippedDays);
+  if (equippedObj && state.streak.unlockedMilestones.includes(equippedDays)) {
+    const titleStr = lang === "en" ? equippedObj.en : equippedObj.it;
+    honorEl.textContent = `${equippedObj.emblem} «${titleStr}»`;
+  } else {
+    honorEl.textContent = "";
+  }
+
+  // Barra traguardi 3, 10, 30, 100, 200, 300
+  const container = document.getElementById("honors-container");
+  container.innerHTML = `<span>${dict.honors_label}</span>`;
+
+  STREAK_MILESTONES.forEach((m) => {
+    const unlocked = state.streak.unlockedMilestones.includes(m.days);
+    const isEquipped = state.streak.equippedHonorific === m.days && unlocked;
+    const titleStr = lang === "en" ? m.en : m.it;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `honor-chip ${unlocked ? "unlocked" : ""} ${isEquipped ? "active-honor" : ""}`;
+    btn.textContent = unlocked ? `${m.emblem} ${titleStr} (${m.days}g)` : `🔒 ${m.days}g`;
+    btn.title = unlocked
+      ? (lang === "en" ? "Click to equip/unequip title" : "Clicca per equipaggiare/togliere il soprannome")
+      : (lang === "en" ? `Reach a ${m.days}-day streak to unlock` : `Raggiungi ${m.days} giorni di serie per sbloccare`);
+
+    if (unlocked) {
+      btn.addEventListener("click", () => {
+        state.streak.equippedHonorific = isEquipped ? null : m.days;
+        saveState();
+        renderStreakAndHonors();
+      });
+    }
+
+    container.appendChild(btn);
+  });
 }
 
 function renderStats() {
@@ -728,12 +889,15 @@ function populateSettingsForm() {
 
 // --- EVENTI & FORM ---
 function bindEvents() {
-  // Cambio lingua in tempo reale nell'onboarding
+  document.getElementById("btn-close-milestone").addEventListener("click", () => {
+    document.getElementById("milestone-modal").classList.add("hidden");
+    processNextMilestoneModal();
+  });
+
   document.getElementById("char-lang").addEventListener("change", (e) => {
     applyTranslations(e.target.value);
   });
 
-  // Creazione Personaggio
   document.getElementById("character-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const lang = document.getElementById("char-lang").value;
@@ -763,6 +927,11 @@ function bindEvents() {
         coins: 0,
         unspentStatPoints: 0
       },
+      streak: {
+        count: 1,
+        unlockedMilestones: [],
+        equippedHonorific: null
+      },
       lastActiveDate: getLocalDateKey(timezone),
       stats,
       statXp: { forza: 0, intelligenza: 0, disciplina: 0, salute: 0, energia: 0 },
@@ -776,7 +945,6 @@ function bindEvents() {
     showApp();
   });
 
-  // Salvataggio Impostazioni
   document.getElementById("settings-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const newLang = document.getElementById("set-lang").value;
@@ -795,7 +963,6 @@ function bindEvents() {
     showToast(I18N[newLang].toast_settings_saved);
   });
 
-  // Navigazione Tab
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -805,17 +972,24 @@ function bindEvents() {
     });
   });
 
-  // Reset Giornaliero Manuale (opzionale nelle impostazioni)
   document.getElementById("btn-force-reset-day").addEventListener("click", () => {
+    ensureStreakStructure();
     const tz = state.character.timezone || "Europe/Rome";
+    const prevStreak = state.streak.count || 0;
+    state.streak.count = prevStreak + 1;
     state.quests.forEach((q) => (q.completed = false));
     state.lastActiveDate = getLocalDateKey(tz);
+    addXpAndCoins(DAILY_LOGIN_XP, "disciplina", false);
+    checkNewMilestones(prevStreak, state.streak.count);
     saveState();
-    renderQuests();
-    showToast(I18N[state.character.lang || "it"].toast_new_day);
+    renderAll();
+    showToast(
+      I18N[state.character.lang || "it"].toast_daily_bonus
+        .replace("{xp}", DAILY_LOGIN_XP)
+        .replace("{streak}", state.streak.count)
+    );
   });
 
-  // Toggle Form Aggiunta
   document.getElementById("btn-toggle-quest-form").addEventListener("click", () => {
     document.getElementById("add-quest-form").classList.toggle("hidden");
   });
@@ -826,7 +1000,6 @@ function bindEvents() {
     document.getElementById("add-shop-form").classList.toggle("hidden");
   });
 
-  // Salva Nuova Missione
   document.getElementById("add-quest-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const title = document.getElementById("new-quest-title").value.trim();
@@ -840,7 +1013,6 @@ function bindEvents() {
     e.target.classList.add("hidden");
   });
 
-  // Salva Nuovo Boss
   document.getElementById("add-boss-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const title = document.getElementById("new-boss-title").value.trim();
@@ -854,7 +1026,6 @@ function bindEvents() {
     e.target.classList.add("hidden");
   });
 
-  // Salva Nuova Ricompensa
   document.getElementById("add-shop-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const title = document.getElementById("new-reward-title").value.trim();
@@ -867,7 +1038,6 @@ function bindEvents() {
     e.target.classList.add("hidden");
   });
 
-  // Esporta JSON
   document.getElementById("btn-export").addEventListener("click", () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -878,7 +1048,6 @@ function bindEvents() {
     URL.revokeObjectURL(url);
   });
 
-  // Importa JSON
   document.getElementById("import-file").addEventListener("change", (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -888,6 +1057,7 @@ function bindEvents() {
         const imported = JSON.parse(event.target.result);
         if (imported.character && imported.stats && imported.quests) {
           state = imported;
+          ensureStreakStructure();
           saveState();
           renderAll();
           startLiveClock();
@@ -900,11 +1070,11 @@ function bindEvents() {
     reader.readAsText(file);
   });
 
-  // Reset Totale
   document.getElementById("btn-reset").addEventListener("click", () => {
     const lang = state.character.lang || "it";
     if (confirm(I18N[lang].confirm_reset)) {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem("life_rpg_save_v2");
       localStorage.removeItem("life_rpg_save_v1");
       location.reload();
     }
@@ -920,7 +1090,7 @@ function showToast(msg) {
   clearTimeout(toastTimeout);
   toastTimeout = setTimeout(() => {
     toast.classList.add("hidden");
-  }, 3000);
+  }, 3200);
 }
 
 init();

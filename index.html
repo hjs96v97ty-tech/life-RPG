@@ -98,22 +98,35 @@
       </div>
 
       <div class="hero-top">
-        <div>
-          <span id="display-title" class="badge">Principiante</span>
-          <h1 id="display-name">Avventuriero</h1>
-          <p id="display-meta" class="meta-text"></p>
-        </div>
-        <div class="hero-resources">
-          <div class="level-box">
-            <span class="label" data-i18n="lbl_level">LIVELLO</span>
-            <span id="display-level" class="big-num">1</span>
-          </div>
-          <div class="coins-box">
-            <span class="label" data-i18n="lbl_coins">MONETE</span>
-            <span id="display-coins" class="big-num gold">🪙 0</span>
-          </div>
-        </div>
-      </div>
+              <div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <span id="display-title" class="badge">Principiante</span>
+                  <span id="streak-badge" class="streak-pill">
+                    <span id="streak-flame" class="streak-flame">🔥</span>
+                    <span id="streak-count">1</span>
+                    <span id="streak-label">giorni</span>
+                  </span>
+                </div>
+                <h1 style="margin-top: 6px;">
+                  <span id="display-name">Avventuriero</span>
+                  <span id="display-honorific" class="honorific-tag"></span>
+                </h1>
+                <p id="display-meta" class="meta-text"></p>
+              </div>
+              <div class="hero-resources">
+                <div class="level-box">
+                  <span class="label" data-i18n="lbl_level">LIVELLO</span>
+                  <span id="display-level" class="big-num">1</span>
+                </div>
+                <div class="coins-box">
+                  <span class="label" data-i18n="lbl_coins">MONETE</span>
+                  <span id="display-coins" class="big-num gold">🪙 0</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Soprannomi sbloccati -->
+            <div id="honors-container" class="honors-bar"></div>
 
       <!-- Barra XP -->
       <div class="xp-section">
@@ -292,7 +305,18 @@
     </footer>
 
   </div>
-
+  
+  <!-- MODALE ANIMAZIONE TRAGUARDO SERIE -->
+    <div id="milestone-modal" class="milestone-overlay hidden">
+      <div class="milestone-modal">
+        <div id="milestone-emblem" class="milestone-emblem">🏅</div>
+        <div id="milestone-days" class="milestone-days">SERIE DI 3 GIORNI</div>
+        <h2 id="milestone-heading">Nuovo Traguardo!</h2>
+        <p id="milestone-desc" class="meta-text" style="margin-top: 6px;"></p>
+        <div id="milestone-honor-name" class="milestone-title-badge">«Il Costante»</div>
+        <button id="btn-close-milestone" class="btn btn-primary btn-full">✨ Fantastico!</button>
+      </div>
+    </div>
   <!-- TOAST NOTIFICHE -->
   <div id="toast" class="toast hidden"></div>
 
