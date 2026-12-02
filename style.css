@@ -211,7 +211,18 @@ select {
   align-items: flex-start;
   flex-wrap: wrap;
   gap: 15px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
+}
+
+.hero-badges-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hero-name-heading {
+  margin-top: 6px;
 }
 
 .badge {
@@ -223,7 +234,6 @@ select {
   font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
-  margin-bottom: 6px;
 }
 
 .meta-text {
@@ -258,6 +268,90 @@ select {
 
 .gold {
   color: var(--gold);
+}
+
+/* Streak / Serie Giornaliera */
+.streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(249, 115, 22, 0.14);
+  border: 1px solid rgba(249, 115, 22, 0.45);
+  color: #fdba74;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.streak-flame {
+  display: inline-block;
+  font-size: 1.1rem;
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.streak-flame.tier-1 {
+  filter: drop-shadow(0 0 4px rgba(249, 115, 22, 0.5));
+}
+
+.streak-flame.tier-2 {
+  transform: scale(1.12);
+  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.85));
+  animation: flamePulse 1.6s infinite ease-in-out;
+}
+
+.streak-flame.tier-3 {
+  transform: scale(1.22);
+  filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.95));
+  animation: flamePulse 1.1s infinite ease-in-out;
+}
+
+@keyframes flamePulse {
+  0%, 100% { transform: scale(1.12) rotate(-2deg); }
+  50% { transform: scale(1.24) rotate(3deg); }
+}
+
+.honorific-tag {
+  display: inline-block;
+  margin-left: 8px;
+  color: #fbbf24;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.honors-bar {
+  margin-bottom: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.honor-chip {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.honor-chip.unlocked {
+  border-color: var(--gold);
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.honor-chip.active-honor {
+  background: var(--gold);
+  color: #0f1117;
+  font-weight: 700;
 }
 
 /* XP Bar */
@@ -511,6 +605,11 @@ select {
   align-items: flex-start;
 }
 
+.reward-cost-label {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
 .history-list {
   list-style: none;
   margin-top: 10px;
@@ -530,6 +629,10 @@ select {
   gap: 16px;
 }
 
+.settings-desc {
+  margin-bottom: 16px;
+}
+
 .settings-actions {
   display: flex;
   flex-wrap: wrap;
@@ -543,102 +646,134 @@ select {
   color: var(--text-muted);
 }
 
-/* Toast */
-.toast {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  background: #1e293b;
-  color: white;
-  border: 1px solid var(--primary);
-  padding: 12px 18px;
-  border-radius: 10px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-  font-weight: 600;
-  z-index: 999;
-}
-/* Streak / Serie Giornaliera */
-.streak-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(249, 115, 22, 0.14);
-  border: 1px solid rgba(249, 115, 22, 0.45);
-  color: #fdba74;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-weight: 800;
-  font-size: 0.9rem;
-}
-
-.streak-flame {
-  display: inline-block;
-  font-size: 1.1rem;
-  transition: transform 0.3s ease, filter 0.3s ease;
-}
-
-.streak-flame.tier-1 {
-  filter: drop-shadow(0 0 4px rgba(249, 115, 22, 0.5));
-}
-
-.streak-flame.tier-2 {
-  transform: scale(1.12);
-  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.85));
-  animation: flamePulse 1.6s infinite ease-in-out;
-}
-
-.streak-flame.tier-3 {
-  transform: scale(1.22);
-  filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.95));
-  animation: flamePulse 1.1s infinite ease-in-out;
-}
-
-@keyframes flamePulse {
-  0%, 100% { transform: scale(1.12) rotate(-2deg); }
-  50% { transform: scale(1.24) rotate(3deg); }
-}
-
-.honorific-tag {
-  display: inline-block;
-  margin-left: 8px;
-  color: #fbbf24;
-  font-weight: 700;
-  font-size: 0.95rem;
-}
-
-.honors-bar {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.82rem;
-  color: var(--text-muted);
-}
-
-.honor-chip {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
+/* Pulsante Guida & Modale Tutorial */
+.btn-help {
+  background: rgba(99, 102, 241, 0.14);
+  color: #c7d2fe;
+  border: 1px solid rgba(99, 102, 241, 0.4);
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
+  font-weight: 700;
   cursor: pointer;
   transition: 0.2s;
 }
 
-.honor-chip.unlocked {
-  border-color: var(--gold);
-  color: #fde68a;
-  background: rgba(245, 158, 11, 0.12);
+.btn-help:hover {
+  background: rgba(99, 102, 241, 0.28);
 }
 
-.honor-chip.active-honor {
-  background: var(--gold);
-  color: #0f1117;
-  font-weight: 700;
+.tutorial-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(9, 11, 18, 0.86);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1250;
+  animation: fadeInOverlay 0.2s ease;
+}
+
+.tutorial-card {
+  max-width: 460px;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  animation: popInCard 0.3s ease;
+}
+
+.tutorial-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.tutorial-icon {
+  font-size: 2.8rem;
+  text-align: center;
+  margin: 8px 0;
+}
+
+.tutorial-card h2 {
+  text-align: center;
+  font-size: 1.3rem;
+  margin-bottom: 10px;
+}
+
+.tutorial-body {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  text-align: center;
+  line-height: 1.55;
+  min-height: 92px;
+}
+
+.tutorial-confirm-desc {
+  min-height: auto;
+  margin-bottom: 14px;
+}
+
+.tutorial-confirm-actions {
+  margin-top: 18px;
+}
+
+.tutorial-dots {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  margin: 18px 0;
+}
+
+.tutorial-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--border);
+  transition: 0.2s;
+}
+
+.tutorial-dot.active {
+  width: 22px;
+  background: var(--primary);
+}
+
+.tutorial-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tutorial-actions .btn {
+  flex: 1;
+  justify-content: center;
+}
+
+.dont-show-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.92rem;
+  user-select: none;
+}
+
+.dont-show-box input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+  cursor: pointer;
 }
 
 /* Animazione Traguardo Serie (3, 10, 30, 100, 200, 300) */
@@ -686,6 +821,10 @@ select {
   margin-bottom: 10px;
 }
 
+.milestone-desc {
+  margin-top: 6px;
+}
+
 .milestone-title-badge {
   margin: 14px 0 20px;
   padding: 12px;
@@ -710,4 +849,19 @@ select {
 @keyframes emblemBounce {
   0%, 100% { transform: translateY(0) scale(1); }
   50% { transform: translateY(-7px) scale(1.08); }
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #1e293b;
+  color: white;
+  border: 1px solid var(--primary);
+  padding: 12px 18px;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  font-weight: 600;
+  z-index: 999;
 }

@@ -17,7 +17,6 @@
       <p id="onb-subtitle" class="subtitle">Trasforma la tua vita quotidiana in un'avventura.</p>
 
       <form id="character-form">
-        <!-- Lingua e Paese -->
         <div class="form-row-2">
           <div class="form-group">
             <label for="char-lang" data-i18n="lbl_lang">Lingua / Language</label>
@@ -91,42 +90,43 @@
 
     <!-- HEADER PERSONAGGIO -->
     <header class="card hero-card">
-      <!-- Barra Orologio & Calendario Reale -->
       <div class="clock-bar">
         <span id="live-date">📅 --/--/----</span>
         <span id="live-time" class="clock-time">🕒 --:--:--</span>
       </div>
 
       <div class="hero-top">
-              <div>
-                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                  <span id="display-title" class="badge">Principiante</span>
-                  <span id="streak-badge" class="streak-pill">
-                    <span id="streak-flame" class="streak-flame">🔥</span>
-                    <span id="streak-count">1</span>
-                    <span id="streak-label">giorni</span>
-                  </span>
-                </div>
-                <h1 style="margin-top: 6px;">
-                  <span id="display-name">Avventuriero</span>
-                  <span id="display-honorific" class="honorific-tag"></span>
-                </h1>
-                <p id="display-meta" class="meta-text"></p>
-              </div>
-              <div class="hero-resources">
-                <div class="level-box">
-                  <span class="label" data-i18n="lbl_level">LIVELLO</span>
-                  <span id="display-level" class="big-num">1</span>
-                </div>
-                <div class="coins-box">
-                  <span class="label" data-i18n="lbl_coins">MONETE</span>
-                  <span id="display-coins" class="big-num gold">🪙 0</span>
-                </div>
-              </div>
-            </div>
+        <div>
+          <div class="hero-badges-row">
+            <span id="display-title" class="badge">Principiante</span>
+            <span id="streak-badge" class="streak-pill">
+              <span id="streak-flame" class="streak-flame">🔥</span>
+              <span id="streak-count">1</span>
+              <span id="streak-label">giorno</span>
+            </span>
+            <button id="btn-open-tutorial" type="button" class="btn-help" data-i18n="btn_tutorial">❓ Guida</button>
+          </div>
+          <h1 class="hero-name-heading">
+            <span id="display-name">Avventuriero</span>
+            <span id="display-honorific" class="honorific-tag"></span>
+          </h1>
+          <p id="display-meta" class="meta-text"></p>
+        </div>
 
-            <!-- Soprannomi sbloccati -->
-            <div id="honors-container" class="honors-bar"></div>
+        <div class="hero-resources">
+          <div class="level-box">
+            <span class="label" data-i18n="lbl_level">LIVELLO</span>
+            <span id="display-level" class="big-num">1</span>
+          </div>
+          <div class="coins-box">
+            <span class="label" data-i18n="lbl_coins">MONETE</span>
+            <span id="display-coins" class="big-num gold">🪙 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Soprannomi sbloccati -->
+      <div id="honors-container" class="honors-bar"></div>
 
       <!-- Barra XP -->
       <div class="xp-section">
@@ -168,16 +168,15 @@
         </div>
       </div>
 
-      <!-- Form Aggiunta Missione -->
       <form id="add-quest-form" class="card inline-form hidden">
         <input type="text" id="new-quest-title" required>
         <input type="number" id="new-quest-xp" placeholder="XP" min="5" max="200" value="15" required>
         <select id="new-quest-stat">
-          <option value="forza" data-i18n="stat_forza">💪 Forza</option>
-          <option value="intelligenza" data-i18n="stat_intelligenza">🧠 Intelligenza</option>
-          <option value="disciplina" data-i18n="stat_disciplina">🛡️ Disciplina</option>
-          <option value="salute" data-i18n="stat_salute">❤️ Salute</option>
-          <option value="energia" data-i18n="stat_energia">⚡ Energia</option>
+          <option value="forza" data-i18n="stat_forza">Forza</option>
+          <option value="intelligenza" data-i18n="stat_intelligenza">Intelligenza</option>
+          <option value="disciplina" data-i18n="stat_disciplina">Disciplina</option>
+          <option value="salute" data-i18n="stat_salute">Salute</option>
+          <option value="energia" data-i18n="stat_energia">Energia</option>
         </select>
         <button type="submit" class="btn btn-primary" data-i18n="btn_save">Salva</button>
       </form>
@@ -227,7 +226,7 @@
     <section id="tab-settings" class="tab-content hidden">
       <div class="card">
         <h2 data-i18n="settings_profile_title">Preferenze, Lingua e Fuso Orario</h2>
-        <p class="meta-text" style="margin-bottom: 16px;" data-i18n="settings_profile_desc">Modifica le impostazioni del tuo personaggio, la lingua dell'app o il paese per l'orologio e il reset automatico.</p>
+        <p class="meta-text settings-desc" data-i18n="settings_profile_desc">Modifica le impostazioni del tuo personaggio, la lingua dell'app o il paese per l'orologio e il reset automatico.</p>
 
         <form id="settings-form">
           <div class="form-row-2">
@@ -305,18 +304,60 @@
     </footer>
 
   </div>
-  
-  <!-- MODALE ANIMAZIONE TRAGUARDO SERIE -->
-    <div id="milestone-modal" class="milestone-overlay hidden">
-      <div class="milestone-modal">
-        <div id="milestone-emblem" class="milestone-emblem">🏅</div>
-        <div id="milestone-days" class="milestone-days">SERIE DI 3 GIORNI</div>
-        <h2 id="milestone-heading">Nuovo Traguardo!</h2>
-        <p id="milestone-desc" class="meta-text" style="margin-top: 6px;"></p>
-        <div id="milestone-honor-name" class="milestone-title-badge">«Il Costante»</div>
-        <button id="btn-close-milestone" class="btn btn-primary btn-full">✨ Fantastico!</button>
+
+  <!-- MODALE TUTORIAL INIZIALE -->
+  <div id="tutorial-modal" class="tutorial-overlay hidden">
+    <div class="tutorial-card">
+      <div class="tutorial-top">
+        <span id="tutorial-step-badge" class="badge">PASSO 1 / 4</span>
+        <button id="btn-close-tutorial" type="button" class="btn-icon-del" aria-label="Chiudi">✕</button>
+      </div>
+
+      <div id="tutorial-slide-view">
+        <div id="tutorial-icon" class="tutorial-icon">📜</div>
+        <h2 id="tutorial-title">Come funzionano le Missioni</h2>
+        <p id="tutorial-body" class="tutorial-body"></p>
+
+        <div id="tutorial-dots" class="tutorial-dots"></div>
+
+        <div class="tutorial-actions">
+          <button id="btn-tutorial-prev" type="button" class="btn btn-secondary" data-i18n="tut_prev">← Indietro</button>
+          <button id="btn-tutorial-next" type="button" class="btn btn-primary" data-i18n="tut_next">Avanti →</button>
+        </div>
+      </div>
+
+      <div id="tutorial-confirm-view" class="tutorial-confirm hidden">
+        <div class="tutorial-icon">🤔</div>
+        <h2 id="tut-confirm-title">Sei sicuro?</h2>
+        <p id="tut-confirm-desc" class="tutorial-body tutorial-confirm-desc">
+          Vuoi chiudere la guida ora? Potrai sempre riaprirla dal pulsante ❓ Guida.
+        </p>
+
+        <label class="dont-show-box">
+          <input type="checkbox" id="chk-dont-show-tutorial">
+          <span id="tut-dont-show-label">Non far comparire più</span>
+        </label>
+
+        <div class="tutorial-actions tutorial-confirm-actions">
+          <button id="btn-tut-back-to-guide" type="button" class="btn btn-secondary" data-i18n="tut_back_guide">Torna alla guida</button>
+          <button id="btn-tut-confirm-close" type="button" class="btn btn-primary" data-i18n="tut_confirm_yes">Conferma</button>
+        </div>
       </div>
     </div>
+  </div>
+
+  <!-- MODALE ANIMAZIONE TRAGUARDO SERIE -->
+  <div id="milestone-modal" class="milestone-overlay hidden">
+    <div class="milestone-modal">
+      <div id="milestone-emblem" class="milestone-emblem">🏅</div>
+      <div id="milestone-days" class="milestone-days">SERIE DI 3 GIORNI</div>
+      <h2 id="milestone-heading">Nuovo Traguardo!</h2>
+      <p id="milestone-desc" class="meta-text milestone-desc"></p>
+      <div id="milestone-honor-name" class="milestone-title-badge">«Il Costante»</div>
+      <button id="btn-close-milestone" class="btn btn-primary btn-full">✨ Fantastico!</button>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICHE -->
   <div id="toast" class="toast hidden"></div>
 

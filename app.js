@@ -108,13 +108,44 @@ const I18N = {
     streak_day_one: "giorno",
     streak_day_many: "giorni",
     honors_label: "Onorificenze:",
-    no_honor_equipped: "Nessun soprannome",
     milestone_heading: "Traguardo di Serie Sbloccato!",
     milestone_desc: "Hai mantenuto la tua fiamma accesa! Ecco il tuo nuovo soprannome d'onorificenza:",
     milestone_btn: "✨ Fantastico!",
     toast_daily_bonus: "🔥 Nuovo giorno! +{xp} XP bonus accesso (Serie: {streak})",
     toast_settings_saved: "✅ Impostazioni aggiornate!",
-    confirm_reset: "Vuoi davvero cancellare tutti i progressi e ricreare il personaggio?"
+    confirm_reset: "Vuoi davvero cancellare tutti i progressi e ricreare il personaggio?",
+    btn_tutorial: "❓ Guida",
+    tut_prev: "← Indietro",
+    tut_next: "Avanti →",
+    tut_finish: "Chiudi guida →",
+    tut_step_of: "PASSO {curr} / {tot}",
+    tut_confirm_title: "Sei sicuro?",
+    tut_confirm_desc: "Vuoi chiudere la guida ora? Potrai sempre riaprirla dal pulsante ❓ Guida.",
+    tut_dont_show: "Non far comparire più",
+    tut_back_guide: "Torna alla guida",
+    tut_confirm_yes: "Conferma",
+    tutorial_slides: [
+      {
+        icon: "📜",
+        title: "Missioni Quotidiane",
+        body: "Spunta le attività che completi ogni giorno per guadagnare XP, monete (🪙) e far salire le tue statistiche. A mezzanotte (nell'ora del paese scelto) si resettano da sole: se salti un giorno non perdi XP."
+      },
+      {
+        icon: "🐉",
+        title: "Cosa sono Boss & Leggendarie",
+        body: "Non è un combattimento casuale, ma un obiettivo a tappe (es. 3 allenamenti o 10 capitoli di un libro). Ogni volta che completi una tappa reale, clicca su «⚔️ +1 Step»: all'ultimo step incassi il premio XP finale."
+      },
+      {
+        icon: "🔥",
+        title: "Serie, Fiamma & Onorificenze",
+        body: "Entrare ogni giorno fa crescere la tua serie e ti dà +10 XP bonus. Ai giorni 3, 10, 30, 100, 200 e 300 parte un'animazione speciale e sblocchi un soprannome d'onorificenza da mostrare accanto al tuo nome."
+      },
+      {
+        icon: "🛒",
+        title: "Negozio, Backup e Impostazioni",
+        body: "Usa le monete nel Negozio per riscattare ricompense reali. Nella scheda Impostazioni puoi cambiare lingua e fuso orario, forzare il reset o esportare/importare il file .json con i tuoi progressi."
+      }
+    ]
   },
   en: {
     onb_subtitle: "Turn your daily life into a real RPG adventure.",
@@ -197,13 +228,44 @@ const I18N = {
     streak_day_one: "day",
     streak_day_many: "days",
     honors_label: "Honorifics:",
-    no_honor_equipped: "No title",
     milestone_heading: "Streak Milestone Unlocked!",
     milestone_desc: "You kept your flame burning! Here is your new honorific title:",
     milestone_btn: "✨ Awesome!",
     toast_daily_bonus: "🔥 New day! +{xp} daily login XP (Streak: {streak})",
     toast_settings_saved: "✅ Settings updated!",
-    confirm_reset: "Do you really want to erase all progress and recreate your character?"
+    confirm_reset: "Do you really want to erase all progress and recreate your character?",
+    btn_tutorial: "❓ Guide",
+    tut_prev: "← Back",
+    tut_next: "Next →",
+    tut_finish: "Close guide →",
+    tut_step_of: "STEP {curr} / {tot}",
+    tut_confirm_title: "Are you sure?",
+    tut_confirm_desc: "Do you want to close the guide now? You can always reopen it from the ❓ Guide button.",
+    tut_dont_show: "Don't show again",
+    tut_back_guide: "Back to guide",
+    tut_confirm_yes: "Confirm",
+    tutorial_slides: [
+      {
+        icon: "📜",
+        title: "Daily Quests",
+        body: "Check off tasks you complete each day to earn XP, coins (🪙), and level up your stats. They reset automatically at midnight (in your chosen timezone)—skipping a day never costs you XP."
+      },
+      {
+        icon: "🐉",
+        title: "Bosses & Legendary Quests",
+        body: "Instead of random fighting, each boss is a multi-step goal (e.g., 3 workouts or 10 book chapters). Whenever you finish a real milestone, tap «⚔️ +1 Step»—completing the final step grants the big XP reward."
+      },
+      {
+        icon: "🔥",
+        title: "Streaks, Flame & Honorifics",
+        body: "Checking in daily grows your streak and grants +10 bonus XP. On days 3, 10, 30, 100, 200, and 300 you trigger a milestone animation and unlock an honorific title you can equip next to your name."
+      },
+      {
+        icon: "🛒",
+        title: "Shop, Backups & Settings",
+        body: "Spend coins in the Shop on real-life rewards. In Settings you can switch language or timezone, trigger a reset, or export/import your .json save file across devices."
+      }
+    ]
   }
 };
 
@@ -277,6 +339,7 @@ const STAT_ICONS = {
 let state = null;
 let clockInterval = null;
 let pendingMilestones = [];
+let currentTutorialIndex = 0;
 
 // --- DATA, FUSO ORARIO & SERIE (STREAK) ---
 function getLocalDateKey(tz) {
@@ -307,6 +370,9 @@ function ensureStreakStructure() {
   }
   if (!Array.isArray(state.streak.unlockedMilestones)) {
     state.streak.unlockedMilestones = [];
+  }
+  if (typeof state.hasSeenTutorial !== "boolean") {
+    state.hasSeenTutorial = false;
   }
 }
 
@@ -367,7 +433,6 @@ function checkAutomaticDayRollover(notify = true) {
     state.quests.forEach((q) => (q.completed = false));
     state.lastActiveDate = todayKey;
 
-    // Bonus XP quotidiano automatico all'ingresso nel nuovo giorno
     addXpAndCoins(DAILY_LOGIN_XP, "disciplina", false);
     checkNewMilestones(prevStreak, state.streak.count);
 
@@ -420,6 +485,74 @@ function startLiveClock() {
 
   updateClock();
   clockInterval = setInterval(updateClock, 1000);
+}
+
+// --- TUTORIAL & CONFERMA CHIUSURA ---
+function openTutorial(startIndex = 0) {
+  const lang = state?.character?.lang || "it";
+  const dict = I18N[lang] || I18N.it;
+  const slides = dict.tutorial_slides;
+
+  currentTutorialIndex = Math.max(0, Math.min(startIndex, slides.length - 1));
+
+  document.getElementById("tutorial-slide-view").classList.remove("hidden");
+  document.getElementById("tutorial-confirm-view").classList.add("hidden");
+  document.getElementById("chk-dont-show-tutorial").checked = Boolean(state?.hasSeenTutorial);
+
+  document.getElementById("tut-confirm-title").textContent = dict.tut_confirm_title;
+  document.getElementById("tut-confirm-desc").textContent = dict.tut_confirm_desc;
+  document.getElementById("tut-dont-show-label").textContent = dict.tut_dont_show;
+  document.getElementById("btn-tut-back-to-guide").textContent = dict.tut_back_guide;
+  document.getElementById("btn-tut-confirm-close").textContent = dict.tut_confirm_yes;
+
+  renderTutorialSlide();
+  document.getElementById("tutorial-modal").classList.remove("hidden");
+}
+
+function askCloseTutorial() {
+  const slideView = document.getElementById("tutorial-slide-view");
+  const confirmView = document.getElementById("tutorial-confirm-view");
+  if (!confirmView.classList.contains("hidden")) {
+    finalizeCloseTutorial();
+    return;
+  }
+  slideView.classList.add("hidden");
+  confirmView.classList.remove("hidden");
+}
+
+function finalizeCloseTutorial() {
+  const dontShowAgain = document.getElementById("chk-dont-show-tutorial").checked;
+  if (state) {
+    state.hasSeenTutorial = dontShowAgain;
+    saveState();
+  }
+  document.getElementById("tutorial-modal").classList.add("hidden");
+}
+
+function renderTutorialSlide() {
+  const lang = state?.character?.lang || "it";
+  const dict = I18N[lang] || I18N.it;
+  const slides = dict.tutorial_slides;
+  const slide = slides[currentTutorialIndex];
+  const isLast = currentTutorialIndex === slides.length - 1;
+
+  document.getElementById("tutorial-step-badge").textContent = dict.tut_step_of
+    .replace("{curr}", currentTutorialIndex + 1)
+    .replace("{tot}", slides.length);
+  document.getElementById("tutorial-icon").textContent = slide.icon;
+  document.getElementById("tutorial-title").textContent = slide.title;
+  document.getElementById("tutorial-body").textContent = slide.body;
+
+  const dotsEl = document.getElementById("tutorial-dots");
+  dotsEl.innerHTML = slides
+    .map((_, idx) => `<span class="tutorial-dot ${idx === currentTutorialIndex ? "active" : ""}"></span>`)
+    .join("");
+
+  const prevBtn = document.getElementById("btn-tutorial-prev");
+  const nextBtn = document.getElementById("btn-tutorial-next");
+  prevBtn.disabled = currentTutorialIndex === 0;
+  prevBtn.style.opacity = currentTutorialIndex === 0 ? "0.45" : "1";
+  nextBtn.textContent = isLast ? dict.tut_finish : dict.tut_next;
 }
 
 // --- INIZIALIZZAZIONE ---
@@ -503,6 +636,10 @@ function showApp() {
   checkAutomaticDayRollover(true);
   renderAll();
   startLiveClock();
+
+  if (!state.hasSeenTutorial) {
+    openTutorial(0);
+  }
 }
 
 // --- CALCOLO TITOLI E LIVELLI ---
@@ -630,7 +767,6 @@ function renderStreakAndHonors() {
   document.getElementById("streak-label").textContent =
     count === 1 ? dict.streak_day_one : dict.streak_day_many;
 
-  // Soprannome equipaggiato accanto al nome
   const honorEl = document.getElementById("display-honorific");
   const equippedDays = state.streak.equippedHonorific;
   const equippedObj = STREAK_MILESTONES.find((m) => m.days === equippedDays);
@@ -641,7 +777,6 @@ function renderStreakAndHonors() {
     honorEl.textContent = "";
   }
 
-  // Barra traguardi 3, 10, 30, 100, 200, 300
   const container = document.getElementById("honors-container");
   container.innerHTML = `<span>${dict.honors_label}</span>`;
 
@@ -836,7 +971,7 @@ function renderShop() {
         <button class="btn-icon-del" data-id="${r.id}">✕</button>
       </div>
       <div>
-        <p class="gold" style="font-weight:700; margin-bottom:8px;">🪙 ${r.cost} ${dict.shop_coins}</p>
+        <p class="gold reward-cost-label">🪙 ${r.cost} ${dict.shop_coins}</p>
         <button class="btn ${canAfford ? "btn-primary" : "btn-secondary"} btn-full btn-buy" data-id="${r.id}" ${!canAfford ? "disabled" : ""}>
           ${canAfford ? dict.shop_redeem : dict.shop_insufficient}
         </button>
@@ -889,6 +1024,30 @@ function populateSettingsForm() {
 
 // --- EVENTI & FORM ---
 function bindEvents() {
+  document.getElementById("btn-open-tutorial").addEventListener("click", () => openTutorial(0));
+  document.getElementById("btn-close-tutorial").addEventListener("click", askCloseTutorial);
+  document.getElementById("btn-tut-back-to-guide").addEventListener("click", () => {
+    document.getElementById("tutorial-confirm-view").classList.add("hidden");
+    document.getElementById("tutorial-slide-view").classList.remove("hidden");
+  });
+  document.getElementById("btn-tut-confirm-close").addEventListener("click", finalizeCloseTutorial);
+  document.getElementById("btn-tutorial-prev").addEventListener("click", () => {
+    if (currentTutorialIndex > 0) {
+      currentTutorialIndex -= 1;
+      renderTutorialSlide();
+    }
+  });
+  document.getElementById("btn-tutorial-next").addEventListener("click", () => {
+    const lang = state?.character?.lang || "it";
+    const slides = (I18N[lang] || I18N.it).tutorial_slides;
+    if (currentTutorialIndex < slides.length - 1) {
+      currentTutorialIndex += 1;
+      renderTutorialSlide();
+    } else {
+      askCloseTutorial();
+    }
+  });
+
   document.getElementById("btn-close-milestone").addEventListener("click", () => {
     document.getElementById("milestone-modal").classList.add("hidden");
     processNextMilestoneModal();
@@ -932,6 +1091,7 @@ function bindEvents() {
         unlockedMilestones: [],
         equippedHonorific: null
       },
+      hasSeenTutorial: false,
       lastActiveDate: getLocalDateKey(timezone),
       stats,
       statXp: { forza: 0, intelligenza: 0, disciplina: 0, salute: 0, energia: 0 },
