@@ -1,0 +1,8 @@
+{
+  "name": "LIFE RPG — La tua vita, il tuo videogioco",
+  "short_name": "LIFE RPG",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f1117",
+  "theme_color": "#6366f1"
+}
