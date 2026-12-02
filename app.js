@@ -1,111 +1,420 @@
-const STORAGE_KEY = "life_rpg_save_v1";
+const STORAGE_KEY = "life_rpg_save_v2";
 
-const DEFAULT_QUESTS = [
-  { id: 1, title: "Dormire 8–10 ore", xp: 25, stat: "salute", completed: false },
-  { id: 2, title: "Allenamento di forza", xp: 35, stat: "forza", completed: false },
-  { id: 3, title: "Camminare o attività all’aperto", xp: 15, stat: "energia", completed: false },
-  { id: 4, title: "Studiare 1 ora concentrato", xp: 25, stat: "intelligenza", completed: false },
-  { id: 5, title: "Leggere 20 minuti", xp: 10, stat: "intelligenza", completed: false },
-  { id: 6, title: "Mangiare un pasto equilibrato", xp: 10, stat: "salute", completed: false },
-  { id: 7, title: "Bere regolarmente durante la giornata", xp: 10, stat: "salute", completed: false },
-  { id: 8, title: "Riordinare la camera", xp: 10, stat: "disciplina", completed: false },
-  { id: 9, title: "Aiutare qualcuno", xp: 10, stat: "disciplina", completed: false },
-  { id: 10, title: "Imparare qualcosa di nuovo", xp: 15, stat: "intelligenza", completed: false }
+// Lista Paesi e Fusi Orari IANA
+const TIMEZONES = [
+  { id: "Europe/Rome", label: "🇮🇹 Italia / Roma (CET)" },
+  { id: "Europe/London", label: "🇬🇧 Regno Unito / Londra (GMT)" },
+  { id: "Europe/Paris", label: "🇫🇷 Francia / Parigi (CET)" },
+  { id: "Europe/Madrid", label: "🇪🇸 Spagna / Madrid (CET)" },
+  { id: "Europe/Berlin", label: "🇩🇪 Germania / Berlino (CET)" },
+  { id: "Europe/Zurich", label: "🇨🇭 Svizzera / Zurigo (CET)" },
+  { id: "America/New_York", label: "🇺🇸 USA Est / New York (EST)" },
+  { id: "America/Chicago", label: "🇺🇸 USA Centro / Chicago (CST)" },
+  { id: "America/Los_Angeles", label: "🇺🇸 USA Ovest / Los Angeles (PST)" },
+  { id: "America/Sao_Paulo", label: "🇧🇷 Brasile / San Paolo (BRT)" },
+  { id: "Asia/Dubai", label: "🇦🇪 Emirati Arabi / Dubai (GST)" },
+  { id: "Asia/Tokyo", label: "🇯🇵 Giappone / Tokyo (JST)" },
+  { id: "Australia/Sydney", label: "🇦🇺 Australia / Sydney (AEST)" }
 ];
 
-const DEFAULT_BOSSES = [
-  { id: 1, title: "Boss Settimanale: 3 allenamenti completati", current: 0, total: 3, xp: 100 },
-  { id: 2, title: "Missione Leggendaria: Finire un libro intero", current: 0, total: 10, xp: 250 }
-];
+// Dizionario multilingua (IT / EN)
+const I18N = {
+  it: {
+    onb_subtitle: "Trasforma la tua vita quotidiana in un'avventura.",
+    lbl_lang: "Lingua / Language",
+    lbl_country: "Paese / Fuso Orario",
+    lbl_name: "1. Nome del Personaggio",
+    lbl_name_short: "Nome Personaggio",
+    lbl_class: "2. Scegli la tua Classe",
+    lbl_class_short: "Classe",
+    class_warrior: "Guerriero",
+    class_mage: "Mago",
+    class_assassin: "Assassino",
+    class_paladin: "Paladino",
+    class_adventurer: "Avventuriero",
+    bonus_warrior: "+1 Forza",
+    bonus_mage: "+1 Intelligenza",
+    bonus_assassin: "+1 Disciplina",
+    bonus_paladin: "+1 Salute",
+    bonus_adventurer: "+1 Energia",
+    lbl_diff: "3. Difficoltà del Gioco",
+    lbl_diff_short: "Difficoltà",
+    diff_easy: "🟢 Facile — Progressione fluida (80 XP / livello)",
+    diff_normal: "🟡 Normale — Equilibrata (100 XP / livello)",
+    diff_hard: "🔴 Difficile — Sfida intensa (130 XP / livello)",
+    lbl_goal: "4. Obiettivo Principale",
+    lbl_goal_short: "Obiettivo Principale",
+    goal_strong: "💪 Diventare più forte e disciplinato",
+    goal_all: "🌍 Migliorare in tutto",
+    goal_best: "👑 Diventare la versione migliore di me stesso",
+    btn_start: "⚔️ INIZIA LA PARTITA",
+    lbl_level: "LIVELLO",
+    lbl_coins: "MONETE",
+    lbl_xp: "Esperienza (XP)",
+    tab_quests: "📜 Missioni",
+    tab_bosses: "🐉 Boss & Leggendarie",
+    tab_shop: "🛒 Negozio",
+    tab_settings: "⚙️ Impostazioni",
+    title_daily: "Missioni Quotidiane",
+    auto_reset_note: "Si resettano automaticamente a mezzanotte (ora locale)",
+    btn_new_quest: "+ Nuova Missione",
+    ph_quest: "Nome missione (es. Allenamento calisthenics)",
+    btn_save: "Salva",
+    title_bosses: "Boss Settimanali & Obiettivi Leggendari",
+    btn_new_boss: "+ Nuovo Boss",
+    ph_boss: "Es. Sbloccare il primo Muscle Up / Finire libro",
+    ph_steps: "Step totali (es. 5)",
+    ph_xp_final: "XP finali",
+    btn_create_boss: "Crea Boss",
+    title_shop: "Negozio delle Ricompense",
+    btn_new_reward: "+ Nuova Ricompensa",
+    ph_reward: "Nome ricompensa (es. Serata pizza)",
+    ph_cost: "Costo monete",
+    btn_add: "Aggiungi",
+    title_history: "📜 Storico Ricompense Riscattate",
+    no_history: "Nessuna ricompensa riscattata finora.",
+    settings_profile_title: "Preferenze, Lingua e Fuso Orario",
+    settings_profile_desc: "Modifica le impostazioni del tuo personaggio, la lingua dell'app o il paese per l'orologio e il reset automatico.",
+    btn_save_settings: "💾 Salva Modifiche",
+    settings_backup_title: "Gestione Salvataggi e Backup",
+    settings_backup_desc: "I dati vengono salvati automaticamente nel tuo browser. Puoi esportare un file di backup per conservarlo o spostarlo su un altro dispositivo.",
+    btn_export: "⬇️ Esporta Salvataggio (.json)",
+    btn_import: "⬆️ Importa Salvataggio (.json)",
+    btn_force_day: "🌅 Forza Reset Giornaliero",
+    btn_reset: "🗑️ Ricomincia da Zero",
+    ethics: "🏆 <strong>Regole dell'Avventuriero:</strong> Non perdi mai XP se salti una giornata. Il riposo fa parte dell'allenamento. Non si guadagnano punti saltando i pasti. La missione finale non è raggiungere il livello 100, ma diventare una persona di cui essere orgoglioso.",
+    stat_forza: "Forza",
+    stat_intelligenza: "Intelligenza",
+    stat_disciplina: "Disciplina",
+    stat_salute: "Salute",
+    stat_energia: "Energia",
+    titles: ["Principiante", "Esploratore", "Combattente", "Guerriero", "Veterano", "Campione", "Maestro", "Leggenda", "Mitico"],
+    boss_progress: "Progresso",
+    boss_reward: "Ricompensa",
+    boss_defeated: "Boss sconfitto!",
+    boss_hint: "Colpisci il boss completando uno step",
+    boss_hit_btn: "⚔️ +1 Step",
+    shop_coins: "monete",
+    shop_redeem: "Riscatta Ricompensa",
+    shop_insufficient: "Monete insufficienti",
+    toast_new_day: "🌅 Nuovo giorno rilevato! Missioni giornaliere resettate automaticamente.",
+    toast_settings_saved: "✅ Impostazioni aggiornate!",
+    confirm_reset: "Vuoi davvero cancellare tutti i progressi e ricreare il personaggio?"
+  },
+  en: {
+    onb_subtitle: "Turn your daily life into a real RPG adventure.",
+    lbl_lang: "Language / Lingua",
+    lbl_country: "Country / Timezone",
+    lbl_name: "1. Character Name",
+    lbl_name_short: "Character Name",
+    lbl_class: "2. Choose your Class",
+    lbl_class_short: "Class",
+    class_warrior: "Warrior",
+    class_mage: "Mage",
+    class_assassin: "Assassin",
+    class_paladin: "Paladin",
+    class_adventurer: "Adventurer",
+    bonus_warrior: "+1 Strength",
+    bonus_mage: "+1 Intelligence",
+    bonus_assassin: "+1 Discipline",
+    bonus_paladin: "+1 Health",
+    bonus_adventurer: "+1 Energy",
+    lbl_diff: "3. Game Difficulty",
+    lbl_diff_short: "Difficulty",
+    diff_easy: "🟢 Easy — Smooth progression (80 XP / level)",
+    diff_normal: "🟡 Normal — Balanced (100 XP / level)",
+    diff_hard: "🔴 Hard — Intense challenge (130 XP / level)",
+    lbl_goal: "4. Main Goal",
+    lbl_goal_short: "Main Goal",
+    goal_strong: "💪 Become stronger and more disciplined",
+    goal_all: "🌍 Improve in everything",
+    goal_best: "👑 Become the best version of myself",
+    btn_start: "⚔️ START ADVENTURE",
+    lbl_level: "LEVEL",
+    lbl_coins: "COINS",
+    lbl_xp: "Experience (XP)",
+    tab_quests: "📜 Quests",
+    tab_bosses: "🐉 Bosses & Legendary",
+    tab_shop: "🛒 Shop",
+    tab_settings: "⚙️ Settings",
+    title_daily: "Daily Quests",
+    auto_reset_note: "Automatically resets at midnight (local time)",
+    btn_new_quest: "+ New Quest",
+    ph_quest: "Quest name (e.g. Calisthenics workout)",
+    btn_save: "Save",
+    title_bosses: "Weekly Bosses & Legendary Quests",
+    btn_new_boss: "+ New Boss",
+    ph_boss: "E.g. Unlock first Muscle Up / Finish a book",
+    ph_steps: "Total steps (e.g. 5)",
+    ph_xp_final: "Final XP",
+    btn_create_boss: "Create Boss",
+    title_shop: "Rewards Shop",
+    btn_new_reward: "+ New Reward",
+    ph_reward: "Reward name (e.g. Pizza night)",
+    ph_cost: "Coin cost",
+    btn_add: "Add",
+    title_history: "📜 Redeemed Rewards History",
+    no_history: "No rewards redeemed yet.",
+    settings_profile_title: "Preferences, Language & Timezone",
+    settings_profile_desc: "Edit your character settings, app language, or country for the real-time clock and automatic daily reset.",
+    btn_save_settings: "💾 Save Changes",
+    settings_backup_title: "Saves & Backup Management",
+    settings_backup_desc: "Data is automatically saved in your browser. Export a backup file to keep it safe or transfer it to another device.",
+    btn_export: "⬇️ Export Save (.json)",
+    btn_import: "⬆️ Import Save (.json)",
+    btn_force_day: "🌅 Force Daily Reset",
+    btn_reset: "🗑️ Start Over",
+    ethics: "🏆 <strong>Adventurer's Rules:</strong> You never lose XP if you skip a day. Rest is part of training. You never earn points by skipping meals. The final quest isn't reaching level 100—it's becoming someone you're proud of.",
+    stat_forza: "Strength",
+    stat_intelligenza: "Intelligence",
+    stat_disciplina: "Discipline",
+    stat_salute: "Health",
+    stat_energia: "Energy",
+    titles: ["Beginner", "Explorer", "Fighter", "Warrior", "Veteran", "Champion", "Master", "Legend", "Mythic"],
+    boss_progress: "Progress",
+    boss_reward: "Reward",
+    boss_defeated: "Boss defeated!",
+    boss_hint: "Strike the boss by completing a step",
+    boss_hit_btn: "⚔️ +1 Step",
+    shop_coins: "coins",
+    shop_redeem: "Redeem Reward",
+    shop_insufficient: "Not enough coins",
+    toast_new_day: "🌅 New day detected! Daily quests automatically reset.",
+    toast_settings_saved: "✅ Settings updated!",
+    confirm_reset: "Do you really want to erase all progress and recreate your character?"
+  }
+};
 
-const DEFAULT_REWARDS = [
-  { id: 1, title: "30 minuti di videogiochi extra", cost: 50 },
-  { id: 2, title: "Serata film", cost: 80 },
-  { id: 3, title: "Uscita speciale", cost: 150 },
-  { id: 4, title: "Piccolo acquisto desiderato", cost: 300 }
-];
+function getDefaultQuests(lang) {
+  if (lang === "en") {
+    return [
+      { id: 1, title: "Sleep 8–10 hours", xp: 25, stat: "salute", completed: false },
+      { id: 2, title: "Strength training", xp: 35, stat: "forza", completed: false },
+      { id: 3, title: "Walk or outdoor activity", xp: 15, stat: "energia", completed: false },
+      { id: 4, title: "Focused study for 1 hour", xp: 25, stat: "intelligenza", completed: false },
+      { id: 5, title: "Read for 20 minutes", xp: 10, stat: "intelligenza", completed: false },
+      { id: 6, title: "Eat a balanced meal", xp: 10, stat: "salute", completed: false },
+      { id: 7, title: "Stay hydrated during the day", xp: 10, stat: "salute", completed: false },
+      { id: 8, title: "Tidy up room", xp: 10, stat: "disciplina", completed: false },
+      { id: 9, title: "Help someone", xp: 10, stat: "disciplina", completed: false },
+      { id: 10, title: "Learn something new", xp: 15, stat: "intelligenza", completed: false }
+    ];
+  }
+  return [
+    { id: 1, title: "Dormire 8–10 ore", xp: 25, stat: "salute", completed: false },
+    { id: 2, title: "Allenamento di forza", xp: 35, stat: "forza", completed: false },
+    { id: 3, title: "Camminare o attività all’aperto", xp: 15, stat: "energia", completed: false },
+    { id: 4, title: "Studiare 1 ora concentrato", xp: 25, stat: "intelligenza", completed: false },
+    { id: 5, title: "Leggere 20 minuti", xp: 10, stat: "intelligenza", completed: false },
+    { id: 6, title: "Mangiare un pasto equilibrato", xp: 10, stat: "salute", completed: false },
+    { id: 7, title: "Bere regolarmente durante la giornata", xp: 10, stat: "salute", completed: false },
+    { id: 8, title: "Riordinare la camera", xp: 10, stat: "disciplina", completed: false },
+    { id: 9, title: "Aiutare qualcuno", xp: 10, stat: "disciplina", completed: false },
+    { id: 10, title: "Imparare qualcosa di nuovo", xp: 15, stat: "intelligenza", completed: false }
+  ];
+}
 
-const STAT_META = {
-  forza: { label: "Forza", icon: "💪" },
-  intelligenza: { label: "Intelligenza", icon: "🧠" },
-  disciplina: { label: "Disciplina", icon: "🛡️" },
-  salute: { label: "Salute", icon: "❤️" },
-  energia: { label: "Energia", icon: "⚡" }
+function getDefaultBosses(lang) {
+  if (lang === "en") {
+    return [
+      { id: 1, title: "Weekly Boss: Complete 3 workouts", current: 0, total: 3, xp: 100 },
+      { id: 2, title: "Legendary Quest: Finish reading a whole book", current: 0, total: 10, xp: 250 }
+    ];
+  }
+  return [
+    { id: 1, title: "Boss Settimanale: 3 allenamenti completati", current: 0, total: 3, xp: 100 },
+    { id: 2, title: "Missione Leggendaria: Finire un libro intero", current: 0, total: 10, xp: 250 }
+  ];
+}
+
+function getDefaultRewards(lang) {
+  if (lang === "en") {
+    return [
+      { id: 1, title: "30 mins extra video games", cost: 50 },
+      { id: 2, title: "Movie night", cost: 80 },
+      { id: 3, title: "Special outing", cost: 150 },
+      { id: 4, title: "Small desired purchase", cost: 300 }
+    ];
+  }
+  return [
+    { id: 1, title: "30 minuti di videogiochi extra", cost: 50 },
+    { id: 2, title: "Serata film", cost: 80 },
+    { id: 3, title: "Uscita speciale", cost: 150 },
+    { id: 4, title: "Piccolo acquisto desiderato", cost: 300 }
+  ];
+}
+
+const STAT_ICONS = {
+  forza: "💪",
+  intelligenza: "🧠",
+  disciplina: "🛡️",
+  salute: "❤️",
+  energia: "⚡"
 };
 
 let state = null;
-let memoryFallback = null;
+let clockInterval = null;
 
-function readStorage() {
-  try {
-    return localStorage.getItem(STORAGE_KEY);
-  } catch (err) {
-    return memoryFallback;
+// --- GESTIONE DATA & ORA REALE NEL FUSO ORARIO SCELTO ---
+function getLocalDateKey(tz) {
+  // Restituisce YYYY-MM-DD nel fuso orario scelto (es. "2026-12-02")
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: tz,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(new Date());
+}
+
+function checkAutomaticDayRollover(notify = true) {
+  if (!state || !state.character) return;
+  const tz = state.character.timezone || "Europe/Rome";
+  const todayKey = getLocalDateKey(tz);
+
+  if (state.lastActiveDate !== todayKey) {
+    state.quests.forEach((q) => (q.completed = false));
+    state.lastActiveDate = todayKey;
+    saveState();
+    renderQuests();
+    if (notify) {
+      const lang = state.character.lang || "it";
+      showToast(I18N[lang].toast_new_day);
+    }
   }
 }
 
-function writeStorage(value) {
-  memoryFallback = value;
-  try {
-    localStorage.setItem(STORAGE_KEY, value);
-  } catch (err) {
-    console.warn("localStorage non disponibile, uso memoria temporanea:", err);
-  }
+function startLiveClock() {
+  if (clockInterval) clearInterval(clockInterval);
+
+  const updateClock = () => {
+    if (!state || !state.character) return;
+    const tz = state.character.timezone || "Europe/Rome";
+    const lang = state.character.lang || "it";
+    const locale = lang === "en" ? "en-US" : "it-IT";
+    const now = new Date();
+
+    const dateStr = new Intl.DateTimeFormat(locale, {
+      timeZone: tz,
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    }).format(now);
+
+    const timeStr = new Intl.DateTimeFormat(locale, {
+      timeZone: tz,
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit"
+    }).format(now);
+
+    const tzObj = TIMEZONES.find((t) => t.id === tz);
+    const countryLabel = tzObj ? tzObj.label.split(" ")[0] : "🌍";
+
+    document.getElementById("live-date").textContent = `📅 ${dateStr}`;
+    document.getElementById("live-time").textContent = `${countryLabel} ${timeStr}`;
+
+    // Controlla ogni secondo se è scattata la mezzanotte nel paese scelto
+    checkAutomaticDayRollover(true);
+  };
+
+  updateClock();
+  clockInterval = setInterval(updateClock, 1000);
 }
 
-function clearStorage() {
-  memoryFallback = null;
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch (err) {
-    console.warn("Impossibile pulire localStorage:", err);
-  }
+// --- INIZIALIZZAZIONE ---
+function populateTimezones() {
+  const selects = [document.getElementById("char-tz"), document.getElementById("set-tz")];
+  selects.forEach((sel) => {
+    if (!sel) return;
+    sel.innerHTML = "";
+    TIMEZONES.forEach((tz) => {
+      const opt = document.createElement("option");
+      opt.value = tz.id;
+      opt.textContent = tz.label;
+      sel.appendChild(opt);
+    });
+  });
 }
 
-function showOnboarding() {
-  document.getElementById("app-screen").classList.add("hidden");
-  document.getElementById("onboarding-screen").classList.remove("hidden");
+function applyTranslations(lang) {
+  const dict = I18N[lang] || I18N.it;
+  document.documentElement.lang = lang;
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    if (dict[key]) {
+      el.textContent = dict[key];
+    }
+  });
+
+  // Placeholder dinamici
+  const phMap = {
+    "new-quest-title": "ph_quest",
+    "new-boss-title": "ph_boss",
+    "new-boss-steps": "ph_steps",
+    "new-boss-xp": "ph_xp_final",
+    "new-reward-title": "ph_reward",
+    "new-reward-cost": "ph_cost"
+  };
+  Object.keys(phMap).forEach((id) => {
+    const el = document.getElementById(id);
+    if (el && dict[phMap[id]]) el.placeholder = dict[phMap[id]];
+  });
+
+  const ethicsEl = document.getElementById("ethics-text");
+  if (ethicsEl) ethicsEl.innerHTML = dict.ethics;
 }
 
 function init() {
-  try {
-    bindEvents();
-    const saved = readStorage();
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (parsed && parsed.character && parsed.stats && Array.isArray(parsed.quests)) {
-        state = parsed;
-        showApp();
-        return;
-      }
-    }
-    showOnboarding();
-  } catch (err) {
-    console.error("Errore durante l'inizializzazione:", err);
-    showOnboarding();
+  populateTimezones();
+
+  // Migrazione automatica se esiste un salvataggio della versione v1
+  const savedV2 = localStorage.getItem(STORAGE_KEY);
+  const savedV1 = localStorage.getItem("life_rpg_save_v1");
+
+  if (savedV2) {
+    state = JSON.parse(savedV2);
+    showApp();
+  } else if (savedV1) {
+    state = JSON.parse(savedV1);
+    state.character.lang = "it";
+    state.character.timezone = "Europe/Rome";
+    state.lastActiveDate = getLocalDateKey("Europe/Rome");
+    saveState();
+    showApp();
+  } else {
+    applyTranslations("it");
+    document.getElementById("onboarding-screen").classList.remove("hidden");
   }
+
+  bindEvents();
 }
 
 function saveState() {
-  writeStorage(JSON.stringify(state));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
 function showApp() {
   document.getElementById("onboarding-screen").classList.add("hidden");
   document.getElementById("app-screen").classList.remove("hidden");
+  checkAutomaticDayRollover(false);
   renderAll();
+  startLiveClock();
 }
 
-function getTitleForLevel(lvl) {
-  if (lvl <= 5) return "Principiante";
-  if (lvl <= 10) return "Esploratore";
-  if (lvl <= 20) return "Combattente";
-  if (lvl <= 30) return "Guerriero";
-  if (lvl <= 40) return "Veterano";
-  if (lvl <= 50) return "Campione";
-  if (lvl <= 75) return "Maestro";
-  if (lvl <= 99) return "Leggenda";
-  return "Mitico";
+// --- CALCOLO TITOLI E LIVELLI ---
+function getTitleForLevel(lvl, lang) {
+  const titles = (I18N[lang] || I18N.it).titles;
+  if (lvl <= 5) return titles[0];
+  if (lvl <= 10) return titles[1];
+  if (lvl <= 20) return titles[2];
+  if (lvl <= 30) return titles[3];
+  if (lvl <= 40) return titles[4];
+  if (lvl <= 50) return titles[5];
+  if (lvl <= 75) return titles[6];
+  if (lvl <= 99) return titles[7];
+  return titles[8];
 }
 
 function getXpNeeded(difficulty) {
@@ -115,6 +424,8 @@ function getXpNeeded(difficulty) {
 }
 
 function addXpAndCoins(xpAmount, statKey = null) {
+  const lang = state.character.lang || "it";
+  const dict = I18N[lang];
   const xpPerLevel = getXpNeeded(state.character.difficulty);
   state.character.xp += xpAmount;
 
@@ -126,7 +437,7 @@ function addXpAndCoins(xpAmount, statKey = null) {
     if (state.statXp[statKey] >= 50) {
       state.statXp[statKey] -= 50;
       state.stats[statKey] += 1;
-      showToast(`⬆️ ${STAT_META[statKey].label} salita a ${state.stats[statKey]}!`);
+      showToast(`⬆️ ${dict["stat_" + statKey]} -> ${state.stats[statKey]}!`);
     }
   }
 
@@ -139,30 +450,46 @@ function addXpAndCoins(xpAmount, statKey = null) {
   }
 
   if (leveledUp) {
-    showToast(`🎉 LEVEL UP! Ora sei al Livello ${state.character.level} (${getTitleForLevel(state.character.level)})!`);
+    showToast(`🎉 LEVEL UP! Lv ${state.character.level} (${getTitleForLevel(state.character.level, lang)})!`);
   } else {
-    showToast(`+${xpAmount} XP e +${earnedCoins} 🪙 guadagnati!`);
+    showToast(`+${xpAmount} XP | +${earnedCoins} 🪙`);
   }
 
   saveState();
   renderAll();
 }
 
+// --- RENDERING INTERFACCIA ---
 function renderAll() {
+  const lang = state.character.lang || "it";
+  applyTranslations(lang);
   renderHero();
   renderStats();
   renderQuests();
   renderBosses();
   renderShop();
+  populateSettingsForm();
 }
 
 function renderHero() {
   const c = state.character;
+  const lang = c.lang || "it";
+  const dict = I18N[lang];
   const xpNeeded = getXpNeeded(c.difficulty);
 
-  document.getElementById("display-title").textContent = getTitleForLevel(c.level);
+  const classMap = {
+    Guerriero: dict.class_warrior,
+    Mago: dict.class_mage,
+    Assassino: dict.class_assassin,
+    Paladino: dict.class_paladin,
+    Avventuriero: dict.class_adventurer
+  };
+
+  const goalText = dict[c.goal] || c.goal;
+
+  document.getElementById("display-title").textContent = getTitleForLevel(c.level, lang);
   document.getElementById("display-name").textContent = c.name;
-  document.getElementById("display-meta").textContent = `${c.charClass} • Difficoltà ${c.difficulty} • ${c.goal}`;
+  document.getElementById("display-meta").textContent = `${classMap[c.charClass] || c.charClass} • ${goalText}`;
   document.getElementById("display-level").textContent = c.level;
   document.getElementById("display-coins").textContent = `🪙 ${c.coins}`;
   document.getElementById("display-xp-text").textContent = `${c.xp} / ${xpNeeded} XP`;
@@ -171,9 +498,12 @@ function renderHero() {
   document.getElementById("xp-bar-fill").style.width = `${pct}%`;
 
   const banner = document.getElementById("stat-points-banner");
+  const bannerText = document.getElementById("stat-banner-text");
   if (c.unspentStatPoints > 0) {
     banner.classList.remove("hidden");
-    document.getElementById("available-stat-points").textContent = c.unspentStatPoints;
+    bannerText.innerHTML = lang === "en"
+      ? `🎉 You have <strong>${c.unspentStatPoints} stat point(s)</strong> to assign! Click <strong>+</strong> next to a stat.`
+      : `🎉 Hai <strong>${c.unspentStatPoints} punti statistica</strong> da assegnare! Clicca sul <strong>+</strong> accanto a una statistica.`;
   } else {
     banner.classList.add("hidden");
   }
@@ -181,10 +511,13 @@ function renderHero() {
 
 function renderStats() {
   const container = document.getElementById("stats-container");
+  const lang = state.character.lang || "it";
+  const dict = I18N[lang];
   container.innerHTML = "";
 
-  Object.keys(STAT_META).forEach((key) => {
-    const meta = STAT_META[key];
+  Object.keys(STAT_ICONS).forEach((key) => {
+    const icon = STAT_ICONS[key];
+    const label = dict["stat_" + key];
     const val = state.stats[key];
     const canUpgrade = state.character.unspentStatPoints > 0;
 
@@ -192,10 +525,10 @@ function renderStats() {
     div.className = "stat-box";
     div.innerHTML = `
       <div class="stat-info">
-        <span class="stat-name">${meta.icon} ${meta.label}</span>
+        <span class="stat-name">${icon} ${label}</span>
         <span class="stat-val">${val}</span>
       </div>
-      ${canUpgrade ? `<button class="btn-stat-plus" data-stat="${key}" title="Assegna punto">+</button>` : ""}
+      ${canUpgrade ? `<button class="btn-stat-plus" data-stat="${key}">+</button>` : ""}
     `;
     container.appendChild(div);
   });
@@ -208,7 +541,7 @@ function renderStats() {
         state.character.unspentStatPoints -= 1;
         saveState();
         renderAll();
-        showToast(`${STAT_META[stat].icon} ${STAT_META[stat].label} aumentata a ${state.stats[stat]}!`);
+        showToast(`${STAT_ICONS[stat]} ${dict["stat_" + stat]} -> ${state.stats[stat]}!`);
       }
     });
   });
@@ -216,10 +549,13 @@ function renderStats() {
 
 function renderQuests() {
   const list = document.getElementById("quests-list");
+  const lang = state.character.lang || "it";
+  const dict = I18N[lang];
   list.innerHTML = "";
 
   state.quests.forEach((q) => {
-    const meta = STAT_META[q.stat] || { icon: "⭐", label: "" };
+    const icon = STAT_ICONS[q.stat] || "⭐";
+    const label = dict["stat_" + q.stat] || "";
     const div = document.createElement("div");
     div.className = `item-card ${q.completed ? "completed" : ""}`;
     div.innerHTML = `
@@ -227,10 +563,10 @@ function renderQuests() {
         <input type="checkbox" class="quest-check" ${q.completed ? "checked" : ""} data-id="${q.id}">
         <div>
           <span class="item-title">${q.title}</span>
-          <span class="item-tags">+${q.xp} XP • +${Math.floor(q.xp / 5)} 🪙 • ${meta.icon} ${meta.label}</span>
+          <span class="item-tags">+${q.xp} XP • +${Math.floor(q.xp / 5)} 🪙 • ${icon} ${label}</span>
         </div>
       </div>
-      <button class="btn-icon-del" data-id="${q.id}" title="Elimina missione">✕</button>
+      <button class="btn-icon-del" data-id="${q.id}">✕</button>
     `;
     list.appendChild(div);
   });
@@ -266,6 +602,8 @@ function renderQuests() {
 
 function renderBosses() {
   const list = document.getElementById("bosses-list");
+  const lang = state.character.lang || "it";
+  const dict = I18N[lang];
   list.innerHTML = "";
 
   state.bosses.forEach((b) => {
@@ -280,15 +618,15 @@ function renderBosses() {
         <button class="btn-icon-del" data-id="${b.id}">✕</button>
       </div>
       <div class="xp-labels">
-        <span>Progresso: ${b.current} / ${b.total} step</span>
-        <span>Ricompensa: +${b.xp} XP</span>
+        <span>${dict.boss_progress}: ${b.current} / ${b.total}</span>
+        <span>${dict.boss_reward}: +${b.xp} XP</span>
       </div>
       <div class="progress-bar">
         <div class="progress-fill boss-fill" style="width: ${pct}%;"></div>
       </div>
       <div class="boss-actions">
-        <span class="item-tags">${isDefeated ? "Boss sconfitto!" : "Colpisci il boss completando uno step"}</span>
-        ${!isDefeated ? `<button class="btn btn-primary btn-hit-boss" data-id="${b.id}">⚔️ +1 Step</button>` : ""}
+        <span class="item-tags">${isDefeated ? dict.boss_defeated : dict.boss_hint}</span>
+        ${!isDefeated ? `<button class="btn btn-primary btn-hit-boss" data-id="${b.id}">${dict.boss_hit_btn}</button>` : ""}
       </div>
     `;
     list.appendChild(div);
@@ -305,7 +643,7 @@ function renderBosses() {
         } else {
           saveState();
           renderBosses();
-          showToast(`⚔️ Colpo inflitto! (${boss.current}/${boss.total})`);
+          showToast(`⚔️ (${boss.current}/${boss.total})`);
         }
       }
     });
@@ -323,6 +661,8 @@ function renderBosses() {
 
 function renderShop() {
   const grid = document.getElementById("shop-list");
+  const lang = state.character.lang || "it";
+  const dict = I18N[lang];
   grid.innerHTML = "";
 
   state.rewards.forEach((r) => {
@@ -335,9 +675,9 @@ function renderShop() {
         <button class="btn-icon-del" data-id="${r.id}">✕</button>
       </div>
       <div>
-        <p class="gold" style="font-weight:700; margin-bottom:8px;">🪙 ${r.cost} monete</p>
+        <p class="gold" style="font-weight:700; margin-bottom:8px;">🪙 ${r.cost} ${dict.shop_coins}</p>
         <button class="btn ${canAfford ? "btn-primary" : "btn-secondary"} btn-full btn-buy" data-id="${r.id}" ${!canAfford ? "disabled" : ""}>
-          ${canAfford ? "Riscatta Ricompensa" : "Monete insufficienti"}
+          ${canAfford ? dict.shop_redeem : dict.shop_insufficient}
         </button>
       </div>
     `;
@@ -350,11 +690,12 @@ function renderShop() {
       const reward = state.rewards.find((r) => r.id === id);
       if (reward && state.character.coins >= reward.cost) {
         state.character.coins -= reward.cost;
-        const dateStr = new Date().toLocaleDateString("it-IT");
-        state.history.unshift(`${dateStr} — Riscattato: ${reward.title} (-${reward.cost} 🪙)`);
+        const tz = state.character.timezone || "Europe/Rome";
+        const dateStr = getLocalDateKey(tz);
+        state.history.unshift(`${dateStr} — ${reward.title} (-${reward.cost} 🪙)`);
         saveState();
         renderAll();
-        showToast(`🎁 Hai riscattato: ${reward.title}!`);
+        showToast(`🎁 ${reward.title}!`);
       }
     });
   });
@@ -371,12 +712,32 @@ function renderShop() {
   const histList = document.getElementById("redeem-history");
   histList.innerHTML = state.history.length
     ? state.history.map((h) => `<li>${h}</li>`).join("")
-    : "<li>Nessuna ricompensa riscattata finora.</li>";
+    : `<li>${dict.no_history}</li>`;
 }
 
+function populateSettingsForm() {
+  if (!state || !state.character) return;
+  const c = state.character;
+  document.getElementById("set-lang").value = c.lang || "it";
+  document.getElementById("set-tz").value = c.timezone || "Europe/Rome";
+  document.getElementById("set-name").value = c.name;
+  document.getElementById("set-class").value = c.charClass;
+  document.getElementById("set-difficulty").value = c.difficulty;
+  document.getElementById("set-goal").value = c.goal;
+}
+
+// --- EVENTI & FORM ---
 function bindEvents() {
+  // Cambio lingua in tempo reale nell'onboarding
+  document.getElementById("char-lang").addEventListener("change", (e) => {
+    applyTranslations(e.target.value);
+  });
+
+  // Creazione Personaggio
   document.getElementById("character-form").addEventListener("submit", (e) => {
     e.preventDefault();
+    const lang = document.getElementById("char-lang").value;
+    const timezone = document.getElementById("char-tz").value;
     const name = document.getElementById("char-name").value.trim();
     const charClass = document.querySelector('input[name="char-class"]:checked').value;
     const difficulty = document.getElementById("char-difficulty").value;
@@ -395,16 +756,19 @@ function bindEvents() {
         charClass,
         difficulty,
         goal,
+        lang,
+        timezone,
         level: 1,
         xp: 0,
         coins: 0,
         unspentStatPoints: 0
       },
+      lastActiveDate: getLocalDateKey(timezone),
       stats,
       statXp: { forza: 0, intelligenza: 0, disciplina: 0, salute: 0, energia: 0 },
-      quests: JSON.parse(JSON.stringify(DEFAULT_QUESTS)),
-      bosses: JSON.parse(JSON.stringify(DEFAULT_BOSSES)),
-      rewards: JSON.parse(JSON.stringify(DEFAULT_REWARDS)),
+      quests: getDefaultQuests(lang),
+      bosses: getDefaultBosses(lang),
+      rewards: getDefaultRewards(lang),
       history: []
     };
 
@@ -412,6 +776,26 @@ function bindEvents() {
     showApp();
   });
 
+  // Salvataggio Impostazioni
+  document.getElementById("settings-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const newLang = document.getElementById("set-lang").value;
+    const newTz = document.getElementById("set-tz").value;
+
+    state.character.lang = newLang;
+    state.character.timezone = newTz;
+    state.character.name = document.getElementById("set-name").value.trim();
+    state.character.charClass = document.getElementById("set-class").value;
+    state.character.difficulty = document.getElementById("set-difficulty").value;
+    state.character.goal = document.getElementById("set-goal").value;
+
+    saveState();
+    renderAll();
+    startLiveClock();
+    showToast(I18N[newLang].toast_settings_saved);
+  });
+
+  // Navigazione Tab
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -421,13 +805,17 @@ function bindEvents() {
     });
   });
 
-  document.getElementById("btn-new-day").addEventListener("click", () => {
+  // Reset Giornaliero Manuale (opzionale nelle impostazioni)
+  document.getElementById("btn-force-reset-day").addEventListener("click", () => {
+    const tz = state.character.timezone || "Europe/Rome";
     state.quests.forEach((q) => (q.completed = false));
+    state.lastActiveDate = getLocalDateKey(tz);
     saveState();
     renderQuests();
-    showToast("🌅 Nuovo giorno iniziato! Missioni giornaliere pronte.");
+    showToast(I18N[state.character.lang || "it"].toast_new_day);
   });
 
+  // Toggle Form Aggiunta
   document.getElementById("btn-toggle-quest-form").addEventListener("click", () => {
     document.getElementById("add-quest-form").classList.toggle("hidden");
   });
@@ -438,6 +826,7 @@ function bindEvents() {
     document.getElementById("add-shop-form").classList.toggle("hidden");
   });
 
+  // Salva Nuova Missione
   document.getElementById("add-quest-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const title = document.getElementById("new-quest-title").value.trim();
@@ -449,9 +838,9 @@ function bindEvents() {
     renderQuests();
     e.target.reset();
     e.target.classList.add("hidden");
-    showToast("📜 Nuova missione aggiunta!");
   });
 
+  // Salva Nuovo Boss
   document.getElementById("add-boss-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const title = document.getElementById("new-boss-title").value.trim();
@@ -463,9 +852,9 @@ function bindEvents() {
     renderBosses();
     e.target.reset();
     e.target.classList.add("hidden");
-    showToast("🐉 Nuovo Boss creato!");
   });
 
+  // Salva Nuova Ricompensa
   document.getElementById("add-shop-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const title = document.getElementById("new-reward-title").value.trim();
@@ -476,9 +865,9 @@ function bindEvents() {
     renderShop();
     e.target.reset();
     e.target.classList.add("hidden");
-    showToast("🎁 Ricompensa aggiunta al negozio!");
   });
 
+  // Esporta JSON
   document.getElementById("btn-export").addEventListener("click", () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -489,6 +878,7 @@ function bindEvents() {
     URL.revokeObjectURL(url);
   });
 
+  // Importa JSON
   document.getElementById("import-file").addEventListener("change", (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -500,25 +890,28 @@ function bindEvents() {
           state = imported;
           saveState();
           renderAll();
-          showToast("✅ Salvataggio importato con successo!");
-        } else {
-          alert("File non valido.");
+          startLiveClock();
+          showToast("✅ Backup OK!");
         }
       } catch {
-        alert("Errore nella lettura del file JSON.");
+        alert("JSON Error");
       }
     };
     reader.readAsText(file);
   });
 
+  // Reset Totale
   document.getElementById("btn-reset").addEventListener("click", () => {
-    if (confirm("Vuoi davvero cancellare tutti i progressi e ricreare il personaggio?")) {
-      clearStorage();
+    const lang = state.character.lang || "it";
+    if (confirm(I18N[lang].confirm_reset)) {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem("life_rpg_save_v1");
       location.reload();
     }
   });
 }
 
+// --- NOTIFICHE TOAST ---
 let toastTimeout;
 function showToast(msg) {
   const toast = document.getElementById("toast");

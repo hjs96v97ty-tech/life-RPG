@@ -14,59 +14,74 @@
   <div id="onboarding-screen" class="screen hidden">
     <div class="card onboarding-card">
       <h1>⚔️ LIFE RPG</h1>
-      <p class="subtitle">Trasforma la tua vita quotidiana in un'avventura.</p>
+      <p id="onb-subtitle" class="subtitle">Trasforma la tua vita quotidiana in un'avventura.</p>
 
       <form id="character-form">
+        <!-- Lingua e Paese -->
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="char-lang" data-i18n="lbl_lang">Lingua / Language</label>
+            <select id="char-lang">
+              <option value="it" selected>🇮🇹 Italiano</option>
+              <option value="en">🇬🇧 English</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="char-tz" data-i18n="lbl_country">Paese / Fuso Orario</label>
+            <select id="char-tz"></select>
+          </div>
+        </div>
+
         <div class="form-group">
-          <label for="char-name">1. Nome del Personaggio</label>
+          <label for="char-name" data-i18n="lbl_name">1. Nome del Personaggio</label>
           <input type="text" id="char-name" placeholder="Es. Riccardo" required maxlength="25">
         </div>
 
         <div class="form-group">
-          <label>2. Scegli la tua Classe</label>
+          <label data-i18n="lbl_class">2. Scegli la tua Classe</label>
           <div class="radio-grid">
             <label class="radio-card">
               <input type="radio" name="char-class" value="Guerriero" checked>
-              <span>⚔️ <strong>Guerriero</strong><small>+1 Forza</small></span>
+              <span>⚔️ <strong data-i18n="class_warrior">Guerriero</strong><small data-i18n="bonus_warrior">+1 Forza</small></span>
             </label>
             <label class="radio-card">
               <input type="radio" name="char-class" value="Mago">
-              <span>🔮 <strong>Mago</strong><small>+1 Intelligenza</small></span>
+              <span>🔮 <strong data-i18n="class_mage">Mago</strong><small data-i18n="bonus_mage">+1 Intelligenza</small></span>
             </label>
             <label class="radio-card">
               <input type="radio" name="char-class" value="Assassino">
-              <span>🥷 <strong>Assassino</strong><small>+1 Disciplina</small></span>
+              <span>🥷 <strong data-i18n="class_assassin">Assassino</strong><small data-i18n="bonus_assassin">+1 Disciplina</small></span>
             </label>
             <label class="radio-card">
               <input type="radio" name="char-class" value="Paladino">
-              <span>🛡️ <strong>Paladino</strong><small>+1 Salute</small></span>
+              <span>🛡️ <strong data-i18n="class_paladin">Paladino</strong><small data-i18n="bonus_paladin">+1 Salute</small></span>
             </label>
             <label class="radio-card">
               <input type="radio" name="char-class" value="Avventuriero">
-              <span>🌟 <strong>Avventuriero</strong><small>+1 Energia</small></span>
+              <span>🌟 <strong data-i18n="class_adventurer">Avventuriero</strong><small data-i18n="bonus_adventurer">+1 Energia</small></span>
             </label>
           </div>
         </div>
 
         <div class="form-group">
-          <label for="char-difficulty">3. Difficoltà del Gioco</label>
+          <label for="char-difficulty" data-i18n="lbl_diff">3. Difficoltà del Gioco</label>
           <select id="char-difficulty">
-            <option value="Facile">🟢 Facile — Progressione fluida (80 XP / livello)</option>
-            <option value="Normale" selected>🟡 Normale — Equilibrata (100 XP / livello)</option>
-            <option value="Difficile">🔴 Difficile — Sfida intensa (130 XP / livello)</option>
+            <option value="Facile" data-i18n="diff_easy">🟢 Facile — Progressione fluida (80 XP / livello)</option>
+            <option value="Normale" selected data-i18n="diff_normal">🟡 Normale — Equilibrata (100 XP / livello)</option>
+            <option value="Difficile" data-i18n="diff_hard">🔴 Difficile — Sfida intensa (130 XP / livello)</option>
           </select>
         </div>
 
         <div class="form-group">
-          <label for="char-goal">4. Obiettivo Principale</label>
+          <label for="char-goal" data-i18n="lbl_goal">4. Obiettivo Principale</label>
           <select id="char-goal">
-            <option value="Diventare più forte e disciplinato">💪 Diventare più forte e disciplinato</option>
-            <option value="Migliorare in tutto">🌍 Migliorare in tutto</option>
-            <option value="Diventare la versione migliore di me stesso">👑 Diventare la versione migliore di me stesso</option>
+            <option value="goal_strong" data-i18n="goal_strong">💪 Diventare più forte e disciplinato</option>
+            <option value="goal_all" data-i18n="goal_all">🌍 Migliorare in tutto</option>
+            <option value="goal_best" data-i18n="goal_best">👑 Diventare la versione migliore di me stesso</option>
           </select>
         </div>
 
-        <button type="submit" class="btn btn-primary btn-full">⚔️ INIZIA LA PARTITA</button>
+        <button type="submit" class="btn btn-primary btn-full" data-i18n="btn_start">⚔️ INIZIA LA PARTITA</button>
       </form>
     </div>
   </div>
@@ -76,19 +91,25 @@
 
     <!-- HEADER PERSONAGGIO -->
     <header class="card hero-card">
+      <!-- Barra Orologio & Calendario Reale -->
+      <div class="clock-bar">
+        <span id="live-date">📅 --/--/----</span>
+        <span id="live-time" class="clock-time">🕒 --:--:--</span>
+      </div>
+
       <div class="hero-top">
         <div>
           <span id="display-title" class="badge">Principiante</span>
           <h1 id="display-name">Avventuriero</h1>
-          <p id="display-meta" class="meta-text">Guerriero • Obiettivo: Migliorare in tutto</p>
+          <p id="display-meta" class="meta-text"></p>
         </div>
         <div class="hero-resources">
           <div class="level-box">
-            <span class="label">LIVELLO</span>
+            <span class="label" data-i18n="lbl_level">LIVELLO</span>
             <span id="display-level" class="big-num">1</span>
           </div>
           <div class="coins-box">
-            <span class="label">MONETE</span>
+            <span class="label" data-i18n="lbl_coins">MONETE</span>
             <span id="display-coins" class="big-num gold">🪙 0</span>
           </div>
         </div>
@@ -97,7 +118,7 @@
       <!-- Barra XP -->
       <div class="xp-section">
         <div class="xp-labels">
-          <span>Esperienza (XP)</span>
+          <span data-i18n="lbl_xp">Esperienza (XP)</span>
           <span id="display-xp-text">0 / 100 XP</span>
         </div>
         <div class="progress-bar">
@@ -107,7 +128,7 @@
 
       <!-- Banner Punti Statistica Disponibili -->
       <div id="stat-points-banner" class="level-up-banner hidden">
-        <span>🎉 Hai <strong><span id="available-stat-points">0</span> punti statistica</strong> da assegnare! Clicca sul <strong>+</strong> accanto a una statistica.</span>
+        <span id="stat-banner-text"></span>
       </div>
 
       <!-- 5 Statistiche -->
@@ -116,34 +137,36 @@
 
     <!-- NAVIGAZIONE TAB -->
     <nav class="tabs">
-      <button class="tab-btn active" data-tab="quests">📜 Missioni</button>
-      <button class="tab-btn" data-tab="bosses">🐉 Boss & Leggendarie</button>
-      <button class="tab-btn" data-tab="shop">🛒 Negozio</button>
-      <button class="tab-btn" data-tab="settings">⚙️ Dati & Salvataggio</button>
+      <button class="tab-btn active" data-tab="quests" data-i18n="tab_quests">📜 Missioni</button>
+      <button class="tab-btn" data-tab="bosses" data-i18n="tab_bosses">🐉 Boss & Leggendarie</button>
+      <button class="tab-btn" data-tab="shop" data-i18n="tab_shop">🛒 Negozio</button>
+      <button class="tab-btn" data-tab="settings" data-i18n="tab_settings">⚙️ Impostazioni</button>
     </nav>
 
     <!-- TAB 1: MISSIONI GIORNALIERE -->
     <section id="tab-quests" class="tab-content active">
       <div class="section-header">
-        <h2>Missioni Quotidiane</h2>
+        <div>
+          <h2 data-i18n="title_daily">Missioni Quotidiane</h2>
+          <small class="meta-text" data-i18n="auto_reset_note">Si resettano automaticamente a mezzanotte (ora locale)</small>
+        </div>
         <div class="header-actions">
-          <button id="btn-new-day" class="btn btn-secondary">🌅 Nuovo Giorno</button>
-          <button id="btn-toggle-quest-form" class="btn btn-primary">+ Nuova Missione</button>
+          <button id="btn-toggle-quest-form" class="btn btn-primary" data-i18n="btn_new_quest">+ Nuova Missione</button>
         </div>
       </div>
 
       <!-- Form Aggiunta Missione -->
       <form id="add-quest-form" class="card inline-form hidden">
-        <input type="text" id="new-quest-title" placeholder="Nome missione (es. Allenamento calisthenics)" required>
+        <input type="text" id="new-quest-title" required>
         <input type="number" id="new-quest-xp" placeholder="XP" min="5" max="200" value="15" required>
         <select id="new-quest-stat">
-          <option value="forza">💪 Forza</option>
-          <option value="intelligenza">🧠 Intelligenza</option>
-          <option value="disciplina">🛡️ Disciplina</option>
-          <option value="salute">❤️ Salute</option>
-          <option value="energia">⚡ Energia</option>
+          <option value="forza" data-i18n="stat_forza">💪 Forza</option>
+          <option value="intelligenza" data-i18n="stat_intelligenza">🧠 Intelligenza</option>
+          <option value="disciplina" data-i18n="stat_disciplina">🛡️ Disciplina</option>
+          <option value="salute" data-i18n="stat_salute">❤️ Salute</option>
+          <option value="energia" data-i18n="stat_energia">⚡ Energia</option>
         </select>
-        <button type="submit" class="btn btn-primary">Salva</button>
+        <button type="submit" class="btn btn-primary" data-i18n="btn_save">Salva</button>
       </form>
 
       <div id="quests-list" class="list-stack"></div>
@@ -152,15 +175,15 @@
     <!-- TAB 2: BOSS & MISSIONI LEGGENDARIE -->
     <section id="tab-bosses" class="tab-content hidden">
       <div class="section-header">
-        <h2>Boss Settimanali & Obiettivi Leggendari</h2>
-        <button id="btn-toggle-boss-form" class="btn btn-primary">+ Nuovo Boss</button>
+        <h2 data-i18n="title_bosses">Boss Settimanali & Obiettivi Leggendari</h2>
+        <button id="btn-toggle-boss-form" class="btn btn-primary" data-i18n="btn_new_boss">+ Nuovo Boss</button>
       </div>
 
       <form id="add-boss-form" class="card inline-form hidden">
-        <input type="text" id="new-boss-title" placeholder="Es. Sbloccare il primo Muscle Up / Finire libro" required>
-        <input type="number" id="new-boss-steps" placeholder="Step totali (es. 5)" min="2" max="50" value="5" required>
-        <input type="number" id="new-boss-xp" placeholder="XP finali" min="50" max="1000" value="150" required>
-        <button type="submit" class="btn btn-primary">Crea Boss</button>
+        <input type="text" id="new-boss-title" required>
+        <input type="number" id="new-boss-steps" min="2" max="50" value="5" required>
+        <input type="number" id="new-boss-xp" min="50" max="1000" value="150" required>
+        <button type="submit" class="btn btn-primary" data-i18n="btn_create_boss">Crea Boss</button>
       </form>
 
       <div id="bosses-list" class="list-stack"></div>
@@ -169,43 +192,103 @@
     <!-- TAB 3: NEGOZIO RICOMPENSE -->
     <section id="tab-shop" class="tab-content hidden">
       <div class="section-header">
-        <h2>Negozio delle Ricompense</h2>
-        <button id="btn-toggle-shop-form" class="btn btn-primary">+ Nuova Ricompensa</button>
+        <h2 data-i18n="title_shop">Negozio delle Ricompense</h2>
+        <button id="btn-toggle-shop-form" class="btn btn-primary" data-i18n="btn_new_reward">+ Nuova Ricompensa</button>
       </div>
 
       <form id="add-shop-form" class="card inline-form hidden">
-        <input type="text" id="new-reward-title" placeholder="Nome ricompensa (es. Serata pizza)" required>
-        <input type="number" id="new-reward-cost" placeholder="Costo monete" min="10" max="5000" value="50" required>
-        <button type="submit" class="btn btn-primary">Aggiungi</button>
+        <input type="text" id="new-reward-title" required>
+        <input type="number" id="new-reward-cost" min="10" max="5000" value="50" required>
+        <button type="submit" class="btn btn-primary" data-i18n="btn_add">Aggiungi</button>
       </form>
 
       <div id="shop-list" class="shop-grid"></div>
 
       <div class="card history-card">
-        <h3>📜 Storico Ricompense Riscattate</h3>
+        <h3 data-i18n="title_history">📜 Storico Ricompense Riscattate</h3>
         <ul id="redeem-history" class="history-list"></ul>
       </div>
     </section>
 
-    <!-- TAB 4: IMPOSTAZIONI & BACKUP -->
+    <!-- TAB 4: IMPOSTAZIONI COMPLETAMENTE MODIFICABILI -->
     <section id="tab-settings" class="tab-content hidden">
       <div class="card">
-        <h2>Gestione Salvataggi e Codice</h2>
-        <p class="meta-text">I dati vengono salvati automaticamente nel tuo browser. Puoi esportare un file di backup per conservarlo o spostarlo su un altro dispositivo.</p>
+        <h2 data-i18n="settings_profile_title">Preferenze, Lingua e Fuso Orario</h2>
+        <p class="meta-text" style="margin-bottom: 16px;" data-i18n="settings_profile_desc">Modifica le impostazioni del tuo personaggio, la lingua dell'app o il paese per l'orologio e il reset automatico.</p>
+
+        <form id="settings-form">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="set-lang" data-i18n="lbl_lang">Lingua / Language</label>
+              <select id="set-lang">
+                <option value="it">🇮🇹 Italiano</option>
+                <option value="en">🇬🇧 English</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="set-tz" data-i18n="lbl_country">Paese / Fuso Orario</label>
+              <select id="set-tz"></select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="set-name" data-i18n="lbl_name_short">Nome Personaggio</label>
+              <input type="text" id="set-name" required maxlength="25">
+            </div>
+            <div class="form-group">
+              <label for="set-class" data-i18n="lbl_class_short">Classe</label>
+              <select id="set-class">
+                <option value="Guerriero" data-i18n="class_warrior">Guerriero</option>
+                <option value="Mago" data-i18n="class_mage">Mago</option>
+                <option value="Assassino" data-i18n="class_assassin">Assassino</option>
+                <option value="Paladino" data-i18n="class_paladin">Paladino</option>
+                <option value="Avventuriero" data-i18n="class_adventurer">Avventuriero</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="set-difficulty" data-i18n="lbl_diff_short">Difficoltà</label>
+              <select id="set-difficulty">
+                <option value="Facile" data-i18n="diff_easy">🟢 Facile — Progressione fluida (80 XP / livello)</option>
+                <option value="Normale" data-i18n="diff_normal">🟡 Normale — Equilibrata (100 XP / livello)</option>
+                <option value="Difficile" data-i18n="diff_hard">🔴 Difficile — Sfida intensa (130 XP / livello)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="set-goal" data-i18n="lbl_goal_short">Obiettivo Principale</label>
+              <select id="set-goal">
+                <option value="goal_strong" data-i18n="goal_strong">💪 Diventare più forte e disciplinato</option>
+                <option value="goal_all" data-i18n="goal_all">🌍 Migliorare in tutto</option>
+                <option value="goal_best" data-i18n="goal_best">👑 Diventare la versione migliore di me stesso</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" data-i18n="btn_save_settings">💾 Salva Modifiche</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="settings_backup_title">Gestione Salvataggi e Backup</h2>
+        <p class="meta-text" data-i18n="settings_backup_desc">I dati vengono salvati automaticamente nel tuo browser. Puoi esportare un file di backup per conservarlo o spostarlo su un altro dispositivo.</p>
         <div class="settings-actions">
-          <button id="btn-export" class="btn btn-primary">⬇️ Esporta Salvataggio (.json)</button>
+          <button id="btn-export" class="btn btn-primary" data-i18n="btn_export">⬇️ Esporta Salvataggio (.json)</button>
           <label class="btn btn-secondary file-label">
-            ⬆️ Importa Salvataggio (.json)
+            <span data-i18n="btn_import">⬆️ Importa Salvataggio (.json)</span>
             <input type="file" id="import-file" accept=".json" hidden>
           </label>
-          <button id="btn-reset" class="btn btn-danger">🗑️ Ricomincia da Zero</button>
+          <button id="btn-force-reset-day" class="btn btn-secondary" data-i18n="btn_force_day">🌅 Forza Reset Giornaliero</button>
+          <button id="btn-reset" class="btn btn-danger" data-i18n="btn_reset">🗑️ Ricomincia da Zero</button>
         </div>
       </div>
     </section>
 
     <!-- BOX ETICO FISSO -->
     <footer class="card ethics-box">
-      <p>🏆 <strong>Regole dell'Avventuriero:</strong> Non perdi mai XP se salti una giornata. Il riposo fa parte dell'allenamento. Non si guadagnano punti saltando i pasti. La missione finale non è raggiungere il livello 100, ma diventare una persona di cui essere orgoglioso.</p>
+      <p id="ethics-text"></p>
     </footer>
 
   </div>
@@ -217,9 +300,7 @@
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js")
-          .then(() => console.log("Modalità offline attiva!"))
-          .catch((err) => console.log("Errore Service Worker:", err));
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
   </script>
