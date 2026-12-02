@@ -1,4 +1,4 @@
-const STORAGE_KEY = "life_rpg_save_v6";
+const STORAGE_KEY = "life_rpg_save_v7";
 const DAILY_LOGIN_XP = 10;
 const DAILY_QUIZ_XP = 20;
 
@@ -330,28 +330,33 @@ const I18N = {
     tut_dont_show: "Non far comparire più",
     tut_back_guide: "Torna alla guida",
     tut_confirm_yes: "Conferma",
-    tutorial_slides: [
-      {
-        icon: "📜",
-        title: "Missioni Quotidiane",
-        body: "Spunta le attività che completi ogni giorno per guadagnare XP, monete (🪙) e far salire le tue statistiche. A mezzanotte (nell'ora del paese scelto) si resettano da sole: se salti un giorno non perdi XP."
-      },
-      {
-        icon: "🐉",
-        title: "Cosa sono Boss & Leggendarie",
-        body: "Non è un combattimento casuale, ma un obiettivo a tappe (es. 3 allenamenti o 10 capitoli di un libro). Ogni volta che completi una tappa reale, clicca su «⚔️ +1 Step»: all'ultimo step incassi il premio XP finale."
-      },
-      {
-        icon: "🔥",
-        title: "Serie, Fiamma & Onorificenze",
-        body: "Entrare ogni giorno fa crescere la tua serie e ti dà +10 XP bonus. Ai giorni 3, 10, 30, 100, 200 e 300 parte un'animazione speciale e sblocchi un soprannome d'onorificenza da mostrare accanto al tuo nome."
-      },
-      {
-        icon: "🛒",
-        title: "Quiz, Negozio e Impostazioni",
-        body: "Rispondi al Quiz Giornaliero per +20 XP, usa le monete nel Negozio per ricompense reali e gestisci lingua, fuso orario e backup (.json) nelle Impostazioni."
-      }
-    ]
+      tutorial_slides: [
+            {
+              icon: "📜",
+              title: "Missioni Quotidiane",
+              body: "Spunta le attività che completi ogni giorno per guadagnare XP, monete (🪙) e far salire le tue statistiche. A mezzanotte (nell'ora del paese scelto) si resettano da sole: se salti un giorno non perdi XP."
+            },
+            {
+              icon: "🐉",
+              title: "Cosa sono Boss & Leggendarie",
+              body: "Non è un combattimento casuale, ma un obiettivo a tappe (es. 3 allenamenti o 10 capitoli di un libro). Ogni volta che completi una tappa reale, clicca su «⚔️ +1 Step»: all'ultimo step incassi il premio XP finale."
+            },
+            {
+              icon: "🧠",
+              title: "Quiz Giornaliero (+20 XP)",
+              body: "Ogni giorno trovi una domanda diversa su salute e spirito di LIFE RPG. Se rispondi correttamente guadagni +20 XP (e relative monete) per far crescere il personaggio e le statistiche."
+            },
+            {
+              icon: "🔥",
+              title: "Serie, Fiamma & Onorificenze",
+              body: "Entrare ogni giorno fa crescere la tua serie e ti dà +10 XP bonus. Ai giorni 3, 10, 30, 100, 200 e 300 parte un'animazione speciale e sblocchi un soprannome d'onorificenza da mostrare accanto al tuo nome."
+            },
+            {
+              icon: "🛒",
+              title: "Negozio, Backup e Impostazioni",
+              body: "Usa le monete nel Negozio per riscattare ricompense reali. Nella scheda Impostazioni puoi cambiare lingua e fuso orario, forzare il reset o esportare/importare il file .json con i tuoi progressi."
+            }
+          ]
   },
   en: {
     onb_subtitle: "Turn your daily life into a real RPG adventure.",
@@ -456,28 +461,33 @@ const I18N = {
     tut_dont_show: "Don't show again",
     tut_back_guide: "Back to guide",
     tut_confirm_yes: "Confirm",
-    tutorial_slides: [
-      {
-        icon: "📜",
-        title: "Daily Quests",
-        body: "Check off tasks you complete each day to earn XP, coins (🪙), and level up your stats. They reset automatically at midnight (in your chosen timezone)—skipping a day never costs you XP."
-      },
-      {
-        icon: "🐉",
-        title: "Bosses & Legendary Quests",
-        body: "Instead of random fighting, each boss is a multi-step goal (e.g., 3 workouts or 10 book chapters). Whenever you finish a real milestone, tap «⚔️ +1 Step»—completing the final step grants the big XP reward."
-      },
-      {
-        icon: "🔥",
-        title: "Streaks, Flame & Honorifics",
-        body: "Checking in daily grows your streak and grants +10 bonus XP. On days 3, 10, 30, 100, 200, and 300 you trigger a milestone animation and unlock an honorific title you can equip next to your name."
-      },
-      {
-        icon: "🛒",
-        title: "Quiz, Shop & Settings",
-        body: "Answer the Daily Quiz for +20 XP, spend coins in the Shop on real-life rewards, and customize language, timezone, and .json backups in Settings."
-      }
-    ]
+      tutorial_slides: [
+            {
+              icon: "📜",
+              title: "Daily Quests",
+              body: "Check off tasks you complete each day to earn XP, coins (🪙), and level up your stats. They reset automatically at midnight (in your chosen timezone)—skipping a day never costs you XP."
+            },
+            {
+              icon: "🐉",
+              title: "Bosses & Legendary Quests",
+              body: "Instead of random fighting, each boss is a multi-step goal (e.g., 3 workouts or 10 book chapters). Whenever you finish a real milestone, tap «⚔️ +1 Step»—completing the final step grants the big XP reward."
+            },
+            {
+              icon: "🧠",
+              title: "Daily Quiz (+20 XP)",
+              body: "Each day brings a fresh question about health and LIFE RPG's mindset. Answering right rewards +20 XP (plus coins) to boost your level and stats."
+            },
+            {
+              icon: "🔥",
+              title: "Streaks, Flame & Honorifics",
+              body: "Checking in daily grows your streak and grants +10 bonus XP. On days 3, 10, 30, 100, 200, and 300 you trigger a milestone animation and unlock an honorific title you can equip next to your name."
+            },
+            {
+              icon: "🛒",
+              title: "Shop, Backups & Settings",
+              body: "Spend coins in the Shop on real-life rewards. In Settings you can switch language or timezone, trigger a reset, or export/import your .json save file across devices."
+            }
+          ]
   }
 };
 
