@@ -1,5 +1,6 @@
-const STORAGE_KEY = "life_rpg_save_v3";
+const STORAGE_KEY = "life_rpg_save_v6";
 const DAILY_LOGIN_XP = 10;
+const DAILY_QUIZ_XP = 20;
 
 const STREAK_MILESTONES = [
   { days: 3, emblem: "🔥", it: "Il Costante", en: "The Steady" },
@@ -9,6 +10,205 @@ const STREAK_MILESTONES = [
   { days: 200, emblem: "🏛️", it: "Titano della Disciplina", en: "Discipline Titan" },
   { days: 300, emblem: "👑", it: "Leggenda Vivente", en: "Living Legend" }
 ];
+
+const DAILY_QUIZZES = {
+  it: [
+    {
+      cat: "🩺 Salute & Sonno",
+      stat: "salute",
+      q: "Perché dormire abbastanza la sera aiuta sia il recupero fisico sia la memoria?",
+      options: [
+        "Perché durante il sonno profondo il corpo ripara i tessuti e il cervello consolida ciò che hai studiato",
+        "Perché dormire poco accelera il metabolismo in modo sano",
+        "Perché il cervello smette di consumare energia solo se dormi meno di 5 ore"
+      ],
+      correct: 0,
+      explain: "Il sonno regolare favorisce il recupero muscolare, l'equilibrio ormonale e il consolidamento della memoria."
+    },
+    {
+      cat: "⚔️ Essenza di LIFE RPG",
+      stat: "disciplina",
+      q: "Secondo le regole di LIFE RPG, cosa succede se salti un giorno di allenamento o missioni?",
+      options: [
+        "Perdi tutti gli XP accumulati finora",
+        "Non perdi mai gli XP guadagnati: il riposo fa parte del percorso e riparti con calma",
+        "Il tuo livello scende automaticamente a 1"
+      ],
+      correct: 1,
+      explain: "La costanza nel lungo periodo batte la perfezione di un singolo giorno: non perdi mai gli XP già conquistati."
+    },
+    {
+      cat: "💧 Idratazione & Energia",
+      stat: "energia",
+      q: "Qual è un segnale comune di lieve disidratazione durante la giornata?",
+      options: [
+        "Aumento improvviso della forza massimale",
+        "Calata di concentrazione, stanchezza o mal di testa leggero",
+        "Riduzione della frequenza cardiaca a riposo"
+      ],
+      correct: 1,
+      explain: "Anche una lieve disidratazione può far calare attenzione ed energia mentale: bere regolarmente aiuta."
+    },
+    {
+      cat: "💪 Forza & Costanza",
+      stat: "forza",
+      q: "Cosa rende davvero efficace un obiettivo a tappe come un Boss o una Missione Leggendaria?",
+      options: [
+        "Provare a fare tutto in un solo pomeriggio fino allo sfinimento",
+        "Dividere il traguardo in step concreti e completare uno step alla volta",
+        "Cambiare obiettivo ogni due giorni"
+      ],
+      correct: 1,
+      explain: "Spezzare un grande obiettivo in step chiari rende il progresso visibile e sostenibile."
+    },
+    {
+      cat: "🥗 Nutrizione & Salute",
+      stat: "salute",
+      q: "Qual è una scelta equilibrata per sostenere energia e salute quotidiana?",
+      options: [
+        "Saltare i pasti principali per guadagnare punti o tempo",
+        "Abbinare fonti di proteine, carboidrati complessi, fibre e acqua durante la giornata",
+        "Vivere solo di snack dolci e bevande zuccherate"
+      ],
+      correct: 1,
+      explain: "Un'alimentazione equilibrata e regolare sostiene energia stabile, recupero e salute."
+    },
+    {
+      cat: "🧠 Mente & Studio",
+      stat: "intelligenza",
+      q: "Quale abitudine rende lo studio o l'apprendimento di una nuova abilità più efficace?",
+      options: [
+        "Sessioni focalizzate con pause brevi e ripasso attivo",
+        "Tenere aperte notifiche, video e chat mentre provi a concentrarti",
+        "Leggere una pagina a memoria senza fermarti a capire"
+      ],
+      correct: 0,
+      explain: "L'attenzione focalizzata senza distrazioni e il richiamo attivo aiutano a fissare i concetti."
+    },
+    {
+      cat: "🛡️ Disciplina & Identità",
+      stat: "disciplina",
+      q: "Qual è il vero traguardo finale in LIFE RPG?",
+      options: [
+        "Diventare ogni giorno una persona più coerente e di cui essere orgoglioso",
+        "Accumulare monete senza mai godersi una ricompensa meritata",
+        "Confrontarsi continuamente con gli altri per sentirsi superiore"
+      ],
+      correct: 0,
+      explain: "I numeri, i livelli e i soprannomi sono uno specchio del tuo impegno: il vero premio è chi diventi."
+    },
+    {
+      cat: "🏃 Movimento Quotidiano",
+      stat: "energia",
+      q: "Perché anche una camminata all'aperto o un po' di mobilità fanno bene nei giorni più leggeri?",
+      options: [
+        "Attivano la circolazione, schiariscono la mente e mantengono attiva la routine",
+        "Sostituiscono completamente il sonno notturno",
+        "Fanno salire il livello senza alcun impegno"
+      ],
+      correct: 0,
+      explain: "Il movimento leggero all'aperto migliora il tono dell'umore e aiuta a restare in movimento senza sovraccaricarti."
+    }
+  ],
+  en: [
+    {
+      cat: "🩺 Health & Sleep",
+      stat: "salute",
+      q: "Why does getting enough sleep matter for both physical recovery and learning?",
+      options: [
+        "Deep sleep supports tissue recovery and helps your brain consolidate what you learned",
+        "Sleeping very little speeds up healthy metabolism",
+        "Your brain only saves energy if you sleep under 5 hours"
+      ],
+      correct: 0,
+      explain: "Consistent sleep supports physical recovery, hormonal balance, and memory consolidation."
+    },
+    {
+      cat: "⚔️ LIFE RPG Essence",
+      stat: "disciplina",
+      q: "According to LIFE RPG rules, what happens if you miss a day of quests or training?",
+      options: [
+        "You lose all XP earned so far",
+        "You never lose earned XP: rest is part of the journey and you keep going",
+        "Your level drops back to 1 automatically"
+      ],
+      correct: 1,
+      explain: "Long-term consistency beats single-day perfection—your earned XP stays yours."
+    },
+    {
+      cat: "💧 Hydration & Energy",
+      stat: "energia",
+      q: "What is a common sign of mild dehydration during the day?",
+      options: [
+        "A sudden surge in maximal strength",
+        "Lower focus, tiredness, or a mild headache",
+        "A drop in resting heart rate"
+      ],
+      correct: 1,
+      explain: "Even mild dehydration can dip mental focus and energy; drinking water steadily helps."
+    },
+    {
+      cat: "💪 Strength & Consistency",
+      stat: "forza",
+      q: "What makes a multi-step Boss or Legendary Quest work well in real life?",
+      options: [
+        "Trying to do everything in one exhausting afternoon",
+        "Breaking the goal into concrete steps and completing one step at a time",
+        "Changing your goal every two days"
+      ],
+      correct: 1,
+      explain: "Splitting big goals into clear steps makes steady progress visible and realistic."
+    },
+    {
+      cat: "🥗 Nutrition & Health",
+      stat: "salute",
+      q: "Which habit best supports steady daily energy and health?",
+      options: [
+        "Skipping meals to chase points or save time",
+        "Pairing protein, complex carbs, fiber, and water across the day",
+        "Living off sugary snacks and sweet drinks"
+      ],
+      correct: 1,
+      explain: "Balanced, regular meals support steady energy, recovery, and overall health."
+    },
+    {
+      cat: "🧠 Mind & Study",
+      stat: "intelligenza",
+      q: "Which habit improves studying or learning a new skill?",
+      options: [
+        "Focused blocks with short breaks and active recall",
+        "Keeping pings, videos, and chats open while trying to focus",
+        "Skimming pages without checking if you understood"
+      ],
+      correct: 0,
+      explain: "Focused attention with fewer distractions and active recall build lasting understanding."
+    },
+    {
+      cat: "🛡️ Discipline & Identity",
+      stat: "disciplina",
+      q: "What is the real ultimate goal of LIFE RPG?",
+      options: [
+        "Becoming someone consistent and proud of your own growth",
+        "Hoarding coins and never enjoying a deserved reward",
+        "Constantly comparing yourself to others to feel superior"
+      ],
+      correct: 0,
+      explain: "Levels, XP, and honorifics are tools to reflect your effort—your real growth is what matters."
+    },
+    {
+      cat: "🏃 Daily Movement",
+      stat: "energia",
+      q: "Why is a walk outdoors or light movement helpful on lighter days?",
+      options: [
+        "It boosts circulation, clears your head, and keeps momentum alive",
+        "It completely replaces nighttime sleep",
+        "It raises your level with zero effort"
+      ],
+      correct: 0,
+      explain: "Light outdoor movement refreshes your mind and keeps your routine moving smoothly."
+    }
+  ]
+};
 
 const TIMEZONES = [
   { id: "Europe/Rome", label: "🇮🇹 Italia / Roma (CET)" },
@@ -61,6 +261,7 @@ const I18N = {
     lbl_xp: "Esperienza (XP)",
     tab_quests: "📜 Missioni",
     tab_bosses: "🐉 Boss & Leggendarie",
+    tab_quiz: "🧠 Quiz Giornaliero",
     tab_shop: "🛒 Negozio",
     tab_settings: "⚙️ Impostazioni",
     title_daily: "Missioni Quotidiane",
@@ -74,6 +275,11 @@ const I18N = {
     ph_steps: "Step totali (es. 5)",
     ph_xp_final: "XP finali",
     btn_create_boss: "Crea Boss",
+    title_quiz: "Quiz Giornaliero",
+    quiz_sub_ready: "Una domanda diversa ogni giorno — risposta esatta: +20 XP",
+    quiz_sub_done: "Quiz completato per oggi ({date}). Torna domani per una nuova domanda!",
+    quiz_correct_msg: "✅ Risposta esatta! Hai guadagnato +20 XP! ",
+    quiz_wrong_msg: "❌ Risposta non corretta per oggi. ",
     title_shop: "Negozio delle Ricompense",
     btn_new_reward: "+ Nuova Ricompensa",
     ph_reward: "Nome ricompensa (es. Serata pizza)",
@@ -142,8 +348,8 @@ const I18N = {
       },
       {
         icon: "🛒",
-        title: "Negozio, Backup e Impostazioni",
-        body: "Usa le monete nel Negozio per riscattare ricompense reali. Nella scheda Impostazioni puoi cambiare lingua e fuso orario, forzare il reset o esportare/importare il file .json con i tuoi progressi."
+        title: "Quiz, Negozio e Impostazioni",
+        body: "Rispondi al Quiz Giornaliero per +20 XP, usa le monete nel Negozio per ricompense reali e gestisci lingua, fuso orario e backup (.json) nelle Impostazioni."
       }
     ]
   },
@@ -181,6 +387,7 @@ const I18N = {
     lbl_xp: "Experience (XP)",
     tab_quests: "📜 Quests",
     tab_bosses: "🐉 Bosses & Legendary",
+    tab_quiz: "🧠 Daily Quiz",
     tab_shop: "🛒 Shop",
     tab_settings: "⚙️ Settings",
     title_daily: "Daily Quests",
@@ -194,6 +401,11 @@ const I18N = {
     ph_steps: "Total steps (e.g. 5)",
     ph_xp_final: "Final XP",
     btn_create_boss: "Create Boss",
+    title_quiz: "Daily Quiz",
+    quiz_sub_ready: "A fresh question every day — right answer: +20 XP",
+    quiz_sub_done: "Today's quiz completed ({date}). Come back tomorrow for a new question!",
+    quiz_correct_msg: "✅ Spot on! You earned +20 XP! ",
+    quiz_wrong_msg: "❌ Not quite right for today. ",
     title_shop: "Rewards Shop",
     btn_new_reward: "+ New Reward",
     ph_reward: "Reward name (e.g. Pizza night)",
@@ -262,8 +474,8 @@ const I18N = {
       },
       {
         icon: "🛒",
-        title: "Shop, Backups & Settings",
-        body: "Spend coins in the Shop on real-life rewards. In Settings you can switch language or timezone, trigger a reset, or export/import your .json save file across devices."
+        title: "Quiz, Shop & Settings",
+        body: "Answer the Daily Quiz for +20 XP, spend coins in the Shop on real-life rewards, and customize language, timezone, and .json backups in Settings."
       }
     ]
   }
@@ -360,7 +572,7 @@ function diffDaysBetweenKeys(prevKey, currKey) {
   return Math.round((utc2 - utc1) / (1000 * 60 * 60 * 24));
 }
 
-function ensureStreakStructure() {
+function ensureStateStructure() {
   if (!state.streak) {
     state.streak = {
       count: 1,
@@ -373,6 +585,13 @@ function ensureStreakStructure() {
   }
   if (typeof state.hasSeenTutorial !== "boolean") {
     state.hasSeenTutorial = false;
+  }
+  if (!state.quizState) {
+    state.quizState = {
+      answeredDate: null,
+      selectedIndex: null,
+      isCorrect: null
+    };
   }
 }
 
@@ -407,9 +626,18 @@ function processNextMilestoneModal() {
   document.getElementById("milestone-modal").classList.remove("hidden");
 }
 
+function resetDailyQuizState(dateKey) {
+  state.quizState = {
+    answeredDate: null,
+    selectedIndex: null,
+    isCorrect: null,
+    dateKey
+  };
+}
+
 function checkAutomaticDayRollover(notify = true) {
   if (!state || !state.character) return;
-  ensureStreakStructure();
+  ensureStateStructure();
 
   const tz = state.character.timezone || "Europe/Rome";
   const todayKey = getLocalDateKey(tz);
@@ -431,6 +659,7 @@ function checkAutomaticDayRollover(notify = true) {
     }
 
     state.quests.forEach((q) => (q.completed = false));
+    resetDailyQuizState(todayKey);
     state.lastActiveDate = todayKey;
 
     addXpAndCoins(DAILY_LOGIN_XP, "disciplina", false);
@@ -485,6 +714,90 @@ function startLiveClock() {
 
   updateClock();
   clockInterval = setInterval(updateClock, 1000);
+}
+
+// --- QUIZ GIORNALIERO ---
+function getDailyQuizForDate(lang, dateKey) {
+  const pool = DAILY_QUIZZES[lang] || DAILY_QUIZZES.it;
+  const numericSeed = dateKey
+    .split("-")
+    .map(Number)
+    .reduce((acc, n, idx) => acc + n * (idx + 1) * 17, 0);
+  const index = Math.abs(numericSeed) % pool.length;
+  return pool[index];
+}
+
+function renderDailyQuiz() {
+  if (!state || !state.character) return;
+  ensureStateStructure();
+
+  const lang = state.character.lang || "it";
+  const dict = I18N[lang] || I18N.it;
+  const tz = state.character.timezone || "Europe/Rome";
+  const todayKey = getLocalDateKey(tz);
+  const quiz = getDailyQuizForDate(lang, todayKey);
+
+  const alreadyAnsweredToday = state.quizState.answeredDate === todayKey;
+
+  document.getElementById("quiz-subtitle").textContent = alreadyAnsweredToday
+    ? dict.quiz_sub_done.replace("{date}", todayKey)
+    : dict.quiz_sub_ready;
+
+  document.getElementById("quiz-category-tag").textContent = quiz.cat;
+  document.getElementById("quiz-question-text").textContent = quiz.q;
+
+  const optionsEl = document.getElementById("quiz-options");
+  const feedbackEl = document.getElementById("quiz-feedback");
+  optionsEl.innerHTML = "";
+
+  quiz.options.forEach((optText, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "quiz-option-btn";
+    btn.textContent = optText;
+
+    if (alreadyAnsweredToday) {
+      btn.disabled = true;
+      if (idx === quiz.correct) {
+        btn.classList.add("correct");
+      } else if (idx === state.quizState.selectedIndex && !state.quizState.isCorrect) {
+        btn.classList.add("wrong");
+      }
+    } else {
+      btn.addEventListener("click", () => handleQuizAnswer(idx, quiz, todayKey));
+    }
+
+    optionsEl.appendChild(btn);
+  });
+
+  if (alreadyAnsweredToday) {
+    feedbackEl.classList.remove("hidden", "success", "error");
+    if (state.quizState.isCorrect) {
+      feedbackEl.classList.add("success");
+      feedbackEl.textContent = dict.quiz_correct_msg + quiz.explain;
+    } else {
+      feedbackEl.classList.add("error");
+      feedbackEl.textContent = dict.quiz_wrong_msg + quiz.explain;
+    }
+  } else {
+    feedbackEl.classList.add("hidden");
+  }
+}
+
+function handleQuizAnswer(selectedIndex, quiz, todayKey) {
+  const isCorrect = selectedIndex === quiz.correct;
+  state.quizState = {
+    answeredDate: todayKey,
+    selectedIndex,
+    isCorrect
+  };
+
+  if (isCorrect) {
+    addXpAndCoins(DAILY_QUIZ_XP, quiz.stat, true);
+  } else {
+    saveState();
+    renderDailyQuiz();
+  }
 }
 
 // --- TUTORIAL & CONFERMA CHIUSURA ---
@@ -604,19 +917,20 @@ function init() {
   populateTimezones();
   bindEvents();
 
-  const savedV3 = localStorage.getItem(STORAGE_KEY);
+  const savedV4 = localStorage.getItem(STORAGE_KEY);
+  const savedV3 = localStorage.getItem("life_rpg_save_v3");
   const savedV2 = localStorage.getItem("life_rpg_save_v2");
   const savedV1 = localStorage.getItem("life_rpg_save_v1");
 
-  if (savedV3) {
-    state = JSON.parse(savedV3);
-    ensureStreakStructure();
+  if (savedV4) {
+    state = JSON.parse(savedV4);
+    ensureStateStructure();
     showApp();
-  } else if (savedV2 || savedV1) {
-    state = JSON.parse(savedV2 || savedV1);
+  } else if (savedV3 || savedV2 || savedV1) {
+    state = JSON.parse(savedV3 || savedV2 || savedV1);
     state.character.lang = state.character.lang || "it";
     state.character.timezone = state.character.timezone || "Europe/Rome";
-    ensureStreakStructure();
+    ensureStateStructure();
     saveState();
     showApp();
   } else {
@@ -709,6 +1023,7 @@ function renderAll() {
   renderStats();
   renderQuests();
   renderBosses();
+  renderDailyQuiz();
   renderShop();
   populateSettingsForm();
 }
@@ -752,7 +1067,7 @@ function renderHero() {
 }
 
 function renderStreakAndHonors() {
-  ensureStreakStructure();
+  ensureStateStructure();
   const lang = state.character.lang || "it";
   const dict = I18N[lang];
   const count = state.streak.count || 1;
@@ -1073,6 +1388,8 @@ function bindEvents() {
     if (charClass === "Paladino") stats.salute += 1;
     if (charClass === "Avventuriero") stats.energia += 1;
 
+    const todayKey = getLocalDateKey(timezone);
+
     state = {
       character: {
         name,
@@ -1091,8 +1408,13 @@ function bindEvents() {
         unlockedMilestones: [],
         equippedHonorific: null
       },
+      quizState: {
+        answeredDate: null,
+        selectedIndex: null,
+        isCorrect: null
+      },
       hasSeenTutorial: false,
-      lastActiveDate: getLocalDateKey(timezone),
+      lastActiveDate: todayKey,
       stats,
       statXp: { forza: 0, intelligenza: 0, disciplina: 0, salute: 0, energia: 0 },
       quests: getDefaultQuests(lang),
@@ -1133,12 +1455,14 @@ function bindEvents() {
   });
 
   document.getElementById("btn-force-reset-day").addEventListener("click", () => {
-    ensureStreakStructure();
+    ensureStateStructure();
     const tz = state.character.timezone || "Europe/Rome";
     const prevStreak = state.streak.count || 0;
+    const todayKey = getLocalDateKey(tz);
     state.streak.count = prevStreak + 1;
     state.quests.forEach((q) => (q.completed = false));
-    state.lastActiveDate = getLocalDateKey(tz);
+    resetDailyQuizState(todayKey);
+    state.lastActiveDate = todayKey;
     addXpAndCoins(DAILY_LOGIN_XP, "disciplina", false);
     checkNewMilestones(prevStreak, state.streak.count);
     saveState();
@@ -1217,7 +1541,7 @@ function bindEvents() {
         const imported = JSON.parse(event.target.result);
         if (imported.character && imported.stats && imported.quests) {
           state = imported;
-          ensureStreakStructure();
+          ensureStateStructure();
           saveState();
           renderAll();
           startLiveClock();
@@ -1234,6 +1558,7 @@ function bindEvents() {
     const lang = state.character.lang || "it";
     if (confirm(I18N[lang].confirm_reset)) {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem("life_rpg_save_v3");
       localStorage.removeItem("life_rpg_save_v2");
       localStorage.removeItem("life_rpg_save_v1");
       location.reload();
