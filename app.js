@@ -1,4 +1,4 @@
-const STORAGE_KEY = "life_rpg_save_v10";
+const STORAGE_KEY = "life_rpg_save_v11";
 const DAILY_LOGIN_XP = 10;
 const DAILY_QUIZ_XP = 20;
 const MAX_STAT_VALUE = 100;
@@ -234,7 +234,13 @@ const I18N = {
     lbl_country: "Paese / Fuso Orario",
     lbl_name: "1. Nome del Personaggio",
     lbl_name_short: "Nome Personaggio",
-    lbl_class: "2. Scegli la tua Classe",
+    lbl_gender: "2. Eroe (Maschio / Femmina)",
+    lbl_gender_short: "Eroe (Maschio / Femmina)",
+    gender_male: "Maschio",
+    gender_female: "Femmina",
+    stage_hero_male: "EROE ♂️",
+    stage_hero_female: "EROINA ♀️",
+    lbl_class: "3. Scegli la tua Classe",
     lbl_class_short: "Classe",
     class_warrior: "Guerriero",
     class_mage: "Mago",
@@ -246,12 +252,12 @@ const I18N = {
     bonus_assassin: "+2 Disciplina",
     bonus_paladin: "+2 Salute",
     bonus_adventurer: "+2 Energia",
-    lbl_diff: "3. Difficoltà del Gioco",
+    lbl_diff: "4. Difficoltà del Gioco",
     lbl_diff_short: "Difficoltà",
     diff_easy: "🟢 Facile — Progressione fluida (80 XP / livello)",
     diff_normal: "🟡 Normale — Equilibrata (100 XP / livello)",
     diff_hard: "🔴 Difficile — Sfida intensa (130 XP / livello)",
-    lbl_goal: "4. Obiettivo Principale",
+    lbl_goal: "5. Obiettivo Principale",
     lbl_goal_short: "Obiettivo Principale",
     goal_strong: "💪 Diventare più forte e disciplinato",
     goal_all: "🌍 Migliorare in tutto",
@@ -260,7 +266,6 @@ const I18N = {
     lbl_level: "LIVELLO",
     lbl_coins: "MONETE",
     lbl_xp: "Esperienza (XP)",
-    stage_hero: "EROE",
     total_power: "Potenza Totale",
     panel_attributes: "✦ ATTRIBUTI (0 – 100)",
     gear_ranks: ["Grado I • Recluta", "Grado II • Forgiato", "Grado III • Veterano", "Grado IV • Campione", "Grado V • Mitico"],
@@ -295,7 +300,7 @@ const I18N = {
     title_history: "📜 Storico Ricompense Riscattate",
     no_history: "Nessuna ricompensa riscattata finora.",
     settings_profile_title: "Preferenze, Lingua e Fuso Orario",
-    settings_profile_desc: "Modifica le impostazioni del tuo personaggio, la lingua dell'app o il paese per l'orologio e il reset automatico.",
+    settings_profile_desc: "Modifica l'identità del tuo eroe (maschio o femmina), la classe, la lingua dell'app o il paese per l'orologio e il reset automatico.",
     btn_save_settings: "💾 Salva Modifiche",
     settings_backup_title: "Gestione Salvataggi e Backup",
     settings_backup_desc: "I dati vengono salvati automaticamente nel tuo browser. Puoi esportare un file di backup per conservarlo o spostarlo su un altro dispositivo.",
@@ -335,8 +340,8 @@ const I18N = {
     tutorial_slides: [
       {
         icon: "🛡️",
-        title: "Il tuo Personaggio & Attributi (0–100)",
-        body: "Ogni caratteristica (Forza, Intelligenza, Disciplina, Salute, Energia) va da 0 a 100. Completando missioni o salendo di livello ottieni punti per potenziarle: più aumentano, più l'equipaggiamento e l'aura del tuo eroe sul piedistallo si evolvono!"
+        title: "Il tuo Eroe (♂️ / ♀️) & Attributi (0–100)",
+        body: "Scegli all'inizio (e modifica quando vuoi nelle Impostazioni) se essere Maschio o Femmina e la tua Classe. Potenziando le barre da 0 a 100 migliori armatura, arma, aura e dettagli del tuo personaggio sul piedistallo!"
       },
       {
         icon: "📜",
@@ -366,7 +371,13 @@ const I18N = {
     lbl_country: "Country / Timezone",
     lbl_name: "1. Character Name",
     lbl_name_short: "Character Name",
-    lbl_class: "2. Choose your Class",
+    lbl_gender: "2. Hero (Male / Female)",
+    lbl_gender_short: "Hero (Male / Female)",
+    gender_male: "Male",
+    gender_female: "Female",
+    stage_hero_male: "HERO ♂️",
+    stage_hero_female: "HEROINE ♀️",
+    lbl_class: "3. Choose your Class",
     lbl_class_short: "Class",
     class_warrior: "Warrior",
     class_mage: "Mage",
@@ -378,12 +389,12 @@ const I18N = {
     bonus_assassin: "+2 Discipline",
     bonus_paladin: "+2 Health",
     bonus_adventurer: "+2 Energy",
-    lbl_diff: "3. Game Difficulty",
+    lbl_diff: "4. Game Difficulty",
     lbl_diff_short: "Difficulty",
     diff_easy: "🟢 Easy — Smooth progression (80 XP / level)",
     diff_normal: "🟡 Normal — Balanced (100 XP / level)",
     diff_hard: "🔴 Hard — Intense challenge (130 XP / level)",
-    lbl_goal: "4. Main Goal",
+    lbl_goal: "5. Main Goal",
     lbl_goal_short: "Main Goal",
     goal_strong: "💪 Become stronger and more disciplined",
     goal_all: "🌍 Improve in everything",
@@ -392,7 +403,6 @@ const I18N = {
     lbl_level: "LEVEL",
     lbl_coins: "COINS",
     lbl_xp: "Experience (XP)",
-    stage_hero: "HERO",
     total_power: "Total Power",
     panel_attributes: "✦ ATTRIBUTES (0 – 100)",
     gear_ranks: ["Rank I • Recruit", "Rank II • Forged", "Rank III • Veteran", "Rank IV • Champion", "Rank V • Mythic"],
@@ -427,7 +437,7 @@ const I18N = {
     title_history: "📜 Redeemed Rewards History",
     no_history: "No rewards redeemed yet.",
     settings_profile_title: "Preferences, Language & Timezone",
-    settings_profile_desc: "Edit your character settings, app language, or country for the real-time clock and automatic daily reset.",
+    settings_profile_desc: "Edit your hero's identity (male or female), class, app language, or country for the real-time clock and automatic daily reset.",
     btn_save_settings: "💾 Save Changes",
     settings_backup_title: "Saves & Backup Management",
     settings_backup_desc: "Data is automatically saved in your browser. Export a backup file to keep it safe or transfer it to another device.",
@@ -467,8 +477,8 @@ const I18N = {
     tutorial_slides: [
       {
         icon: "🛡️",
-        title: "Your Hero & Attributes (0–100)",
-        body: "Each attribute (Strength, Intelligence, Discipline, Health, Energy) scales from 0 to 100. Completing quests and leveling up grants stat points—as your bars rise, your hero's armor, weapon, and aura evolve on the pedestal!"
+        title: "Your Hero (♂️ / ♀️) & Attributes (0–100)",
+        body: "Pick Male or Female and your Class at start (and update them anytime in Settings). Raising your 0–100 attribute bars upgrades your hero's armor, weapon, aura, and details on the pedestal!"
       },
       {
         icon: "📜",
@@ -568,7 +578,7 @@ function getLocalDateKey(tz) {
 }
 
 function getMonthKey(dateKey) {
-  return dateKey.slice(0, 7); // YYYY-MM
+  return dateKey.slice(0, 7);
 }
 
 function getWeekKey(dateKey) {
@@ -591,6 +601,10 @@ function diffDaysBetweenKeys(prevKey, currKey) {
 }
 
 function ensureStateStructure() {
+  if (!state.character.gender) {
+    state.character.gender = "male";
+  }
+
   const tz = state?.character?.timezone || "Europe/Rome";
   const todayKey = state.lastActiveDate || getLocalDateKey(tz);
   const weekKey = getWeekKey(todayKey);
@@ -898,15 +912,19 @@ function startLiveClock() {
   clockInterval = setInterval(updateClock, 1000);
 }
 
-// --- AVATAR DINAMICO SUL PIEDISTALLO ---
+// --- AVATAR DINAMICO SUL PIEDISTALLO (MASCHIO / FEMMINA + EVOLUZIONE 0-100) ---
 function renderHeroAvatar() {
   const container = document.getElementById("hero-avatar-container");
   if (!container || !state) return;
 
   const s = state.stats;
   const charClass = state.character.charClass || "Guerriero";
+  const gender = state.character.gender === "female" ? "female" : "male";
   const lang = state.character.lang || "it";
   const dict = I18N[lang] || I18N.it;
+
+  document.getElementById("hero-gender-badge").textContent =
+    gender === "female" ? dict.stage_hero_female : dict.stage_hero_male;
 
   const totalPower = clampStat(s.forza) + clampStat(s.intelligenza) + clampStat(s.disciplina) + clampStat(s.salute) + clampStat(s.energia);
   document.getElementById("display-total-power").textContent = `${totalPower} / 500`;
@@ -925,91 +943,118 @@ function renderHeroAvatar() {
   const eneLvl = s.energia >= 65 ? 3 : s.energia >= 30 ? 2 : s.energia >= 10 ? 1 : 0;
 
   const classThemes = {
-    Guerriero: { cloak: "#1e3a8a", trim: "#f59e0b", gem: "#ef4444" },
-    Mago: { cloak: "#4c1d95", trim: "#38bdf8", gem: "#a855f7" },
-    Assassino: { cloak: "#1f2937", trim: "#10b981", gem: "#34d399" },
-    Paladino: { cloak: "#78350f", trim: "#fde047", gem: "#fbbf24" },
-    Avventuriero: { cloak: "#065f46", trim: "#fb923c", gem: "#38bdf8" }
+    Guerriero: { cloak: "#1d3557", cloakDark: "#0f1e36", trim: "#f59e0b", gem: "#ef4444" },
+    Mago: { cloak: "#4c1d95", cloakDark: "#2e1065", trim: "#38bdf8", gem: "#a855f7" },
+    Assassino: { cloak: "#1e293b", cloakDark: "#0f172a", trim: "#10b981", gem: "#34d399" },
+    Paladino: { cloak: "#78350f", cloakDark: "#451a03", trim: "#fbbf24", gem: "#fde047" },
+    Avventuriero: { cloak: "#065f46", cloakDark: "#022c22", trim: "#fb923c", gem: "#38bdf8" }
   };
   const theme = classThemes[charClass] || classThemes.Guerriero;
 
-  const shoulderSpread = Math.round((clampStat(s.forza) / 100) * 10);
-  const chestStroke = disLvl >= 2 ? "#d97706" : disLvl === 1 ? "#94a3b8" : "#475569";
-  const chestFill = disLvl >= 3 ? "#334155" : disLvl >= 1 ? "#1e293b" : "#161b26";
-  const pedestalGlowOpacity = (0.25 + (clampStat(s.salute) / 100) * 0.65).toFixed(2);
+  // Proporzioni Maschio vs Femmina + Forza
+  const shoulderSpread = Math.round((clampStat(s.forza) / 100) * (gender === "male" ? 11 : 7));
+  const leftShoulderX = (gender === "male" ? 78 : 83) - shoulderSpread;
+  const rightShoulderX = (gender === "male" ? 142 : 137) + shoulderSpread;
+  const leftWaistX = gender === "male" ? 87 : 91;
+  const rightWaistX = gender === "male" ? 133 : 129;
+
+  const chestStroke = disLvl >= 2 ? "#fbbf24" : disLvl === 1 ? "#94a3b8" : "#475569";
+  const chestFill = disLvl >= 3 ? "#334155" : disLvl >= 1 ? "#1e293b" : "#151a26";
+  const pedestalGlowOpacity = (0.28 + (clampStat(s.salute) / 100) * 0.62).toFixed(2);
   const pedestalColor = salLvl >= 2 ? "#10b981" : "#6366f1";
 
+  // Capelli Maschio vs Femmina
+  const hairSvg = gender === "female"
+    ? `
+      <path d="M90,54 C88,30 132,30 130,54 L135,104 C130,108 124,104 123,96 L122,60 L98,60 L97,96 C96,104 90,108 85,104 Z"
+            fill="#2b1e1a" stroke="#140e0c" stroke-width="1.2"/>
+      <path d="M93,48 C96,35 124,35 127,48 C118,41 102,41 93,48 Z" fill="#4a352f"/>
+    `
+    : `
+      <path d="M92,52 C92,33 128,33 128,52 C123,43 114,41 110,45 C105,40 96,43 92,52 Z"
+            fill="#261d18" stroke="#111827" stroke-width="1.2"/>
+      <path d="M96,44 Q110,36 124,44" fill="none" stroke="#574438" stroke-width="1.6" stroke-linecap="round"/>
+    `;
+
+  // Arma
   let weaponSvg = "";
-  const bladeLen = 78 + strLvl * 14;
+  const bladeLen = 80 + strLvl * 14;
   const bladeGlow = strLvl >= 2 ? `filter="url(#goldGlow)"` : "";
   if (charClass === "Mago") {
     weaponSvg = `
       <g ${bladeGlow}>
-        <line x1="168" y1="62" x2="168" y2="215" stroke="#92400e" stroke-width="5" stroke-linecap="round"/>
-        <circle cx="168" cy="56" r="${8 + intLvl * 2}" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/>
-        ${intLvl >= 2 ? `<circle cx="168" cy="56" r="${15 + intLvl * 2}" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/>` : ""}
+        <line x1="170" y1="60" x2="170" y2="218" stroke="#92400e" stroke-width="5" stroke-linecap="round"/>
+        <polygon points="170,40 180,56 170,70 160,56" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.6"/>
+        ${intLvl >= 2 ? `<circle cx="170" cy="56" r="${15 + intLvl * 2}" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="4 3"/>` : ""}
       </g>`;
   } else if (charClass === "Assassino") {
     weaponSvg = `
       <g ${bladeGlow}>
-        <polygon points="164,132 170,132 167,${132 + 42 + strLvl * 6}" fill="#e2e8f0"/>
-        <rect x="160" y="128" width="14" height="4" rx="2" fill="${theme.trim}"/>
-        <polygon points="48,132 54,132 51,${132 + 42 + strLvl * 6}" fill="#e2e8f0"/>
-        <rect x="44" y="128" width="14" height="4" rx="2" fill="${theme.trim}"/>
+        <polygon points="165,128 172,128 168.5,${128 + 44 + strLvl * 6}" fill="#e2e8f0"/>
+        <rect x="160" y="124" width="17" height="4.5" rx="2" fill="${theme.trim}"/>
+        <polygon points="47,128 54,128 50.5,${128 + 44 + strLvl * 6}" fill="#e2e8f0"/>
+        <rect x="42" y="124" width="17" height="4.5" rx="2" fill="${theme.trim}"/>
       </g>`;
   } else {
     weaponSvg = `
       <g ${bladeGlow}>
-        <polygon points="165,126 173,126 169,${126 + bladeLen}" fill="${strLvl >= 3 ? "#fde68a" : "#cbd5e1"}"/>
-        <rect x="157" y="122" width="24" height="5" rx="2" fill="${theme.trim}"/>
-        <rect x="167" y="110" width="4" height="12" fill="#78350f"/>
-        <circle cx="169" cy="109" r="3.5" fill="${theme.trim}"/>
+        <polygon points="166,124 174,124 170,${124 + bladeLen}" fill="${strLvl >= 3 ? "#fef08a" : "#cbd5e1"}"/>
+        <line x1="170" y1="128" x2="170" y2="${124 + bladeLen - 8}" stroke="#94a3b8" stroke-width="1.2"/>
+        <rect x="157" y="120" width="26" height="5" rx="2" fill="${theme.trim}"/>
+        <rect x="167.5" y="107" width="5" height="13" fill="#78350f"/>
+        <circle cx="170" cy="105" r="4" fill="${theme.trim}"/>
       </g>`;
   }
 
   let offhandSvg = "";
   if (disLvl >= 1 && charClass !== "Assassino") {
-    const shieldScale = 0.85 + disLvl * 0.1;
+    const shieldScale = 0.86 + disLvl * 0.1;
     offhandSvg = `
-      <g transform="translate(46, 128) scale(${shieldScale})">
-        <path d="M-14,-16 L14,-16 L14,6 C14,18 0,26 0,26 C0,26 -14,18 -14,6 Z"
+      <g transform="translate(45, 128) scale(${shieldScale})">
+        <path d="M-15,-17 L15,-17 L15,6 C15,19 0,27 0,27 C0,27 -15,19 -15,6 Z"
               fill="#1e293b" stroke="${theme.trim}" stroke-width="2.5"/>
-        <circle cx="0" cy="2" r="4" fill="${theme.gem}"/>
+        <path d="M-9,-11 L9,-11 L9,4 C9,12 0,18 0,18 C0,18 -9,12 -9,4 Z"
+              fill="none" stroke="rgba(253,230,138,0.28)" stroke-width="1"/>
+        <circle cx="0" cy="2" r="4.5" fill="${theme.gem}"/>
       </g>`;
   }
 
   const arcaneAuraSvg = intLvl >= 1 ? `
     <g opacity="${0.35 + intLvl * 0.2}">
-      <circle cx="110" cy="95" r="${46 + intLvl * 8}" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="6 5"/>
-      ${intLvl >= 2 ? `<polygon points="110,36 114,44 106,44" fill="#38bdf8"/>` : ""}
-      ${intLvl >= 3 ? `<circle cx="110" cy="95" r="76" fill="none" stroke="#818cf8" stroke-width="1" stroke-dasharray="3 6"/>` : ""}
+      <circle cx="110" cy="96" r="${48 + intLvl * 8}" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="6 5"/>
+      ${intLvl >= 2 ? `<polygon points="110,34 114,42 106,42" fill="#38bdf8"/>` : ""}
+      ${intLvl >= 3 ? `<circle cx="110" cy="96" r="78" fill="none" stroke="#818cf8" stroke-width="1" stroke-dasharray="3 6"/>` : ""}
     </g>` : "";
 
   const energySparksSvg = eneLvl >= 1 ? `
     <g stroke="#e879f9" stroke-width="2" fill="none" stroke-linecap="round" opacity="${0.45 + eneLvl * 0.18}">
-      <polyline points="56,74 64,66 59,64 68,54"/>
-      <polyline points="164,74 156,66 161,64 152,54"/>
-      ${eneLvl >= 2 ? `<polyline points="46,162 56,154 51,150 61,142"/>` : ""}
-      ${eneLvl >= 3 ? `<polyline points="174,162 164,154 169,150 159,142"/>` : ""}
+      <polyline points="54,74 63,66 58,64 68,53"/>
+      <polyline points="166,74 157,66 162,64 152,53"/>
+      ${eneLvl >= 2 ? `<polyline points="44,162 55,154 50,150 61,141"/>` : ""}
+      ${eneLvl >= 3 ? `<polyline points="176,162 165,154 170,150 159,141"/>` : ""}
     </g>` : "";
 
   const pauldronsSvg = (strLvl >= 1 || disLvl >= 1) ? `
-    <path d="M${76 - shoulderSpread},78 Q${62 - shoulderSpread},86 ${64 - shoulderSpread},102 L${82 - shoulderSpread},96 Z"
+    <path d="M${leftShoulderX},78 Q${leftShoulderX - 15},86 ${leftShoulderX - 13},103 L${leftShoulderX + 6},97 Z"
           fill="${chestFill}" stroke="${theme.trim}" stroke-width="2"/>
-    <path d="M${144 + shoulderSpread},78 Q${158 + shoulderSpread},86 ${156 + shoulderSpread},102 L${138 + shoulderSpread},96 Z"
+    <path d="M${rightShoulderX},78 Q${rightShoulderX + 15},86 ${rightShoulderX + 13},103 L${rightShoulderX - 6},97 Z"
           fill="${chestFill}" stroke="${theme.trim}" stroke-width="2"/>` : "";
 
   const crownSvg = rankIdx >= 3 ? `
-    <path d="M94,35 L99,27 L105,33 L110,24 L115,33 L121,27 L126,35 Z"
+    <path d="M94,35 L99,26 L105,33 L110,23 L115,33 L121,26 L126,35 Z"
           fill="${theme.trim}" stroke="#fef08a" stroke-width="1"/>` : "";
 
   container.innerHTML = `
-    <svg viewBox="0 0 220 265" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 220 268" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <radialGradient id="pedestalGlow" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stop-color="${pedestalColor}" stop-opacity="${pedestalGlowOpacity}"/>
           <stop offset="100%" stop-color="${pedestalColor}" stop-opacity="0"/>
         </radialGradient>
+        <linearGradient id="cloakGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="${theme.cloak}"/>
+          <stop offset="100%" stop-color="${theme.cloakDark}"/>
+        </linearGradient>
         <filter id="goldGlow" x="-30%" y="-30%" width="160%" height="160%">
           <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#f59e0b" flood-opacity="0.85"/>
         </filter>
@@ -1018,37 +1063,45 @@ function renderHeroAvatar() {
       ${arcaneAuraSvg}
       ${energySparksSvg}
 
-      <ellipse cx="110" cy="232" rx="74" ry="22" fill="url(#pedestalGlow)"/>
-      <ellipse cx="110" cy="232" rx="58" ry="15" fill="#111522" stroke="${theme.trim}" stroke-width="2"/>
-      <ellipse cx="110" cy="232" rx="44" ry="10" fill="none" stroke="${pedestalColor}" stroke-width="1.2" stroke-dasharray="5 4"/>
+      <!-- Piedistallo Runico -->
+      <ellipse cx="110" cy="235" rx="76" ry="22" fill="url(#pedestalGlow)"/>
+      <ellipse cx="110" cy="235" rx="60" ry="15" fill="#0d111c" stroke="${theme.trim}" stroke-width="2"/>
+      <ellipse cx="110" cy="235" rx="45" ry="10" fill="none" stroke="${pedestalColor}" stroke-width="1.2" stroke-dasharray="5 4"/>
 
-      <path d="M${80 - shoulderSpread},82 L${66 - shoulderSpread},196 L154,196 L${140 + shoulderSpread},82 Z"
-            fill="${theme.cloak}" stroke="${theme.trim}" stroke-width="1.5"/>
+      <!-- Mantello -->
+      <path d="M${leftShoulderX + 2},82 L${leftShoulderX - 10},198 L${rightShoulderX + 10},198 L${rightShoulderX - 2},82 Z"
+            fill="url(#cloakGrad)" stroke="${theme.trim}" stroke-width="1.5"/>
 
-      <rect x="91" y="152" width="14" height="68" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
-      <rect x="115" y="152" width="14" height="68" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
-      <path d="M88,198 L107,198 L107,225 L85,225 Z" fill="#0f172a" stroke="${disLvl >= 2 ? theme.trim : "#475569"}" stroke-width="1.5"/>
-      <path d="M113,198 L132,198 L135,225 L113,225 Z" fill="#0f172a" stroke="${disLvl >= 2 ? theme.trim : "#475569"}" stroke-width="1.5"/>
+      <!-- Gambe & Stivali -->
+      <rect x="92" y="152" width="13" height="68" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+      <rect x="115" y="152" width="13" height="68" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+      <path d="M89,198 L106,198 L106,227 L86,227 Z" fill="#0f172a" stroke="${disLvl >= 2 ? theme.trim : "#475569"}" stroke-width="1.5"/>
+      <path d="M114,198 L131,198 L134,227 L114,227 Z" fill="#0f172a" stroke="${disLvl >= 2 ? theme.trim : "#475569"}" stroke-width="1.5"/>
 
-      <path d="M${80 - shoulderSpread},78 L${140 + shoulderSpread},78 L${132 + Math.round(shoulderSpread * 0.5)},154 L${88 - Math.round(shoulderSpread * 0.5)},154 Z"
+      <!-- Busto & Corazza -->
+      <path d="M${leftShoulderX},78 L${rightShoulderX},78 L${rightWaistX},154 L${leftWaistX},154 Z"
             fill="${chestFill}" stroke="${chestStroke}" stroke-width="2.2"/>
 
-      <rect x="${87 - Math.round(shoulderSpread * 0.5)}" y="142" width="${46 + shoulderSpread}" height="10" rx="3" fill="#451a03" stroke="${theme.trim}" stroke-width="1.5"/>
+      <!-- Cintura con Fibbia Dorata -->
+      <rect x="${leftWaistX - 1}" y="142" width="${rightWaistX - leftWaistX + 2}" height="10" rx="3" fill="#451a03" stroke="${theme.trim}" stroke-width="1.5"/>
       <rect x="104" y="140" width="12" height="14" rx="2" fill="${theme.trim}"/>
 
-      <circle cx="110" cy="108" r="${6 + salLvl * 1.5}" fill="${theme.gem}" stroke="#fff" stroke-width="1.2" opacity="${0.6 + salLvl * 0.13}"/>
+      <!-- Nucleo Vitale sul petto (Salute) -->
+      <circle cx="110" cy="108" r="${6 + salLvl * 1.4}" fill="${theme.gem}" stroke="#fff" stroke-width="1.2" opacity="${0.65 + salLvl * 0.11}"/>
 
-      <rect x="${64 - shoulderSpread}" y="84" width="14" height="58" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
-      <rect x="${142 + shoulderSpread}" y="84" width="14" height="58" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+      <!-- Braccia -->
+      <rect x="${leftShoulderX - 13}" y="84" width="13" height="58" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+      <rect x="${rightShoulderX}" y="84" width="13" height="58" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
 
       ${pauldronsSvg}
       ${offhandSvg}
       ${weaponSvg}
 
-      <circle cx="110" cy="54" r="18" fill="#e2b49a" stroke="#1e293b" stroke-width="1.5"/>
-      <path d="M92,50 C92,34 128,34 128,50 C124,42 96,42 92,50 Z" fill="#1e1b18"/>
-      <circle cx="104" cy="54" r="2" fill="#0f172a"/>
-      <circle cx="116" cy="54" r="2" fill="#0f172a"/>
+      <!-- Testa, Capelli & Occhi -->
+      <circle cx="110" cy="54" r="17.5" fill="#e6baa0" stroke="#1e293b" stroke-width="1.5"/>
+      ${hairSvg}
+      <circle cx="104" cy="54.5" r="2" fill="#0f172a"/>
+      <circle cx="116" cy="54.5" r="2" fill="#0f172a"/>
       ${crownSvg}
     </svg>
   `;
@@ -1265,6 +1318,7 @@ function init() {
     state = JSON.parse(savedV3 || savedV2 || savedV1);
     state.character.lang = state.character.lang || "it";
     state.character.timezone = state.character.timezone || "Europe/Rome";
+    state.character.gender = state.character.gender || "male";
     ensureStateStructure();
     saveState();
     showApp();
@@ -1381,11 +1435,14 @@ function renderHero() {
     Avventuriero: dict.class_adventurer
   };
 
+  const genderLabel = c.gender === "female"
+    ? `♀️ ${dict.gender_female}`
+    : `♂️ ${dict.gender_male}`;
   const goalText = dict[c.goal] || c.goal;
 
   document.getElementById("display-title").textContent = getTitleForLevel(c.level, lang);
   document.getElementById("display-name").textContent = c.name;
-  document.getElementById("display-meta").textContent = `${classMap[c.charClass] || c.charClass} • ${goalText}`;
+  document.getElementById("display-meta").textContent = `${genderLabel} • ${classMap[c.charClass] || c.charClass} • ${goalText}`;
   document.getElementById("display-level").textContent = c.level;
   document.getElementById("display-coins").textContent = `🪙 ${c.coins}`;
   document.getElementById("display-xp-text").textContent = `${c.xp} / ${xpNeeded} XP`;
@@ -1667,6 +1724,7 @@ function populateSettingsForm() {
   document.getElementById("set-lang").value = c.lang || "it";
   document.getElementById("set-tz").value = c.timezone || "Europe/Rome";
   document.getElementById("set-name").value = c.name;
+  document.getElementById("set-gender").value = c.gender || "male";
   document.getElementById("set-class").value = c.charClass;
   document.getElementById("set-difficulty").value = c.difficulty;
   document.getElementById("set-goal").value = c.goal;
@@ -1712,6 +1770,7 @@ function bindEvents() {
     const lang = document.getElementById("char-lang").value;
     const timezone = document.getElementById("char-tz").value;
     const name = document.getElementById("char-name").value.trim();
+    const gender = document.querySelector('input[name="char-gender"]:checked')?.value || "male";
     const charClass = document.querySelector('input[name="char-class"]:checked').value;
     const difficulty = document.getElementById("char-difficulty").value;
     const goal = document.getElementById("char-goal").value;
@@ -1728,6 +1787,7 @@ function bindEvents() {
     state = {
       character: {
         name,
+        gender,
         charClass,
         difficulty,
         goal,
@@ -1780,6 +1840,7 @@ function bindEvents() {
     state.character.lang = newLang;
     state.character.timezone = newTz;
     state.character.name = document.getElementById("set-name").value.trim();
+    state.character.gender = document.getElementById("set-gender").value || "male";
     state.character.charClass = document.getElementById("set-class").value;
     state.character.difficulty = document.getElementById("set-difficulty").value;
     state.character.goal = document.getElementById("set-goal").value;

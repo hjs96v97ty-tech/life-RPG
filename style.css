@@ -1,18 +1,20 @@
 :root {
-  --bg: #0b0d13;
-  --surface: #151822;
-  --surface-hover: #1e2332;
-  --border: #2a3044;
-  --gold-border: rgba(217, 167, 74, 0.45);
-  --text: #f1f5f9;
+  --bg: #080a0f;
+  --bg-elevated: #0d1018;
+  --surface: #141824;
+  --surface-hover: #1c2233;
+  --border: #272f45;
+  --gold-border: rgba(232, 180, 82, 0.42);
+  --gold-bright: rgba(251, 191, 36, 0.72);
+  --text: #f8fafc;
   --text-muted: #94a3b8;
   --primary: #6366f1;
   --primary-hover: #4f46e5;
   --gold: #f59e0b;
-  --gold-soft: #fcd34d;
+  --gold-soft: #fde68a;
   --success: #10b981;
   --danger: #ef4444;
-  --radius: 12px;
+  --radius: 14px;
 }
 
 * {
@@ -23,10 +25,13 @@
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: radial-gradient(circle at top, #171b2b 0%, var(--bg) 65%);
+  background:
+    radial-gradient(ellipse at 50% -8%, rgba(245, 158, 11, 0.09) 0%, transparent 45%),
+    radial-gradient(circle at top, #151a2b 0%, var(--bg) 70%);
   color: var(--text);
   line-height: 1.5;
   padding: 20px;
+  min-height: 100vh;
 }
 
 .hidden {
@@ -34,47 +39,62 @@ body {
 }
 
 .container {
-  max-width: 880px;
+  max-width: 900px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
 }
 
 .card {
-  background: var(--surface);
+  background: linear-gradient(180deg, rgba(24, 29, 43, 0.96) 0%, rgba(16, 20, 31, 0.98) 100%);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 20px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
 }
 
 .rpg-showcase-card {
   border-color: var(--gold-border);
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+  box-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(253, 230, 138, 0.14);
 }
 
 /* Onboarding */
 .screen {
-  min-height: 90vh;
+  min-height: 92vh;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .onboarding-card {
-  max-width: 580px;
+  max-width: 600px;
   width: 100%;
   border-color: var(--gold-border);
 }
 
-.onboarding-card h1 {
-  font-size: 1.8rem;
+.onb-header {
+  margin-bottom: 18px;
+}
+
+.onb-kicker {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  color: var(--gold-soft);
   margin-bottom: 4px;
+}
+
+.onboarding-card h1 {
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
 }
 
 .subtitle {
   color: var(--text-muted);
-  margin-bottom: 20px;
 }
 
 .form-row-2 {
@@ -83,14 +103,14 @@ body {
   gap: 12px;
 }
 
-@media (max-width: 540px) {
+@media (max-width: 560px) {
   .form-row-2 {
     grid-template-columns: 1fr;
   }
 }
 
 .form-group {
-  margin-bottom: 16px;
+  margin-bottom: 15px;
 }
 
 .form-group label {
@@ -105,11 +125,55 @@ input[type="number"],
 select {
   width: 100%;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: 9px;
   border: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--bg-elevated);
   color: var(--text);
   font-size: 0.95rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+}
+
+/* Selettore Maschio / Femmina */
+.gender-switch-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.gender-option {
+  cursor: pointer;
+}
+
+.gender-option input {
+  display: none;
+}
+
+.gender-option span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  font-size: 0.92rem;
+  transition: 0.2s;
+}
+
+.gender-option input:checked + span {
+  border-color: var(--gold);
+  background: rgba(245, 158, 11, 0.16);
+  color: var(--gold-soft);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.16);
 }
 
 .radio-grid {
@@ -129,16 +193,16 @@ select {
 .radio-card span {
   display: flex;
   flex-direction: column;
-  padding: 10px;
+  padding: 10px 12px;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
+  border-radius: 9px;
+  background: var(--bg-elevated);
   transition: 0.2s;
 }
 
 .radio-card small {
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
 }
 
 .radio-card input:checked + span {
@@ -150,23 +214,28 @@ select {
 .btn {
   padding: 9px 14px;
   border: none;
-  border-radius: 8px;
+  border-radius: 9px;
   font-weight: 600;
   cursor: pointer;
   font-size: 0.9rem;
-  transition: 0.2s;
+  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
+.btn:active {
+  transform: scale(0.98);
+}
+
 .btn-primary {
-  background: var(--primary);
+  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
   color: white;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.28);
 }
 
 .btn-primary:hover {
-  background: var(--primary-hover);
+  background: linear-gradient(135deg, #7477ff 0%, #5b52f5 100%);
 }
 
 .btn-secondary {
@@ -176,19 +245,19 @@ select {
 }
 
 .btn-secondary:hover {
-  border-color: var(--text-muted);
+  border-color: var(--gold-border);
 }
 
 .btn-danger {
-  background: rgba(239, 68, 68, 0.15);
-  color: var(--danger);
-  border: 1px solid var(--danger);
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.5);
 }
 
 .btn-full {
   width: 100%;
   justify-content: center;
-  padding: 12px;
+  padding: 12px 16px;
   font-size: 1rem;
 }
 
@@ -197,10 +266,10 @@ select {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: rgba(9, 12, 20, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   padding: 8px 14px;
-  border-radius: 8px;
+  border-radius: 9px;
   margin-bottom: 16px;
   font-size: 0.85rem;
   color: var(--text-muted);
@@ -208,7 +277,7 @@ select {
 
 .clock-time {
   font-weight: 700;
-  color: #a5b4fc;
+  color: #c7d2fe;
   font-variant-numeric: tabular-nums;
 }
 
@@ -231,47 +300,52 @@ select {
 
 .hero-name-heading {
   margin-top: 6px;
+  font-size: 1.65rem;
+  letter-spacing: -0.02em;
 }
 
 .badge {
   display: inline-block;
-  background: rgba(245, 158, 11, 0.16);
+  background: rgba(245, 158, 11, 0.14);
   border: 1px solid var(--gold-border);
   color: var(--gold-soft);
   padding: 3px 10px;
   border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .meta-text {
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
 .hero-resources {
   display: flex;
-  gap: 12px;
+  gap: 10px;
 }
 
 .level-box, .coins-box {
-  background: var(--bg);
+  background: rgba(9, 12, 20, 0.9);
   border: 1px solid var(--gold-border);
   padding: 10px 16px;
-  border-radius: 10px;
+  border-radius: 11px;
   text-align: center;
+  min-width: 86px;
 }
 
 .level-box .label, .coins-box .label {
   display: block;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   color: var(--text-muted);
-  letter-spacing: 0.5px;
+  letter-spacing: 0.8px;
+  font-weight: 700;
 }
 
 .big-num {
-  font-size: 1.4rem;
+  font-size: 1.38rem;
   font-weight: 800;
 }
 
@@ -290,12 +364,12 @@ select {
   padding: 4px 12px;
   border-radius: 999px;
   font-weight: 800;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 
 .streak-flame {
   display: inline-block;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   transition: transform 0.3s ease, filter 0.3s ease;
 }
 
@@ -323,7 +397,7 @@ select {
 .honorific-tag {
   display: inline-block;
   margin-left: 8px;
-  color: #fbbf24;
+  color: var(--gold-soft);
   font-weight: 700;
   font-size: 0.95rem;
 }
@@ -331,7 +405,7 @@ select {
 .honors-bar {
   margin-bottom: 16px;
   padding-top: 12px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -341,7 +415,7 @@ select {
 }
 
 .honor-chip {
-  background: var(--bg);
+  background: var(--bg-elevated);
   border: 1px solid var(--border);
   color: var(--text-muted);
   padding: 4px 10px;
@@ -359,7 +433,7 @@ select {
 
 .honor-chip.active-honor {
   background: var(--gold);
-  color: #0f1117;
+  color: #090b10;
   font-weight: 700;
 }
 
@@ -371,18 +445,18 @@ select {
 .xp-labels {
   display: flex;
   justify-content: space-between;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   margin-bottom: 6px;
   color: var(--text-muted);
 }
 
 .progress-bar {
   width: 100%;
-  height: 12px;
-  background: var(--bg);
+  height: 11px;
+  background: var(--bg-elevated);
   border-radius: 999px;
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .progress-fill {
@@ -391,7 +465,7 @@ select {
 }
 
 .xp-fill {
-  background: linear-gradient(90deg, var(--primary), #8b5cf6);
+  background: linear-gradient(90deg, #6366f1, #a855f7, #f59e0b);
 }
 
 .boss-fill {
@@ -400,11 +474,11 @@ select {
 
 /* Level up banner */
 .level-up-banner {
-  background: rgba(245, 158, 11, 0.15);
+  background: rgba(245, 158, 11, 0.14);
   border: 1px solid var(--gold);
   color: #fde68a;
   padding: 10px 14px;
-  border-radius: 8px;
+  border-radius: 9px;
   margin-bottom: 16px;
   font-size: 0.9rem;
 }
@@ -412,19 +486,20 @@ select {
 /* PALCOSCENICO EROE + ATTRIBUTI 0-100 */
 .rpg-stage {
   display: grid;
-  grid-template-columns: 270px 1fr;
+  grid-template-columns: 280px 1fr;
   gap: 16px;
   align-items: stretch;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 720px) {
   .rpg-stage {
     grid-template-columns: 1fr;
   }
 }
 
 .hero-pedestal-box {
-  background: radial-gradient(circle at 50% 45%, #232942 0%, #0d1018 82%);
+  background:
+    radial-gradient(circle at 50% 38%, rgba(245, 158, 11, 0.14) 0%, rgba(30, 38, 64, 0.65) 42%, #090c14 88%);
   border: 1px solid var(--gold-border);
   border-radius: 12px;
   padding: 14px;
@@ -439,22 +514,23 @@ select {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 6px;
   z-index: 1;
 }
 
 .stage-label {
   font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 1px;
+  letter-spacing: 0.9px;
   color: var(--gold-soft);
 }
 
 .gear-rank-pill {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(245, 158, 11, 0.16);
+  background: rgba(15, 23, 42, 0.85);
   border: 1px solid var(--gold-border);
   color: #fde68a;
 }
@@ -463,16 +539,16 @@ select {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 255px;
+  min-height: 270px;
   margin: 6px 0;
 }
 
 .hero-avatar-viewport svg {
   width: 100%;
-  max-width: 225px;
+  max-width: 236px;
   height: auto;
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.7));
-  animation: heroIdleFloat 3.4s ease-in-out infinite;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.75));
+  animation: heroIdleFloat 3.6s ease-in-out infinite;
 }
 
 @keyframes heroIdleFloat {
@@ -484,15 +560,15 @@ select {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 9px;
+  border-top: 1px solid rgba(253, 230, 138, 0.14);
   font-size: 0.82rem;
   color: var(--text-muted);
 }
 
 /* Pannello Attributi 0 - 100 */
 .rpg-attributes-panel {
-  background: #0e1119;
+  background: rgba(10, 13, 22, 0.86);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 14px 16px;
@@ -507,32 +583,32 @@ select {
   align-items: center;
   margin-bottom: 12px;
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .panel-title {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 800;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.9px;
   color: var(--gold-soft);
 }
 
 .stats-bars-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 11px;
 }
 
 .stat-bar-row {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
   padding: 9px 12px;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, transform 0.15s;
 }
 
 .stat-bar-row.can-upgrade {
-  border-color: var(--gold-border);
+  border-color: var(--gold-bright);
 }
 
 .stat-bar-top {
@@ -545,7 +621,7 @@ select {
 .stat-bar-label {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   font-weight: 700;
   font-size: 0.9rem;
 }
@@ -571,7 +647,7 @@ select {
 .stat-track {
   width: 100%;
   height: 8px;
-  background: #090b10;
+  background: #07090f;
   border-radius: 999px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.06);
@@ -604,19 +680,19 @@ select {
 }
 
 .btn-stat-plus {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
+  background: linear-gradient(135deg, #fbbf24, #d97706);
   color: #090b10;
   border: none;
   width: 24px;
   height: 24px;
-  border-radius: 6px;
+  border-radius: 7px;
   font-weight: 900;
   font-size: 0.95rem;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
 }
 
 .btn-stat-plus:hover {
@@ -628,23 +704,32 @@ select {
   display: flex;
   gap: 8px;
   overflow-x: auto;
+  padding-bottom: 2px;
 }
 
 .tab-btn {
   background: var(--surface);
   color: var(--text-muted);
   border: 1px solid var(--border);
-  padding: 10px 16px;
-  border-radius: 8px;
+  padding: 10px 15px;
+  border-radius: 10px;
   cursor: pointer;
   font-weight: 600;
+  font-size: 0.88rem;
   white-space: nowrap;
+  transition: 0.2s;
+}
+
+.tab-btn:hover {
+  border-color: var(--gold-border);
+  color: var(--text);
 }
 
 .tab-btn.active {
-  background: var(--primary);
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
   color: white;
-  border-color: var(--primary);
+  border-color: rgba(253, 230, 138, 0.45);
+  box-shadow: 0 6px 18px rgba(79, 70, 229, 0.35);
 }
 
 /* Sections & Lists */
@@ -684,7 +769,7 @@ select {
 .item-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 11px;
   padding: 14px 16px;
   display: flex;
   justify-content: space-between;
@@ -693,9 +778,13 @@ select {
   transition: 0.2s;
 }
 
+.item-card:hover {
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
 .item-card.completed {
-  opacity: 0.65;
-  border-color: var(--success);
+  opacity: 0.68;
+  border-color: rgba(16, 185, 129, 0.6);
 }
 
 .item-main {
@@ -753,14 +842,14 @@ select {
 .boss-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 11px;
   padding: 16px;
   transition: border-color 0.2s, opacity 0.2s;
 }
 
 .boss-card.completed {
-  border-color: var(--success);
-  background: linear-gradient(160deg, rgba(16, 185, 129, 0.08), var(--surface));
+  border-color: rgba(16, 185, 129, 0.7);
+  background: linear-gradient(160deg, rgba(16, 185, 129, 0.09), var(--surface));
 }
 
 .boss-top {
@@ -780,7 +869,7 @@ select {
 
 /* Quiz Giornaliero */
 .quiz-reward-badge {
-  background: rgba(16, 185, 129, 0.18);
+  background: rgba(16, 185, 129, 0.16);
   color: #6ee7b7;
   border: 1px solid rgba(16, 185, 129, 0.4);
 }
@@ -789,8 +878,8 @@ select {
   display: inline-block;
   font-size: 0.8rem;
   font-weight: 700;
-  color: #a5b4fc;
-  background: rgba(99, 102, 241, 0.14);
+  color: #c7d2fe;
+  background: rgba(99, 102, 241, 0.16);
   padding: 4px 10px;
   border-radius: 999px;
   margin-bottom: 12px;
@@ -814,7 +903,7 @@ select {
   padding: 12px 14px;
   border-radius: 10px;
   border: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--bg-elevated);
   color: var(--text);
   font-size: 0.95rem;
   font-weight: 600;
@@ -849,7 +938,7 @@ select {
   border-radius: 10px;
   font-size: 0.9rem;
   border: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--bg-elevated);
 }
 
 .quiz-feedback.success {
@@ -873,7 +962,7 @@ select {
 .reward-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 11px;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -962,10 +1051,10 @@ select {
   max-width: 460px;
   width: 100%;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--gold-border);
   border-radius: 16px;
   padding: 24px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
   animation: popInCard 0.3s ease;
 }
 
@@ -1041,7 +1130,7 @@ select {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background: var(--bg);
+  background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 12px 14px;
