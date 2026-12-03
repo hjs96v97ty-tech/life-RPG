@@ -41,23 +41,23 @@
           <div class="radio-grid">
             <label class="radio-card">
               <input type="radio" name="char-class" value="Guerriero" checked>
-              <span>⚔️ <strong data-i18n="class_warrior">Guerriero</strong><small data-i18n="bonus_warrior">+1 Forza</small></span>
+              <span>⚔️ <strong data-i18n="class_warrior">Guerriero</strong><small data-i18n="bonus_warrior">+2 Forza</small></span>
             </label>
             <label class="radio-card">
               <input type="radio" name="char-class" value="Mago">
-              <span>🔮 <strong data-i18n="class_mage">Mago</strong><small data-i18n="bonus_mage">+1 Intelligenza</small></span>
+              <span>🔮 <strong data-i18n="class_mage">Mago</strong><small data-i18n="bonus_mage">+2 Intelligenza</small></span>
             </label>
             <label class="radio-card">
               <input type="radio" name="char-class" value="Assassino">
-              <span>🥷 <strong data-i18n="class_assassin">Assassino</strong><small data-i18n="bonus_assassin">+1 Disciplina</small></span>
+              <span>🥷 <strong data-i18n="class_assassin">Assassino</strong><small data-i18n="bonus_assassin">+2 Disciplina</small></span>
             </label>
             <label class="radio-card">
               <input type="radio" name="char-class" value="Paladino">
-              <span>🛡️ <strong data-i18n="class_paladin">Paladino</strong><small data-i18n="bonus_paladin">+1 Salute</small></span>
+              <span>🛡️ <strong data-i18n="class_paladin">Paladino</strong><small data-i18n="bonus_paladin">+2 Salute</small></span>
             </label>
             <label class="radio-card">
               <input type="radio" name="char-class" value="Avventuriero">
-              <span>🌟 <strong data-i18n="class_adventurer">Avventuriero</strong><small data-i18n="bonus_adventurer">+1 Energia</small></span>
+              <span>🌟 <strong data-i18n="class_adventurer">Avventuriero</strong><small data-i18n="bonus_adventurer">+2 Energia</small></span>
             </label>
           </div>
         </div>
@@ -88,8 +88,8 @@
   <!-- APPLICAZIONE PRINCIPALE -->
   <div id="app-screen" class="container hidden">
 
-    <!-- HEADER PERSONAGGIO -->
-    <header class="card hero-card">
+    <!-- HEADER PERSONAGGIO STILE RPG -->
+    <header class="card hero-card rpg-showcase-card">
       <div class="clock-bar">
         <span id="live-date">📅 --/--/----</span>
         <span id="live-time" class="clock-time">🕒 --:--:--</span>
@@ -144,8 +144,31 @@
         <span id="stat-banner-text"></span>
       </div>
 
-      <!-- 5 Statistiche -->
-      <div class="stats-grid" id="stats-container"></div>
+      <!-- PALCOSCENICO PERSONAGGIO + ATTRIBUTI 0-100 -->
+      <div class="rpg-stage">
+        <!-- Colonna Sinistra: Personaggio su Piedistallo -->
+        <div class="hero-pedestal-box">
+          <div class="hero-stage-header">
+            <span class="stage-label" data-i18n="stage_hero">EROE</span>
+            <span id="hero-gear-rank" class="gear-rank-pill">Grado I</span>
+          </div>
+
+          <div id="hero-avatar-container" class="hero-avatar-viewport"></div>
+
+          <div class="hero-power-footer">
+            <span data-i18n="total_power">Potenza Totale</span>
+            <strong id="display-total-power" class="gold">5 / 500</strong>
+          </div>
+        </div>
+
+        <!-- Colonna Destra: 5 Attributi con barre 0-100 -->
+        <div class="rpg-attributes-panel">
+          <div class="panel-header-row">
+            <span class="panel-title" data-i18n="panel_attributes">✦ ATTRIBUTI (0 – 100)</span>
+          </div>
+          <div class="stats-bars-list" id="stats-container"></div>
+        </div>
+      </div>
     </header>
 
     <!-- NAVIGAZIONE TAB -->
@@ -328,7 +351,7 @@
   <div id="tutorial-modal" class="tutorial-overlay hidden">
     <div class="tutorial-card">
       <div class="tutorial-top">
-        <span id="tutorial-step-badge" class="badge">PASSO 1 / 4</span>
+        <span id="tutorial-step-badge" class="badge">PASSO 1 / 5</span>
         <button id="btn-close-tutorial" type="button" class="btn-icon-del" aria-label="Chiudi">✕</button>
       </div>
 

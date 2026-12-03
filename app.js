@@ -1,6 +1,7 @@
-const STORAGE_KEY = "life_rpg_save_v7";
+const STORAGE_KEY = "life_rpg_save_v9";
 const DAILY_LOGIN_XP = 10;
 const DAILY_QUIZ_XP = 20;
+const MAX_STAT_VALUE = 100;
 
 const STREAK_MILESTONES = [
   { days: 3, emblem: "🔥", it: "Il Costante", en: "The Steady" },
@@ -240,11 +241,11 @@ const I18N = {
     class_assassin: "Assassino",
     class_paladin: "Paladino",
     class_adventurer: "Avventuriero",
-    bonus_warrior: "+1 Forza",
-    bonus_mage: "+1 Intelligenza",
-    bonus_assassin: "+1 Disciplina",
-    bonus_paladin: "+1 Salute",
-    bonus_adventurer: "+1 Energia",
+    bonus_warrior: "+2 Forza",
+    bonus_mage: "+2 Intelligenza",
+    bonus_assassin: "+2 Disciplina",
+    bonus_paladin: "+2 Salute",
+    bonus_adventurer: "+2 Energia",
     lbl_diff: "3. Difficoltà del Gioco",
     lbl_diff_short: "Difficoltà",
     diff_easy: "🟢 Facile — Progressione fluida (80 XP / livello)",
@@ -259,6 +260,10 @@ const I18N = {
     lbl_level: "LIVELLO",
     lbl_coins: "MONETE",
     lbl_xp: "Esperienza (XP)",
+    stage_hero: "EROE",
+    total_power: "Potenza Totale",
+    panel_attributes: "✦ ATTRIBUTI (0 – 100)",
+    gear_ranks: ["Grado I • Recluta", "Grado II • Forgiato", "Grado III • Veterano", "Grado IV • Campione", "Grado V • Mitico"],
     tab_quests: "📜 Missioni",
     tab_bosses: "🐉 Boss & Leggendarie",
     tab_quiz: "🧠 Quiz Giornaliero",
@@ -330,33 +335,33 @@ const I18N = {
     tut_dont_show: "Non far comparire più",
     tut_back_guide: "Torna alla guida",
     tut_confirm_yes: "Conferma",
-      tutorial_slides: [
-            {
-              icon: "📜",
-              title: "Missioni Quotidiane",
-              body: "Spunta le attività che completi ogni giorno per guadagnare XP, monete (🪙) e far salire le tue statistiche. A mezzanotte (nell'ora del paese scelto) si resettano da sole: se salti un giorno non perdi XP."
-            },
-            {
-              icon: "🐉",
-              title: "Cosa sono Boss & Leggendarie",
-              body: "Non è un combattimento casuale, ma un obiettivo a tappe (es. 3 allenamenti o 10 capitoli di un libro). Ogni volta che completi una tappa reale, clicca su «⚔️ +1 Step»: all'ultimo step incassi il premio XP finale."
-            },
-            {
-              icon: "🧠",
-              title: "Quiz Giornaliero (+20 XP)",
-              body: "Ogni giorno trovi una domanda diversa su salute e spirito di LIFE RPG. Se rispondi correttamente guadagni +20 XP (e relative monete) per far crescere il personaggio e le statistiche."
-            },
-            {
-              icon: "🔥",
-              title: "Serie, Fiamma & Onorificenze",
-              body: "Entrare ogni giorno fa crescere la tua serie e ti dà +10 XP bonus. Ai giorni 3, 10, 30, 100, 200 e 300 parte un'animazione speciale e sblocchi un soprannome d'onorificenza da mostrare accanto al tuo nome."
-            },
-            {
-              icon: "🛒",
-              title: "Negozio, Backup e Impostazioni",
-              body: "Usa le monete nel Negozio per riscattare ricompense reali. Nella scheda Impostazioni puoi cambiare lingua e fuso orario, forzare il reset o esportare/importare il file .json con i tuoi progressi."
-            }
-          ]
+    tutorial_slides: [
+      {
+        icon: "🛡️",
+        title: "Il tuo Personaggio & Attributi (0–100)",
+        body: "Ogni caratteristica (Forza, Intelligenza, Disciplina, Salute, Energia) va da 0 a 100. Completando missioni o salendo di livello ottieni punti per potenziarle: più aumentano, più l'equipaggiamento e l'aura del tuo eroe sul piedistallo si evolvono!"
+      },
+      {
+        icon: "📜",
+        title: "Missioni Quotidiane",
+        body: "Spunta le attività che completi ogni giorno per guadagnare XP, monete (🪙) e far salire le barre degli attributi. A mezzanotte (nell'ora del paese scelto) si resettano da sole: se salti un giorno non perdi XP."
+      },
+      {
+        icon: "🐉",
+        title: "Cosa sono Boss & Leggendarie",
+        body: "Non è un combattimento casuale, ma un obiettivo a tappe (es. 3 allenamenti o 10 capitoli di un libro). Ogni volta che completi una tappa reale, clicca su «⚔️ +1 Step»: all'ultimo step incassi il premio XP finale."
+      },
+      {
+        icon: "🧠",
+        title: "Quiz Giornaliero (+20 XP)",
+        body: "Ogni giorno trovi una domanda diversa su salute e spirito di LIFE RPG. Se rispondi correttamente guadagni +20 XP (e relative monete) per far crescere il personaggio e le statistiche."
+      },
+      {
+        icon: "🔥",
+        title: "Serie, Negozio e Impostazioni",
+        body: "Entrare ogni giorno fa crescere la fiamma 🔥 (sbloccando soprannomi ai giorni 3, 10, 30, 100, 200 e 300). Usa le monete nel Negozio per ricompense reali e gestisci lingua, fuso orario e backup (.json) nelle Impostazioni."
+      }
+    ]
   },
   en: {
     onb_subtitle: "Turn your daily life into a real RPG adventure.",
@@ -371,11 +376,11 @@ const I18N = {
     class_assassin: "Assassin",
     class_paladin: "Paladin",
     class_adventurer: "Adventurer",
-    bonus_warrior: "+1 Strength",
-    bonus_mage: "+1 Intelligence",
-    bonus_assassin: "+1 Discipline",
-    bonus_paladin: "+1 Health",
-    bonus_adventurer: "+1 Energy",
+    bonus_warrior: "+2 Strength",
+    bonus_mage: "+2 Intelligence",
+    bonus_assassin: "+2 Discipline",
+    bonus_paladin: "+2 Health",
+    bonus_adventurer: "+2 Energy",
     lbl_diff: "3. Game Difficulty",
     lbl_diff_short: "Difficulty",
     diff_easy: "🟢 Easy — Smooth progression (80 XP / level)",
@@ -390,6 +395,10 @@ const I18N = {
     lbl_level: "LEVEL",
     lbl_coins: "COINS",
     lbl_xp: "Experience (XP)",
+    stage_hero: "HERO",
+    total_power: "Total Power",
+    panel_attributes: "✦ ATTRIBUTES (0 – 100)",
+    gear_ranks: ["Rank I • Recruit", "Rank II • Forged", "Rank III • Veteran", "Rank IV • Champion", "Rank V • Mythic"],
     tab_quests: "📜 Quests",
     tab_bosses: "🐉 Bosses & Legendary",
     tab_quiz: "🧠 Daily Quiz",
@@ -461,33 +470,33 @@ const I18N = {
     tut_dont_show: "Don't show again",
     tut_back_guide: "Back to guide",
     tut_confirm_yes: "Confirm",
-      tutorial_slides: [
-            {
-              icon: "📜",
-              title: "Daily Quests",
-              body: "Check off tasks you complete each day to earn XP, coins (🪙), and level up your stats. They reset automatically at midnight (in your chosen timezone)—skipping a day never costs you XP."
-            },
-            {
-              icon: "🐉",
-              title: "Bosses & Legendary Quests",
-              body: "Instead of random fighting, each boss is a multi-step goal (e.g., 3 workouts or 10 book chapters). Whenever you finish a real milestone, tap «⚔️ +1 Step»—completing the final step grants the big XP reward."
-            },
-            {
-              icon: "🧠",
-              title: "Daily Quiz (+20 XP)",
-              body: "Each day brings a fresh question about health and LIFE RPG's mindset. Answering right rewards +20 XP (plus coins) to boost your level and stats."
-            },
-            {
-              icon: "🔥",
-              title: "Streaks, Flame & Honorifics",
-              body: "Checking in daily grows your streak and grants +10 bonus XP. On days 3, 10, 30, 100, 200, and 300 you trigger a milestone animation and unlock an honorific title you can equip next to your name."
-            },
-            {
-              icon: "🛒",
-              title: "Shop, Backups & Settings",
-              body: "Spend coins in the Shop on real-life rewards. In Settings you can switch language or timezone, trigger a reset, or export/import your .json save file across devices."
-            }
-          ]
+    tutorial_slides: [
+      {
+        icon: "🛡️",
+        title: "Your Hero & Attributes (0–100)",
+        body: "Each attribute (Strength, Intelligence, Discipline, Health, Energy) scales from 0 to 100. Completing quests and leveling up grants stat points—as your bars rise, your hero's armor, weapon, and aura evolve on the pedestal!"
+      },
+      {
+        icon: "📜",
+        title: "Daily Quests",
+        body: "Check off tasks you complete each day to earn XP, coins (🪙), and raise your attribute bars. They reset automatically at midnight (in your chosen timezone)—skipping a day never costs you XP."
+      },
+      {
+        icon: "🐉",
+        title: "Bosses & Legendary Quests",
+        body: "Instead of random fighting, each boss is a multi-step goal (e.g., 3 workouts or 10 book chapters). Whenever you finish a real milestone, tap «⚔️ +1 Step»—completing the final step grants the big XP reward."
+      },
+      {
+        icon: "🧠",
+        title: "Daily Quiz (+20 XP)",
+        body: "Each day brings a fresh question about health and LIFE RPG's mindset. Answering right rewards +20 XP (plus coins) to boost your level and stats."
+      },
+      {
+        icon: "🔥",
+        title: "Streaks, Shop & Settings",
+        body: "Checking in daily grows your flame 🔥 (unlocking honorifics on days 3, 10, 30, 100, 200, and 300). Spend coins in the Shop on real-life rewards and manage language, timezone, and .json backups in Settings."
+      }
+    ]
   }
 };
 
@@ -563,6 +572,10 @@ let clockInterval = null;
 let pendingMilestones = [];
 let currentTutorialIndex = 0;
 
+function clampStat(val) {
+  return Math.max(0, Math.min(MAX_STAT_VALUE, Number(val) || 0));
+}
+
 // --- DATA, FUSO ORARIO & SERIE (STREAK) ---
 function getLocalDateKey(tz) {
   return new Intl.DateTimeFormat("en-CA", {
@@ -602,6 +615,11 @@ function ensureStateStructure() {
       selectedIndex: null,
       isCorrect: null
     };
+  }
+  if (state.stats) {
+    Object.keys(STAT_ICONS).forEach((k) => {
+      state.stats[k] = clampStat(state.stats[k]);
+    });
   }
 }
 
@@ -724,6 +742,185 @@ function startLiveClock() {
 
   updateClock();
   clockInterval = setInterval(updateClock, 1000);
+}
+
+// --- AVATAR DINAMICO SUL PIEDISTALLO ---
+function renderHeroAvatar() {
+  const container = document.getElementById("hero-avatar-container");
+  if (!container || !state) return;
+
+  const s = state.stats;
+  const charClass = state.character.charClass || "Guerriero";
+  const lang = state.character.lang || "it";
+  const dict = I18N[lang] || I18N.it;
+
+  const totalPower = clampStat(s.forza) + clampStat(s.intelligenza) + clampStat(s.disciplina) + clampStat(s.salute) + clampStat(s.energia);
+  document.getElementById("display-total-power").textContent = `${totalPower} / 500`;
+
+  // Grado visivo basato sulla potenza totale (0-500)
+  let rankIdx = 0;
+  if (totalPower >= 350) rankIdx = 4;
+  else if (totalPower >= 220) rankIdx = 3;
+  else if (totalPower >= 110) rankIdx = 2;
+  else if (totalPower >= 35) rankIdx = 1;
+  document.getElementById("hero-gear-rank").textContent = dict.gear_ranks[rankIdx];
+
+  // Livelli evolutivi per ciascuna delle 5 caratteristiche (0-100)
+  const strLvl = s.forza >= 65 ? 3 : s.forza >= 30 ? 2 : s.forza >= 10 ? 1 : 0;
+  const intLvl = s.intelligenza >= 65 ? 3 : s.intelligenza >= 30 ? 2 : s.intelligenza >= 10 ? 1 : 0;
+  const disLvl = s.disciplina >= 65 ? 3 : s.disciplina >= 30 ? 2 : s.disciplina >= 10 ? 1 : 0;
+  const salLvl = s.salute >= 65 ? 3 : s.salute >= 30 ? 2 : s.salute >= 10 ? 1 : 0;
+  const eneLvl = s.energia >= 65 ? 3 : s.energia >= 30 ? 2 : s.energia >= 10 ? 1 : 0;
+
+  // Colori primari per classe
+  const classThemes = {
+    Guerriero: { cloak: "#1e3a8a", trim: "#f59e0b", gem: "#ef4444" },
+    Mago: { cloak: "#4c1d95", trim: "#38bdf8", gem: "#a855f7" },
+    Assassino: { cloak: "#1f2937", trim: "#10b981", gem: "#34d399" },
+    Paladino: { cloak: "#78350f", trim: "#fde047", gem: "#fbbf24" },
+    Avventuriero: { cloak: "#065f46", trim: "#fb923c", gem: "#38bdf8" }
+  };
+  const theme = classThemes[charClass] || classThemes.Guerriero;
+
+  // Larghezza busto/spalle scalata con Forza (0..100)
+  const shoulderSpread = Math.round((clampStat(s.forza) / 100) * 10);
+  const chestStroke = disLvl >= 2 ? "#d97706" : disLvl === 1 ? "#94a3b8" : "#475569";
+  const chestFill = disLvl >= 3 ? "#334155" : disLvl >= 1 ? "#1e293b" : "#161b26";
+  const pedestalGlowOpacity = (0.25 + (clampStat(s.salute) / 100) * 0.65).toFixed(2);
+  const pedestalColor = salLvl >= 2 ? "#10b981" : "#6366f1";
+
+  // Arma a destra evoluta in base a Classe + Forza
+  let weaponSvg = "";
+  const bladeLen = 78 + strLvl * 14;
+  const bladeGlow = strLvl >= 2 ? `filter="url(#goldGlow)"` : "";
+  if (charClass === "Mago") {
+    weaponSvg = `
+      <g ${bladeGlow}>
+        <line x1="168" y1="62" x2="168" y2="215" stroke="#92400e" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="168" cy="56" r="${8 + intLvl * 2}" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/>
+        ${intLvl >= 2 ? `<circle cx="168" cy="56" r="${15 + intLvl * 2}" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/>` : ""}
+      </g>`;
+  } else if (charClass === "Assassino") {
+    weaponSvg = `
+      <g ${bladeGlow}>
+        <polygon points="164,132 170,132 167,${132 + 42 + strLvl * 6}" fill="#e2e8f0"/>
+        <rect x="160" y="128" width="14" height="4" rx="2" fill="${theme.trim}"/>
+        <polygon points="48,132 54,132 51,${132 + 42 + strLvl * 6}" fill="#e2e8f0"/>
+        <rect x="44" y="128" width="14" height="4" rx="2" fill="${theme.trim}"/>
+      </g>`;
+  } else {
+    // Spada / Spadone evolutivo
+    weaponSvg = `
+      <g ${bladeGlow}>
+        <polygon points="165,126 173,126 169,${126 + bladeLen}" fill="${strLvl >= 3 ? "#fde68a" : "#cbd5e1"}"/>
+        <rect x="157" y="122" width="24" height="5" rx="2" fill="${theme.trim}"/>
+        <rect x="167" y="110" width="4" height="12" fill="#78350f"/>
+        <circle cx="169" cy="109" r="3.5" fill="${theme.trim}"/>
+      </g>`;
+  }
+
+  // Scudo / Tomo a sinistra basato su Disciplina
+  let offhandSvg = "";
+  if (disLvl >= 1 && charClass !== "Assassino") {
+    const shieldScale = 0.85 + disLvl * 0.1;
+    offhandSvg = `
+      <g transform="translate(46, 128) scale(${shieldScale})">
+        <path d="M-14,-16 L14,-16 L14,6 C14,18 0,26 0,26 C0,26 -14,18 -14,6 Z"
+              fill="#1e293b" stroke="${theme.trim}" stroke-width="2.5"/>
+        <circle cx="0" cy="2" r="4" fill="${theme.gem}"/>
+      </g>`;
+  }
+
+  // Rune arcani (Intelligenza)
+  const arcaneAuraSvg = intLvl >= 1 ? `
+    <g opacity="${0.35 + intLvl * 0.2}">
+      <circle cx="110" cy="95" r="${46 + intLvl * 8}" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="6 5"/>
+      ${intLvl >= 2 ? `<polygon points="110,36 114,44 106,44" fill="#38bdf8"/>` : ""}
+      ${intLvl >= 3 ? `<circle cx="110" cy="95" r="76" fill="none" stroke="#818cf8" stroke-width="1" stroke-dasharray="3 6"/>` : ""}
+    </g>` : "";
+
+  // Scintille / Fulmini (Energia)
+  const energySparksSvg = eneLvl >= 1 ? `
+    <g stroke="#e879f9" stroke-width="2" fill="none" stroke-linecap="round" opacity="${0.45 + eneLvl * 0.18}">
+      <polyline points="56,74 64,66 59,64 68,54"/>
+      <polyline points="164,74 156,66 161,64 152,54"/>
+      ${eneLvl >= 2 ? `<polyline points="46,162 56,154 51,150 61,142"/>` : ""}
+      ${eneLvl >= 3 ? `<polyline points="174,162 164,154 169,150 159,142"/>` : ""}
+    </g>` : "";
+
+  // Spallacci (Forza + Disciplina)
+  const pauldronsSvg = (strLvl >= 1 || disLvl >= 1) ? `
+    <path d="M${76 - shoulderSpread},78 Q${62 - shoulderSpread},86 ${64 - shoulderSpread},102 L${82 - shoulderSpread},96 Z"
+          fill="${chestFill}" stroke="${theme.trim}" stroke-width="2"/>
+    <path d="M${144 + shoulderSpread},78 Q${158 + shoulderSpread},86 ${156 + shoulderSpread},102 L${138 + shoulderSpread},96 Z"
+          fill="${chestFill}" stroke="${theme.trim}" stroke-width="2"/>` : "";
+
+  // Corona / Elmo leggendario ad alti gradi
+  const crownSvg = rankIdx >= 3 ? `
+    <path d="M94,35 L99,27 L105,33 L110,24 L115,33 L121,27 L126,35 Z"
+          fill="${theme.trim}" stroke="#fef08a" stroke-width="1"/>` : "";
+
+  container.innerHTML = `
+    <svg viewBox="0 0 220 265" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="pedestalGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="${pedestalColor}" stop-opacity="${pedestalGlowOpacity}"/>
+          <stop offset="100%" stop-color="${pedestalColor}" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="goldGlow" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#f59e0b" flood-opacity="0.85"/>
+        </filter>
+      </defs>
+
+      <!-- Aura Energia & Intelligenza -->
+      ${arcaneAuraSvg}
+      ${energySparksSvg}
+
+      <!-- Piedistallo Runico -->
+      <ellipse cx="110" cy="232" rx="74" ry="22" fill="url(#pedestalGlow)"/>
+      <ellipse cx="110" cy="232" rx="58" ry="15" fill="#111522" stroke="${theme.trim}" stroke-width="2"/>
+      <ellipse cx="110" cy="232" rx="44" ry="10" fill="none" stroke="${pedestalColor}" stroke-width="1.2" stroke-dasharray="5 4"/>
+
+      <!-- Mantello / Tunica posteriore -->
+      <path d="M${80 - shoulderSpread},82 L${66 - shoulderSpread},196 L154,196 L${140 + shoulderSpread},82 Z"
+            fill="${theme.cloak}" stroke="${theme.trim}" stroke-width="1.5"/>
+
+      <!-- Gambe & Stivali -->
+      <rect x="91" y="152" width="14" height="68" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+      <rect x="115" y="152" width="14" height="68" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+      <path d="M88,198 L107,198 L107,225 L85,225 Z" fill="#0f172a" stroke="${disLvl >= 2 ? theme.trim : "#475569"}" stroke-width="1.5"/>
+      <path d="M113,198 L132,198 L135,225 L113,225 Z" fill="#0f172a" stroke="${disLvl >= 2 ? theme.trim : "#475569"}" stroke-width="1.5"/>
+
+      <!-- Busto & Corazza -->
+      <path d="M${80 - shoulderSpread},78 L${140 + shoulderSpread},78 L${132 + Math.round(shoulderSpread * 0.5)},154 L${88 - Math.round(shoulderSpread * 0.5)},154 Z"
+            fill="${chestFill}" stroke="${chestStroke}" stroke-width="2.2"/>
+
+      <!-- Cintura con Fibbia Dorata -->
+      <rect x="${87 - Math.round(shoulderSpread * 0.5)}" y="142" width="${46 + shoulderSpread}" height="10" rx="3" fill="#451a03" stroke="${theme.trim}" stroke-width="1.5"/>
+      <rect x="104" y="140" width="12" height="14" rx="2" fill="${theme.trim}"/>
+
+      <!-- Nucleo Vitale sul petto (Salute) -->
+      <circle cx="110" cy="108" r="${6 + salLvl * 1.5}" fill="${theme.gem}" stroke="#fff" stroke-width="1.2" opacity="${0.6 + salLvl * 0.13}"/>
+
+      <!-- Braccia -->
+      <rect x="${64 - shoulderSpread}" y="84" width="14" height="58" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+      <rect x="${142 + shoulderSpread}" y="84" width="14" height="58" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+
+      <!-- Spallacci -->
+      ${pauldronsSvg}
+
+      <!-- Arma & Scudo -->
+      ${offhandSvg}
+      ${weaponSvg}
+
+      <!-- Testa & Capelli -->
+      <circle cx="110" cy="54" r="18" fill="#e2b49a" stroke="#1e293b" stroke-width="1.5"/>
+      <path d="M92,50 C92,34 128,34 128,50 C124,42 96,42 92,50 Z" fill="#1e1b18"/>
+      <circle cx="104" cy="54" r="2" fill="#0f172a"/>
+      <circle cx="116" cy="54" r="2" fill="#0f172a"/>
+      ${crownSvg}
+    </svg>
+  `;
 }
 
 // --- QUIZ GIORNALIERO ---
@@ -999,8 +1196,10 @@ function addXpAndCoins(xpAmount, statKey = null, emitToast = true) {
     state.statXp[statKey] = (state.statXp[statKey] || 0) + xpAmount;
     if (state.statXp[statKey] >= 50) {
       state.statXp[statKey] -= 50;
-      state.stats[statKey] += 1;
-      if (emitToast) showToast(`⬆️ ${dict["stat_" + statKey]} -> ${state.stats[statKey]}!`);
+      if (state.stats[statKey] < MAX_STAT_VALUE) {
+        state.stats[statKey] = clampStat(state.stats[statKey] + 1);
+        if (emitToast) showToast(`⬆️ ${dict["stat_" + statKey]} -> ${state.stats[statKey]}/${MAX_STAT_VALUE}!`);
+      }
     }
   }
 
@@ -1030,6 +1229,7 @@ function renderAll() {
   applyTranslations(lang);
   renderHero();
   renderStreakAndHonors();
+  renderHeroAvatar();
   renderStats();
   renderQuests();
   renderBosses();
@@ -1069,8 +1269,8 @@ function renderHero() {
   if (c.unspentStatPoints > 0) {
     banner.classList.remove("hidden");
     bannerText.innerHTML = lang === "en"
-      ? `🎉 You have <strong>${c.unspentStatPoints} stat point(s)</strong> to assign! Click <strong>+</strong> next to a stat.`
-      : `🎉 Hai <strong>${c.unspentStatPoints} punti statistica</strong> da assegnare! Clicca sul <strong>+</strong> accanto a una statistica.`;
+      ? `🎉 You have <strong>${c.unspentStatPoints} attribute point(s)</strong> to assign! Click <strong>+</strong> to upgrade your hero.`
+      : `🎉 Hai <strong>${c.unspentStatPoints} punti attributo</strong> da assegnare! Clicca sul <strong>+</strong> per potenziare il personaggio.`;
   } else {
     banner.classList.add("hidden");
   }
@@ -1139,30 +1339,35 @@ function renderStats() {
   Object.keys(STAT_ICONS).forEach((key) => {
     const icon = STAT_ICONS[key];
     const label = dict["stat_" + key];
-    const val = state.stats[key];
-    const canUpgrade = state.character.unspentStatPoints > 0;
+    const val = clampStat(state.stats[key]);
+    const canUpgrade = state.character.unspentStatPoints > 0 && val < MAX_STAT_VALUE;
 
-    const div = document.createElement("div");
-    div.className = "stat-box";
-    div.innerHTML = `
-      <div class="stat-info">
-        <span class="stat-name">${icon} ${label}</span>
-        <span class="stat-val">${val}</span>
+    const row = document.createElement("div");
+    row.className = `stat-bar-row ${canUpgrade ? "can-upgrade" : ""}`;
+    row.innerHTML = `
+      <div class="stat-bar-top">
+        <span class="stat-bar-label">${icon} ${label}</span>
+        <div class="stat-bar-right">
+          <span class="stat-bar-score">${val} <small>/ ${MAX_STAT_VALUE}</small></span>
+          ${canUpgrade ? `<button type="button" class="btn-stat-plus" data-stat="${key}">+</button>` : ""}
+        </div>
       </div>
-      ${canUpgrade ? `<button class="btn-stat-plus" data-stat="${key}">+</button>` : ""}
+      <div class="stat-track">
+        <div class="stat-track-fill fill-${key}" style="width: ${val}%;"></div>
+      </div>
     `;
-    container.appendChild(div);
+    container.appendChild(row);
   });
 
   container.querySelectorAll(".btn-stat-plus").forEach((btn) => {
     btn.addEventListener("click", () => {
       const stat = btn.dataset.stat;
-      if (state.character.unspentStatPoints > 0) {
-        state.stats[stat] += 1;
+      if (state.character.unspentStatPoints > 0 && state.stats[stat] < MAX_STAT_VALUE) {
+        state.stats[stat] = clampStat(state.stats[stat] + 1);
         state.character.unspentStatPoints -= 1;
         saveState();
         renderAll();
-        showToast(`${STAT_ICONS[stat]} ${dict["stat_" + stat]} -> ${state.stats[stat]}!`);
+        showToast(`${STAT_ICONS[stat]} ${dict["stat_" + stat]} -> ${state.stats[stat]}/${MAX_STAT_VALUE}!`);
       }
     });
   });
@@ -1392,11 +1597,11 @@ function bindEvents() {
     const goal = document.getElementById("char-goal").value;
 
     const stats = { forza: 1, intelligenza: 1, disciplina: 1, salute: 1, energia: 1 };
-    if (charClass === "Guerriero") stats.forza += 1;
-    if (charClass === "Mago") stats.intelligenza += 1;
-    if (charClass === "Assassino") stats.disciplina += 1;
-    if (charClass === "Paladino") stats.salute += 1;
-    if (charClass === "Avventuriero") stats.energia += 1;
+    if (charClass === "Guerriero") stats.forza += 2;
+    if (charClass === "Mago") stats.intelligenza += 2;
+    if (charClass === "Assassino") stats.disciplina += 2;
+    if (charClass === "Paladino") stats.salute += 2;
+    if (charClass === "Avventuriero") stats.energia += 2;
 
     const todayKey = getLocalDateKey(timezone);
 
