@@ -1,5 +1,7 @@
-const STORAGE_KEY = "life_rpg_save_v14";
+const STORAGE_KEY = "life_rpg_save_v15";
+const LATEST_MIRROR_KEY = "life_rpg_save_latest";
 const LEGACY_KEYS = [
+  "life_rpg_save_v7",
   "life_rpg_save_v6",
   "life_rpg_save_v5",
   "life_rpg_save_v4",
@@ -847,10 +849,161 @@ function diffDaysBetweenKeys(prevKey, currKey) {
   return Math.round((utc2 - utc1) / (1000 * 60 * 60 * 24));
 }
 
-// --- MIGRAZIONE AUTOMATICA TRA VERSIONI (PRESERVA MISSIONI FATTE) ---
+// --- PERSISTENZA E FUSIONE CUMULATIVA TRA VERSIONI ---
+function getAllSaveKeys() {
+  const dynamicKeys = [];
+  try {
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("life_rpg_save_") && ![STORAGE_KEY, LATEST_MIRROR_KEY, ...LEGACY_KEYS].includes(k)) {
+        dynamicKeys.push(k);
+      }
+    }
+  } catch {
+    // Ignora eventuali errori di accesso a localStorage
+  }
+  return [STORAGE_KEY, LATEST_MIRROR_KEY, ...LEGACY_KEYS, ...dynamicKeys];
+}
+
+function mergeTwoStates(base, incoming) {
+  if (!base) return incoming ? JSON.parse(JSON.stringify(incoming)) : null;
+  if (!incoming) return JSON.parse(JSON.stringify(base));
+
+  const out = JSON.parse(JSON.stringify(base));
+
+  out.character = {
+    ...(incoming.character || {}),
+    ...(out.character || {})
+  };
+
+  out.character.name = out.character.name || incoming.character?.name || "Avventuriero";
+  out.character.gender = out.character.gender || incoming.character?.gender || "male";
+  out.character.charClass = out.character.charClass || incoming.character?.charClass || "Guerriero";
+  out.character.difficulty = out.character.difficulty || incoming.character?.difficulty || "Normale";
+  out.character.goal = out.character.goal || incoming.character?.goal || "goal_strong";
+  out.character.lang = out.character.lang || incoming.character?.lang || "it";
+  out.character.timezone = out.character.timezone || incoming.character?.timezone || "Europe/Rome";
+
+  const bLvl = Number(out.character.level) || 1;
+  const iLvl = Number(incoming.character?.level) || 1;
+  const bXp = Number(out.character.xp) || 0;
+  const iXp = Number(incoming.character?.xp) || 0;
+
+  if (iLvl > bLvl || (iLvl === bLvl && iXp > bXp)) {
+    out.character.level = iLvl;
+    out.character.xp = iXp;
+  } else {
+    out.character.level = bLvl;
+    out.character.xp = bXp;
+  }
+
+  out.character.coins = Math.max(Number(out.character.coins) || 0, Number(incoming.character?.coins) || 0);
+  out.character.unspentStatPoints = Math.max(
+    Number(out.character.unspentStatPoints) || 0,
+    Number(incoming.character?.unspentStatPoints) || 0
+  );
+
+  out.stats = out.stats || {};
+  Object.keys(STAT_ICONS).forEach((k) => {
+    out.stats[k] = Math.max(clampStat(out.stats[k]), clampStat(incoming.stats?.[k]));
+  });
+
+  out.streak = out.streak || { count: 1, unlockedMilestones: [], equippedHonorific: null };
+  const incStreak = incoming.streak || {};
+  out.streak.count = Math.max(Number(out.streak.count) || 1, Number(incStreak.count) || 1);
+  out.streak.unlockedMilestones = Array.from(
+    new Set([...(out.streak.unlockedMilestones || []), ...(incStreak.unlockedMilestones || [])])
+  );
+  if (out.streak.equippedHonorific == null && incStreak.equippedHonorific != null) {
+    out.streak.equippedHonorific = incStreak.equippedHonorific;
+  }
+
+  out.completedTodayMap = {
+    ...(incoming.completedTodayMap || {}),
+    ...(out.completedTodayMap || {})
+  };
+  const allDates = new Set([
+    ...Object.keys(incoming.completedTodayMap || {}),
+    ...Object.keys(out.completedTodayMap || {})
+  ]);
+  allDates.forEach((dKey) => {
+    out.completedTodayMap[dKey] = {
+      ...(incoming.completedTodayMap?.[dKey] || {}),
+      ...(out.completedTodayMap?.[dKey] || {})
+    };
+  });
+
+  const baseQuests = Array.isArray(out.quests) ? out.quests : [];
+  const incQuests = Array.isArray(incoming.quests) ? incoming.quests : [];
+  const questById = new Map();
+
+  incQuests.forEach((q) => {
+    if (q && q.id != null) questById.set(q.id, { ...q });
+  });
+  baseQuests.forEach((q) => {
+    if (!q || q.id == null) return;
+    const prev = questById.get(q.id);
+    questById.set(q.id, {
+      ...(prev || {}),
+      ...q,
+      completed: Boolean(q.completed || prev?.completed)
+    });
+  });
+  if (questById.size > 0) {
+    out.quests = Array.from(questById.values());
+  }
+
+  const bDs = out.dailySlots || {};
+  const iDs = incoming.dailySlots || {};
+  out.dailySlots = {
+    side1Id: bDs.side1Id || iDs.side1Id || SECONDARY_QUEST_OPTIONS[0].id,
+    side1Completed: Boolean(bDs.side1Completed || iDs.side1Completed),
+    side2Id: bDs.side2Id || iDs.side2Id || SECONDARY_QUEST_OPTIONS[1].id,
+    side2Completed: Boolean(bDs.side2Completed || iDs.side2Completed),
+    hardId: bDs.hardId || iDs.hardId || HARD_QUEST_OPTIONS[0].id,
+    hardCompleted: Boolean(bDs.hardCompleted || iDs.hardCompleted)
+  };
+
+  const logMap = new Map();
+  [...(incoming.completedQuestLog || []), ...(out.completedQuestLog || [])].forEach((entry) => {
+    if (!entry) return;
+    const key = entry.uid || `${entry.date}_${entry.slotKey}_${entry.title}`;
+    if (!logMap.has(key)) {
+      logMap.set(key, { ...entry, uid: key });
+    }
+  });
+  out.completedQuestLog = Array.from(logMap.values()).slice(0, 250);
+
+  out.ownedGear = Array.from(new Set([...(incoming.ownedGear || []), ...(out.ownedGear || [])]));
+  out.equippedGear = Array.from(new Set([...(incoming.equippedGear || []), ...(out.equippedGear || [])]));
+  out.history = Array.from(new Set([...(out.history || []), ...(incoming.history || [])]));
+
+  if (incoming.challengeTracker || out.challengeTracker) {
+    const bCt = out.challengeTracker || {};
+    const iCt = incoming.challengeTracker || {};
+    out.challengeTracker = {
+      ...iCt,
+      ...bCt,
+      weeklyQuestsCompleted: Math.max(Number(bCt.weeklyQuestsCompleted) || 0, Number(iCt.weeklyQuestsCompleted) || 0),
+      weeklyFullDays: Math.max(Number(bCt.weeklyFullDays) || 0, Number(iCt.weeklyFullDays) || 0),
+      weeklyActiveDays: Math.max(Number(bCt.weeklyActiveDays) || 1, Number(iCt.weeklyActiveDays) || 1),
+      monthlyQuestsCompleted: Math.max(Number(bCt.monthlyQuestsCompleted) || 0, Number(iCt.monthlyQuestsCompleted) || 0),
+      monthlyActiveDays: Math.max(Number(bCt.monthlyActiveDays) || 1, Number(iCt.monthlyActiveDays) || 1),
+      claimedWeeklyIds: Array.from(new Set([...(iCt.claimedWeeklyIds || []), ...(bCt.claimedWeeklyIds || [])])),
+      claimedMonthlyIds: Array.from(new Set([...(iCt.claimedMonthlyIds || []), ...(bCt.claimedMonthlyIds || [])]))
+    };
+  }
+
+  if (incoming.lastActiveDate && (!out.lastActiveDate || incoming.lastActiveDate > out.lastActiveDate)) {
+    out.lastActiveDate = incoming.lastActiveDate;
+  }
+
+  return out;
+}
+
 function loadAndMigrateSave() {
-  const keysToCheck = [STORAGE_KEY, ...LEGACY_KEYS];
   let merged = null;
+  const keysToCheck = getAllSaveKeys();
 
   for (const key of keysToCheck) {
     const raw = localStorage.getItem(key);
@@ -858,52 +1011,9 @@ function loadAndMigrateSave() {
     try {
       const parsed = JSON.parse(raw);
       if (!parsed || !parsed.character) continue;
-
-      if (!merged) {
-        merged = parsed;
-      } else {
-        if (Array.isArray(parsed.quests) && Array.isArray(merged.quests)) {
-          merged.quests.forEach((mq) => {
-            const oldMatch = parsed.quests.find((oq) => oq.id === mq.id || oq.title === mq.title);
-            if (oldMatch && oldMatch.completed) {
-              mq.completed = true;
-            }
-          });
-        }
-        if (parsed.dailySlots && merged.dailySlots) {
-          merged.dailySlots.side1Completed = Boolean(merged.dailySlots.side1Completed || parsed.dailySlots.side1Completed);
-          merged.dailySlots.side2Completed = Boolean(merged.dailySlots.side2Completed || parsed.dailySlots.side2Completed);
-          merged.dailySlots.hardCompleted = Boolean(merged.dailySlots.hardCompleted || parsed.dailySlots.hardCompleted);
-        }
-        if (parsed.completedTodayMap) {
-          merged.completedTodayMap = {
-            ...(parsed.completedTodayMap || {}),
-            ...(merged.completedTodayMap || {})
-          };
-        }
-        if (Array.isArray(parsed.completedQuestLog)) {
-          const seen = new Set((merged.completedQuestLog || []).map((x) => x.uid));
-          (parsed.completedQuestLog || []).forEach((item) => {
-            if (item && !seen.has(item.uid)) {
-              merged.completedQuestLog.push(item);
-              seen.add(item.uid);
-            }
-          });
-        }
-        if (parsed.character.level > merged.character.level) {
-          merged.character.level = parsed.character.level;
-          merged.character.xp = parsed.character.xp;
-        }
-        merged.character.coins = Math.max(merged.character.coins || 0, parsed.character.coins || 0);
-        if (Array.isArray(parsed.ownedGear)) {
-          merged.ownedGear = Array.from(new Set([...(merged.ownedGear || []), ...parsed.ownedGear]));
-        }
-        if (Array.isArray(parsed.equippedGear)) {
-          merged.equippedGear = Array.from(new Set([...(merged.equippedGear || []), ...parsed.equippedGear]));
-        }
-      }
+      merged = mergeTwoStates(merged, parsed);
     } catch {
-      // Ignora salvataggi non parsabili
+      // Ignora salvataggi corrotti
     }
   }
 
@@ -1330,7 +1440,7 @@ function startLiveClock() {
   clockInterval = setInterval(updateClock, 1000);
 }
 
-// --- PERSONAGGIO & GADGET ANCORA PIÙ REALISTICI ---
+// --- PERSONAGGIO & GADGET REALISTICI ---
 function renderHeroAvatar() {
   const container = document.getElementById("hero-avatar-container");
   if (!container || !state) return;
@@ -1593,14 +1703,12 @@ function renderHeroAvatar() {
       ${arcaneAuraSvg}
       ${energySparksSvg}
 
-      <!-- Piedistallo Realistico -->
       <ellipse cx="110" cy="238" rx="76" ry="21" fill="url(#pedestalGlow)"/>
       <ellipse cx="110" cy="238" rx="60" ry="14" fill="#0d111b" stroke="url(#goldMetal)" stroke-width="2"/>
       <ellipse cx="110" cy="238" rx="44" ry="9" fill="none" stroke="${pedestalColor}" stroke-width="1.1" stroke-dasharray="4 4"/>
 
       ${cloakSvg}
 
-      <!-- Gambe Anatomiche & Stivali in Cuoio/Acciaio -->
       <path d="M92,152 L106,152 L104,202 L90,202 Z" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
       <path d="M114,152 L128,152 L130,202 L116,202 Z" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
       <line x1="97" y1="176" x2="103" y2="176" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
@@ -1608,20 +1716,17 @@ function renderHeroAvatar() {
       <path d="M88,198 L106,198 L107,230 L85,230 Z" fill="#111827" stroke="${disLvl >= 2 ? "#eab308" : "#475569"}" stroke-width="1.4"/>
       <path d="M114,198 L132,198 L135,230 L113,230 Z" fill="#111827" stroke="${disLvl >= 2 ? "#eab308" : "#475569"}" stroke-width="1.4"/>
 
-      <!-- Busto Realistico -->
       <path d="M${leftShX},78 Q110,74 ${rightShX},78 L${rightWaX},126 L${rightHipX},155 L${leftHipX},155 L${leftWaX},126 Z"
             fill="url(#tunicGrad)" stroke="${armorStroke}" stroke-width="1.8"/>
       <path d="M99,83 Q110,88 121,83" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.3"/>
       <line x1="110" y1="86" x2="110" y2="141" stroke="rgba(255,255,255,0.08)" stroke-width="1.2"/>
 
-      <!-- Cintura con Fibbia -->
       <path d="M${leftWaX - 1},142 L${rightWaX + 1},142 L${rightHipX - 1},153 L${leftHipX + 1},153 Z"
             fill="#291d14" stroke="url(#goldMetal)" stroke-width="1.4"/>
       <rect x="104.5" y="141" width="11" height="13" rx="2" fill="url(#goldMetal)"/>
 
       ${amuletSvg}
 
-      <!-- Braccia & Mani -->
       <path d="M${leftShX - 12},82 L${leftShX + 1},82 L${leftWaX - 11},134 L${leftWaX - 21},134 Z"
             fill="url(#tunicGrad)" stroke="#475569" stroke-width="1.2"/>
       <path d="M${rightShX - 1},82 L${rightShX + 12},82 L${rightWaX + 21},134 L${rightWaX + 11},134 Z"
@@ -1635,17 +1740,14 @@ function renderHeroAvatar() {
       ${shieldSvg}
       ${weaponSvg}
 
-      <!-- Collo -->
       <rect x="103.5" y="66" width="13" height="14" rx="4" fill="url(#skinGrad)"/>
       <path d="M104.5,68 L115.5,68 L114,74 L106,74 Z" fill="rgba(0,0,0,0.2)"/>
 
-      <!-- Volto Realistico -->
       <path d="M93,51 C93,37 127,37 127,51 C127,62 119,70 110,70 C101,70 93,62 93,51 Z"
             fill="url(#skinGrad)" stroke="#8c583e" stroke-width="1.2"/>
       ${hairSvg}
       ${hoodSvg}
 
-      <!-- Sopracciglia, Occhi, Naso & Ombreggiatura -->
       <path d="M99,49.5 Q104,47.5 107,49.5" fill="none" stroke="#2c1d16" stroke-width="1.4" stroke-linecap="round"/>
       <path d="M113,49.5 Q116,47.5 121,49.5" fill="none" stroke="#2c1d16" stroke-width="1.4" stroke-linecap="round"/>
       <ellipse cx="104" cy="53.5" rx="2.4" ry="1.8" fill="#1e293b"/>
@@ -1677,7 +1779,6 @@ function renderHistoryAndChart() {
     .replace("{total}", log.length)
     .replace("{today}", getCompletedDailyQuestsCount());
 
-  // Grafico SVG ultimi 7 giorni
   const days = [];
   for (let i = -6; i <= 0; i += 1) {
     const dKey = getShiftedDateKey(tz, i);
@@ -1738,7 +1839,6 @@ function renderHistoryAndChart() {
     </svg>
   `;
 
-  // Riparto per attributo
   const breakdownEl = document.getElementById("stat-completions-grid");
   const countsByStat = { forza: 0, intelligenza: 0, disciplina: 0, salute: 0, energia: 0 };
   log.forEach((item) => {
@@ -1754,7 +1854,6 @@ function renderHistoryAndChart() {
     </div>
   `).join("");
 
-  // Registro cronologico missioni completate
   const logListEl = document.getElementById("completed-quests-log");
   if (!log.length) {
     logListEl.innerHTML = `<li>${dict.no_completed_log}</li>`;
@@ -2091,7 +2190,11 @@ function init() {
 }
 
 function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if (!state) return;
+  ensureStateStructure();
+  const serialized = JSON.stringify(state);
+  localStorage.setItem(STORAGE_KEY, serialized);
+  localStorage.setItem(LATEST_MIRROR_KEY, serialized);
 }
 
 function showApp() {
@@ -2335,7 +2438,6 @@ function renderQuests() {
   }
   const dayMap = state.completedTodayMap[todayKey];
 
-  // 1. Missioni Principali
   mainList.innerHTML = "";
   state.quests.forEach((q) => {
     const slotKey = `main_${q.id}`;
@@ -2385,7 +2487,6 @@ function renderQuests() {
     });
   });
 
-  // 2. Due Missioni Secondarie con menu a tendina
   sideList.innerHTML = "";
   const ds = state.dailySlots;
   const sideSlots = [
@@ -2494,7 +2595,6 @@ function renderQuests() {
     });
   });
 
-  // 3. Missione Difficile a scelta dal menu a tendina
   hardList.innerHTML = "";
   const chosenHard = HARD_QUEST_OPTIONS.find((o) => o.id === ds.hardId) || HARD_QUEST_OPTIONS[0];
   const hardTitle = chosenHard[lang] || chosenHard.it;
@@ -2808,13 +2908,13 @@ function bindEvents() {
     reader.onload = (event) => {
       try {
         const imported = JSON.parse(event.target.result);
-        if (imported.character && imported.stats && imported.quests) {
-          state = imported;
+        if (imported && (imported.character || imported.stats || imported.quests)) {
+          state = mergeTwoStates(state, imported);
           ensureStateStructure();
           saveState();
           renderAll();
           startLiveClock();
-          showToast("✅ Backup OK!");
+          showToast("✅ Backup unito senza perdere i progressi!");
         }
       } catch {
         alert("JSON Error");
@@ -2826,7 +2926,7 @@ function bindEvents() {
   document.getElementById("btn-reset").addEventListener("click", () => {
     const lang = state.character.lang || "it";
     if (confirm(I18N[lang].confirm_reset)) {
-      [STORAGE_KEY, ...LEGACY_KEYS].forEach((k) => localStorage.removeItem(k));
+      getAllSaveKeys().forEach((k) => localStorage.removeItem(k));
       location.reload();
     }
   });
