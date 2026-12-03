@@ -4,8 +4,8 @@
   --surface: #141824;
   --surface-hover: #1c2233;
   --border: #272f45;
-  --gold-border: rgba(232, 180, 82, 0.42);
-  --gold-bright: rgba(251, 191, 36, 0.72);
+  --gold-border: rgba(232, 180, 82, 0.44);
+  --gold-bright: rgba(251, 191, 36, 0.75);
   --text: #f8fafc;
   --text-muted: #94a3b8;
   --primary: #6366f1;
@@ -217,10 +217,11 @@ select:focus {
   border-radius: 9px;
   font-weight: 600;
   cursor: pointer;
-  font-size: 0.9rem;
-  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+  font-size: 0.88rem;
+  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
 }
 
@@ -234,8 +235,25 @@ select:focus {
   box-shadow: 0 4px 14px rgba(99, 102, 241, 0.28);
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   background: linear-gradient(135deg, #7477ff 0%, #5b52f5 100%);
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+  color: #090b10;
+  font-weight: 800;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.32);
+}
+
+.btn-gold:hover:not(:disabled) {
+  background: linear-gradient(135deg, #fcd34d 0%, #f59e0b 100%);
+}
+
+.btn-equipped {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  border: 1px solid rgba(16, 185, 129, 0.55);
 }
 
 .btn-secondary {
@@ -244,8 +262,13 @@ select:focus {
   border: 1px solid var(--border);
 }
 
-.btn-secondary:hover {
+.btn-secondary:hover:not(:disabled) {
   border-color: var(--gold-border);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .btn-danger {
@@ -257,8 +280,8 @@ select:focus {
 .btn-full {
   width: 100%;
   justify-content: center;
-  padding: 12px 16px;
-  font-size: 1rem;
+  padding: 11px 14px;
+  font-size: 0.92rem;
 }
 
 /* Clock Bar */
@@ -483,10 +506,10 @@ select:focus {
   font-size: 0.9rem;
 }
 
-/* PALCOSCENICO EROE + ATTRIBUTI 0-100 */
+/* PALCOSCENICO PERSONAGGIO + ATTRIBUTI 0-100 */
 .rpg-stage {
   display: grid;
-  grid-template-columns: 280px 1fr;
+  grid-template-columns: 290px 1fr;
   gap: 16px;
   align-items: stretch;
 }
@@ -499,7 +522,7 @@ select:focus {
 
 .hero-pedestal-box {
   background:
-    radial-gradient(circle at 50% 38%, rgba(245, 158, 11, 0.14) 0%, rgba(30, 38, 64, 0.65) 42%, #090c14 88%);
+    radial-gradient(circle at 50% 35%, rgba(245, 158, 11, 0.14) 0%, rgba(26, 33, 56, 0.72) 45%, #080b13 90%);
   border: 1px solid var(--gold-border);
   border-radius: 12px;
   padding: 14px;
@@ -539,15 +562,15 @@ select:focus {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 270px;
-  margin: 6px 0;
+  min-height: 282px;
+  margin: 4px 0;
 }
 
 .hero-avatar-viewport svg {
   width: 100%;
-  max-width: 236px;
+  max-width: 248px;
   height: auto;
-  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.75));
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.8));
   animation: heroIdleFloat 3.6s ease-in-out infinite;
 }
 
@@ -951,46 +974,102 @@ select:focus {
   color: #fecaca;
 }
 
-/* Shop */
+/* Armeria Accessori & Gadget */
 .shop-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+  gap: 14px;
   margin-bottom: 20px;
 }
 
-.reward-card {
-  background: var(--surface);
+.gear-card {
+  background: linear-gradient(180deg, rgba(25, 31, 48, 0.96) 0%, rgba(13, 17, 27, 0.98) 100%);
   border: 1px solid var(--border);
-  border-radius: 11px;
+  border-radius: 13px;
   padding: 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 14px;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gear-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold-border);
+}
+
+.gear-card.equipped {
+  border-color: rgba(16, 185, 129, 0.7);
+  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.12);
+}
+
+.gear-card-top {
+  display: flex;
+  align-items: flex-start;
   gap: 12px;
 }
 
-.reward-header {
+.gear-icon-box {
+  width: 46px;
+  height: 46px;
+  border-radius: 11px;
+  background: radial-gradient(circle at top left, rgba(251, 191, 36, 0.22), rgba(15, 23, 42, 0.95));
+  border: 1px solid var(--gold-border);
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  flex-shrink: 0;
 }
 
-.reward-cost-label {
-  font-weight: 700;
-  margin-bottom: 8px;
+.gear-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.gear-slot-tag {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--gold-soft);
+}
+
+.gear-desc {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.gear-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.gear-price-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
 }
 
 .history-list {
   list-style: none;
   margin-top: 10px;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   color: var(--text-muted);
 }
 
 .history-list li {
-  padding: 6px 0;
-  border-bottom: 1px solid var(--border);
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 /* Settings & Ethics */

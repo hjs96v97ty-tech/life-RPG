@@ -1,4 +1,4 @@
-const STORAGE_KEY = "life_rpg_save_v11";
+const STORAGE_KEY = "life_rpg_save_v12";
 const DAILY_LOGIN_XP = 10;
 const DAILY_QUIZ_XP = 20;
 const MAX_STAT_VALUE = 100;
@@ -10,6 +10,129 @@ const STREAK_MILESTONES = [
   { days: 100, emblem: "⏳", it: "Guardiano del Tempo", en: "Timekeeper" },
   { days: 200, emblem: "🏛️", it: "Titano della Disciplina", en: "Discipline Titan" },
   { days: 300, emblem: "👑", it: "Leggenda Vivente", en: "Living Legend" }
+];
+
+const HERO_GEAR_CATALOG = [
+  {
+    id: "visor",
+    icon: "🕶️",
+    cost: 40,
+    it: {
+      name: "Visore Runico",
+      slot: "Gadget Occhi",
+      desc: "Lente ottica incantata con bagliore azzurro sul volto dell'eroe."
+    },
+    en: {
+      name: "Runic Visor",
+      slot: "Eye Gadget",
+      desc: "Enchanted optical visor with a glowing cyan lens over the eyes."
+    }
+  },
+  {
+    id: "amulet",
+    icon: "📿",
+    cost: 60,
+    it: {
+      name: "Amuleto dell'Alba",
+      slot: "Gioiello",
+      desc: "Medaglione d'oro con catenella e pietra luminosa sul petto."
+    },
+    en: {
+      name: "Dawn Amulet",
+      slot: "Jewelry",
+      desc: "Gold medallion on a chain with a radiant gem on the chest."
+    }
+  },
+  {
+    id: "gauntlets",
+    icon: "🥊",
+    cost: 75,
+    it: {
+      name: "Guanti d'Acciaio",
+      slot: "Guanti",
+      desc: "Guanti rinforzati con nocche metalliche e fasce di cuoio."
+    },
+    en: {
+      name: "Steel Gauntlets",
+      slot: "Gloves",
+      desc: "Reinforced gauntlets with metallic knuckles and leather wraps."
+    }
+  },
+  {
+    id: "hood",
+    icon: "🥷",
+    cost: 90,
+    it: {
+      name: "Cappuccio dell'Ombra",
+      slot: "Copricapo",
+      desc: "Cappuccio profondo con bordi rifiniti che incornicia il volto."
+    },
+    en: {
+      name: "Shadow Hood",
+      slot: "Headgear",
+      desc: "Deep hooded cowl with trimmed edges framing the face."
+    }
+  },
+  {
+    id: "cape",
+    icon: "🧥",
+    cost: 110,
+    it: {
+      name: "Mantello Cremisi Dorato",
+      slot: "Mantello",
+      desc: "Ampio mantello drappeggiato con spilla dorata sulle spalle."
+    },
+    en: {
+      name: "Crimson Gilded Cape",
+      slot: "Cloak",
+      desc: "Draped hero cape fastened with an ornate gold clasp."
+    }
+  },
+  {
+    id: "flame_blade",
+    icon: "🔥",
+    cost: 140,
+    it: {
+      name: "Lama Solare",
+      slot: "Arma",
+      desc: "Lama forgiata con nucleo incandescente e guardia dorata."
+    },
+    en: {
+      name: "Solar Blade",
+      slot: "Weapon",
+      desc: "Forged blade with an incandescent core and gold crossguard."
+    }
+  },
+  {
+    id: "aegis_shield",
+    icon: "🛡️",
+    cost: 160,
+    it: {
+      name: "Scudo Egida",
+      slot: "Scudo",
+      desc: "Scudo a goccia realistico con borchie, cerchio runico e gemma."
+    },
+    en: {
+      name: "Aegis Shield",
+      slot: "Shield",
+      desc: "Detailed kite shield with rivets, runic ring, and center gem."
+    }
+  },
+  {
+    id: "crown",
+    icon: "👑",
+    cost: 220,
+    it: {
+      name: "Corona del Sovrano",
+      slot: "Corona",
+      desc: "Corona reale cesellata in oro massiccio con gemme incastonate."
+    },
+    en: {
+      name: "Sovereign Crown",
+      slot: "Crown",
+      desc: "Chiseled solid-gold crown set with precious gems."
+    }
+  }
 ];
 
 const DAILY_QUIZZES = {
@@ -272,7 +395,7 @@ const I18N = {
     tab_quests: "📜 Missioni",
     tab_bosses: "🐉 Sfide (Settimanali & Mensili)",
     tab_quiz: "🧠 Quiz Giornaliero",
-    tab_shop: "🛒 Negozio",
+    tab_shop: "🛒 Armeria & Gadget",
     tab_settings: "⚙️ Impostazioni",
     title_daily: "Missioni Quotidiane",
     auto_reset_note: "Si resettano automaticamente a mezzanotte (ora locale)",
@@ -292,13 +415,18 @@ const I18N = {
     quiz_sub_done: "Quiz completato per oggi ({date}). Torna domani per una nuova domanda!",
     quiz_correct_msg: "✅ Risposta esatta! Hai guadagnato +20 XP! ",
     quiz_wrong_msg: "❌ Risposta non corretta per oggi. ",
-    title_shop: "Negozio delle Ricompense",
-    btn_new_reward: "+ Nuova Ricompensa",
-    ph_reward: "Nome ricompensa (es. Serata pizza)",
-    ph_cost: "Costo monete",
-    btn_add: "Aggiungi",
-    title_history: "📜 Storico Ricompense Riscattate",
-    no_history: "Nessuna ricompensa riscattata finora.",
+    title_shop: "Armeria Accessori & Gadget",
+    shop_equipped_count: "Equipaggiati sul personaggio: {equipped} / {total} (Posseduti: {owned})",
+    shop_coins_word: "monete",
+    shop_buy: "Acquista",
+    shop_equip: "Equipaggia",
+    shop_unequip: "Rimuovi",
+    shop_not_enough: "Monete insufficienti",
+    toast_gear_bought: "🛒 Acquistato ed equipaggiato: {name}!",
+    toast_gear_equipped: "⚔️ Equipaggiato: {name}",
+    toast_gear_unequipped: "📦 Rimosso: {name}",
+    title_history: "📜 Registro Acquisti & Equipaggiamenti",
+    no_history: "Nessun accessorio acquistato finora.",
     settings_profile_title: "Preferenze, Lingua e Fuso Orario",
     settings_profile_desc: "Modifica l'identità del tuo eroe (maschio o femmina), la classe, la lingua dell'app o il paese per l'orologio e il reset automatico.",
     btn_save_settings: "💾 Salva Modifiche",
@@ -315,9 +443,6 @@ const I18N = {
     stat_salute: "Salute",
     stat_energia: "Energia",
     titles: ["Principiante", "Esploratore", "Combattente", "Guerriero", "Veterano", "Campione", "Maestro", "Leggenda", "Mitico"],
-    shop_coins: "monete",
-    shop_redeem: "Riscatta Ricompensa",
-    shop_insufficient: "Monete insufficienti",
     streak_day_one: "giorno",
     streak_day_many: "giorni",
     honors_label: "Onorificenze:",
@@ -341,27 +466,27 @@ const I18N = {
       {
         icon: "🛡️",
         title: "Il tuo Eroe (♂️ / ♀️) & Attributi (0–100)",
-        body: "Scegli all'inizio (e modifica quando vuoi nelle Impostazioni) se essere Maschio o Femmina e la tua Classe. Potenziando le barre da 0 a 100 migliori armatura, arma, aura e dettagli del tuo personaggio sul piedistallo!"
+        body: "Scegli all'inizio (e modifica quando vuoi nelle Impostazioni) se essere Maschio o Femmina e la tua Classe. Far salire le barre da 0 a 100 potenzia proporzioni, armatura, arma ed aura del personaggio."
       },
       {
         icon: "📜",
         title: "Missioni Quotidiane",
-        body: "Spunta le attività che completi ogni giorno per guadagnare XP, monete (🪙) e far salire le barre degli attributi. A mezzanotte (nell'ora del paese scelto) si resettano da sole: se salti un giorno non perdi XP."
+        body: "Spunta le attività che completi ogni giorno per guadagnare XP, monete (🪙) e far crescere le statistiche. A mezzanotte (ora locale) si resettano da sole: se salti un giorno non perdi mai XP."
       },
       {
         icon: "🐉",
         title: "Sfide Settimanali (4) & Mensili (2)",
-        body: "Non si modificano a mano e non si superano a caso: avanzano in automatico in base alle missioni giornaliere completate e alla tua costanza. Al completamento incassi il premio XP!"
+        body: "Avanzano in automatico in base alle missioni giornaliere completate e alla tua costanza. Al raggiungimento del traguardo ricevi subito il premio in XP e monete."
       },
       {
-        icon: "🧠",
-        title: "Quiz Giornaliero (+20 XP)",
-        body: "Ogni giorno trovi una domanda diversa su salute e spirito di LIFE RPG. Se rispondi correttamente guadagni +20 XP (e relative monete) per far crescere il personaggio e le statistiche."
+        icon: "🛒",
+        title: "Armeria Accessori & Gadget",
+        body: "Usa le monete (🪙) guadagnate per acquistare accessori e gadget come Visore Runico, Amuleto, Guanti d'Acciaio, Mantello, Lama Solare, Scudo Egida e Corona, poi equipaggiali sul tuo eroe!"
       },
       {
         icon: "🔥",
-        title: "Serie, Negozio e Impostazioni",
-        body: "Entrare ogni giorno fa crescere la fiamma 🔥 (sbloccando soprannomi ai giorni 3, 10, 30, 100, 200 e 300). Usa le monete nel Negozio per ricompense reali e gestisci lingua, fuso orario e backup (.json) nelle Impostazioni."
+        title: "Quiz, Serie & Impostazioni",
+        body: "Ogni giorno hai un nuovo quiz (+20 XP) e la fiamma della serie 🔥 sblocca soprannomi ai giorni 3, 10, 30, 100, 200 e 300. Nelle Impostazioni puoi cambiare lingua, fuso orario, genere e fare il backup (.json)."
       }
     ]
   },
@@ -409,7 +534,7 @@ const I18N = {
     tab_quests: "📜 Quests",
     tab_bosses: "🐉 Challenges (Weekly & Monthly)",
     tab_quiz: "🧠 Daily Quiz",
-    tab_shop: "🛒 Shop",
+    tab_shop: "🛒 Armory & Gadgets",
     tab_settings: "⚙️ Settings",
     title_daily: "Daily Quests",
     auto_reset_note: "Automatically resets at midnight (local time)",
@@ -429,13 +554,18 @@ const I18N = {
     quiz_sub_done: "Today's quiz completed ({date}). Come back tomorrow for a new question!",
     quiz_correct_msg: "✅ Spot on! You earned +20 XP! ",
     quiz_wrong_msg: "❌ Not quite right for today. ",
-    title_shop: "Rewards Shop",
-    btn_new_reward: "+ New Reward",
-    ph_reward: "Reward name (e.g. Pizza night)",
-    ph_cost: "Coin cost",
-    btn_add: "Add",
-    title_history: "📜 Redeemed Rewards History",
-    no_history: "No rewards redeemed yet.",
+    title_shop: "Armory Accessories & Gadgets",
+    shop_equipped_count: "Equipped on hero: {equipped} / {total} (Owned: {owned})",
+    shop_coins_word: "coins",
+    shop_buy: "Buy",
+    shop_equip: "Equip",
+    shop_unequip: "Unequip",
+    shop_not_enough: "Not enough coins",
+    toast_gear_bought: "🛒 Bought & equipped: {name}!",
+    toast_gear_equipped: "⚔️ Equipped: {name}",
+    toast_gear_unequipped: "📦 Unequipped: {name}",
+    title_history: "📜 Purchases & Equipment Log",
+    no_history: "No accessories purchased yet.",
     settings_profile_title: "Preferences, Language & Timezone",
     settings_profile_desc: "Edit your hero's identity (male or female), class, app language, or country for the real-time clock and automatic daily reset.",
     btn_save_settings: "💾 Save Changes",
@@ -452,9 +582,6 @@ const I18N = {
     stat_salute: "Health",
     stat_energia: "Energy",
     titles: ["Beginner", "Explorer", "Fighter", "Warrior", "Veteran", "Champion", "Master", "Legend", "Mythic"],
-    shop_coins: "coins",
-    shop_redeem: "Redeem Reward",
-    shop_insufficient: "Not enough coins",
     streak_day_one: "day",
     streak_day_many: "days",
     honors_label: "Honorifics:",
@@ -478,27 +605,27 @@ const I18N = {
       {
         icon: "🛡️",
         title: "Your Hero (♂️ / ♀️) & Attributes (0–100)",
-        body: "Pick Male or Female and your Class at start (and update them anytime in Settings). Raising your 0–100 attribute bars upgrades your hero's armor, weapon, aura, and details on the pedestal!"
+        body: "Choose Male or Female and your Class at start (and update them anytime in Settings). Raising your 0–100 attribute bars upgrades your hero's proportions, armor, weapon, and aura."
       },
       {
         icon: "📜",
         title: "Daily Quests",
-        body: "Check off tasks you complete each day to earn XP, coins (🪙), and raise your attribute bars. They reset automatically at midnight (in your chosen timezone)—skipping a day never costs you XP."
+        body: "Check off tasks you complete each day to earn XP, coins (🪙), and grow your stats. They reset automatically at midnight (local time)—skipping a day never costs XP."
       },
       {
         icon: "🐉",
         title: "Weekly (4) & Monthly (2) Challenges",
-        body: "No manual editing or fake clicks: challenges progress automatically based on your completed daily quests and consistency. Reaching the target grants the XP reward automatically!"
+        body: "They progress automatically based on your completed daily quests and consistency. Reaching each target grants XP and coins automatically."
       },
       {
-        icon: "🧠",
-        title: "Daily Quiz (+20 XP)",
-        body: "Each day brings a fresh question about health and LIFE RPG's mindset. Answering right rewards +20 XP (plus coins) to boost your level and stats."
+        icon: "🛒",
+        title: "Armory Accessories & Gadgets",
+        body: "Spend your coins (🪙) on gear and gadgets like Runic Visor, Dawn Amulet, Steel Gauntlets, Shadow Hood, Gilded Cape, Solar Blade, Aegis Shield, and Crown, then equip them on your hero!"
       },
       {
         icon: "🔥",
-        title: "Streaks, Shop & Settings",
-        body: "Checking in daily grows your flame 🔥 (unlocking honorifics on days 3, 10, 30, 100, 200, and 300). Spend coins in the Shop on real-life rewards and manage language, timezone, and .json backups in Settings."
+        title: "Quiz, Streaks & Settings",
+        body: "Answer a new daily quiz (+20 XP) and grow your streak flame 🔥 to unlock honorifics on days 3, 10, 30, 100, 200, and 300. Adjust language, timezone, gender, and .json backups in Settings."
       }
     ]
   }
@@ -530,23 +657,6 @@ function getDefaultQuests(lang) {
     { id: 8, title: "Riordinare la camera", xp: 10, stat: "disciplina", completed: false },
     { id: 9, title: "Aiutare qualcuno", xp: 10, stat: "disciplina", completed: false },
     { id: 10, title: "Imparare qualcosa di nuovo", xp: 15, stat: "intelligenza", completed: false }
-  ];
-}
-
-function getDefaultRewards(lang) {
-  if (lang === "en") {
-    return [
-      { id: 1, title: "30 mins extra video games", cost: 50 },
-      { id: 2, title: "Movie night", cost: 80 },
-      { id: 3, title: "Special outing", cost: 150 },
-      { id: 4, title: "Small desired purchase", cost: 300 }
-    ];
-  }
-  return [
-    { id: 1, title: "30 minuti di videogiochi extra", cost: 50 },
-    { id: 2, title: "Serata film", cost: 80 },
-    { id: 3, title: "Uscita speciale", cost: 150 },
-    { id: 4, title: "Piccolo acquisto desiderato", cost: 300 }
   ];
 }
 
@@ -604,6 +714,12 @@ function ensureStateStructure() {
   if (!state.character.gender) {
     state.character.gender = "male";
   }
+  if (!Array.isArray(state.ownedGear)) {
+    state.ownedGear = [];
+  }
+  if (!Array.isArray(state.equippedGear)) {
+    state.equippedGear = [];
+  }
 
   const tz = state?.character?.timezone || "Europe/Rome";
   const todayKey = state.lastActiveDate || getLocalDateKey(tz);
@@ -648,6 +764,9 @@ function ensureStateStructure() {
   }
   if (!Array.isArray(state.challengeTracker.claimedMonthlyIds)) {
     state.challengeTracker.claimedMonthlyIds = [];
+  }
+  if (!Array.isArray(state.history)) {
+    state.history = [];
   }
   if (state.stats) {
     Object.keys(STAT_ICONS).forEach((k) => {
@@ -912,16 +1031,18 @@ function startLiveClock() {
   clockInterval = setInterval(updateClock, 1000);
 }
 
-// --- AVATAR DINAMICO SUL PIEDISTALLO (MASCHIO / FEMMINA + EVOLUZIONE 0-100) ---
+// --- PERSONAGGIO PIÙ REALISTICO + ACCESSORI & GADGET EQUIPAGGIATI ---
 function renderHeroAvatar() {
   const container = document.getElementById("hero-avatar-container");
   if (!container || !state) return;
 
+  ensureStateStructure();
   const s = state.stats;
   const charClass = state.character.charClass || "Guerriero";
   const gender = state.character.gender === "female" ? "female" : "male";
   const lang = state.character.lang || "it";
   const dict = I18N[lang] || I18N.it;
+  const equipped = new Set(state.equippedGear);
 
   document.getElementById("hero-gender-badge").textContent =
     gender === "female" ? dict.stage_hero_female : dict.stage_hero_male;
@@ -943,168 +1064,386 @@ function renderHeroAvatar() {
   const eneLvl = s.energia >= 65 ? 3 : s.energia >= 30 ? 2 : s.energia >= 10 ? 1 : 0;
 
   const classThemes = {
-    Guerriero: { cloak: "#1d3557", cloakDark: "#0f1e36", trim: "#f59e0b", gem: "#ef4444" },
-    Mago: { cloak: "#4c1d95", cloakDark: "#2e1065", trim: "#38bdf8", gem: "#a855f7" },
-    Assassino: { cloak: "#1e293b", cloakDark: "#0f172a", trim: "#10b981", gem: "#34d399" },
-    Paladino: { cloak: "#78350f", cloakDark: "#451a03", trim: "#fbbf24", gem: "#fde047" },
-    Avventuriero: { cloak: "#065f46", cloakDark: "#022c22", trim: "#fb923c", gem: "#38bdf8" }
+    Guerriero: { tunic: "#1e293b", tunicShade: "#0f172a", trim: "#eab308", gem: "#ef4444" },
+    Mago: { tunic: "#31105f", tunicShade: "#190733", trim: "#38bdf8", gem: "#c084fc" },
+    Assassino: { tunic: "#18181b", tunicShade: "#09090b", trim: "#10b981", gem: "#2dd4bf" },
+    Paladino: { tunic: "#3b2f1e", tunicShade: "#1c160e", trim: "#fbbf24", gem: "#fef08a" },
+    Avventuriero: { tunic: "#133b2e", tunicShade: "#081c15", trim: "#fb923c", gem: "#38bdf8" }
   };
   const theme = classThemes[charClass] || classThemes.Guerriero;
 
-  // Proporzioni Maschio vs Femmina + Forza
-  const shoulderSpread = Math.round((clampStat(s.forza) / 100) * (gender === "male" ? 11 : 7));
-  const leftShoulderX = (gender === "male" ? 78 : 83) - shoulderSpread;
-  const rightShoulderX = (gender === "male" ? 142 : 137) + shoulderSpread;
-  const leftWaistX = gender === "male" ? 87 : 91;
-  const rightWaistX = gender === "male" ? 133 : 129;
+  // Anatomia realistica Maschio / Femmina
+  const shoulderHalf = gender === "male"
+    ? 33 + Math.round((clampStat(s.forza) / 100) * 9)
+    : 27 + Math.round((clampStat(s.forza) / 100) * 6);
+  const waistHalf = gender === "male" ? 23 : 19;
+  const hipHalf = gender === "male" ? 24 : 26;
 
-  const chestStroke = disLvl >= 2 ? "#fbbf24" : disLvl === 1 ? "#94a3b8" : "#475569";
-  const chestFill = disLvl >= 3 ? "#334155" : disLvl >= 1 ? "#1e293b" : "#151a26";
-  const pedestalGlowOpacity = (0.28 + (clampStat(s.salute) / 100) * 0.62).toFixed(2);
+  const leftShX = 110 - shoulderHalf;
+  const rightShX = 110 + shoulderHalf;
+  const leftWaX = 110 - waistHalf;
+  const rightWaX = 110 + waistHalf;
+  const leftHipX = 110 - hipHalf;
+  const rightHipX = 110 + hipHalf;
+
+  const armorStroke = disLvl >= 2 ? "#eab308" : disLvl === 1 ? "#94a3b8" : "#475569";
+  const pedestalGlowOpacity = (0.28 + (clampStat(s.salute) / 100) * 0.6).toFixed(2);
   const pedestalColor = salLvl >= 2 ? "#10b981" : "#6366f1";
 
-  // Capelli Maschio vs Femmina
+  // Mantello equipaggiato o di classe
+  const hasCape = equipped.has("cape");
+  const capeColors = hasCape
+    ? { top: "#991b1b", bot: "#450a0a", border: "#fbbf24" }
+    : { top: theme.tunic, bot: theme.tunicShade, border: theme.trim };
+
+  const cloakSvg = (hasCape || rankIdx >= 1) ? `
+    <path d="M${leftShX + 2},83 C${leftShX - 10},125 ${leftShX - 15},165 ${leftShX - 8},202 L${rightShX + 8},202 C${rightShX + 15},165 ${rightShX + 10},125 ${rightShX - 2},83 Z"
+          fill="url(#capeGrad)" stroke="${capeColors.border}" stroke-width="${hasCape ? "2" : "1.3"}"/>
+    <path d="M110,85 L104,198 M110,85 L116,198" stroke="rgba(0,0,0,0.35)" stroke-width="1.5"/>
+    ${hasCape ? `<ellipse cx="110" cy="84" rx="11" ry="5" fill="#fbbf24" stroke="#78350f" stroke-width="1.2"/>` : ""}
+  ` : "";
+
+  // Capelli realistici Maschio / Femmina
   const hairSvg = gender === "female"
     ? `
-      <path d="M90,54 C88,30 132,30 130,54 L135,104 C130,108 124,104 123,96 L122,60 L98,60 L97,96 C96,104 90,108 85,104 Z"
-            fill="#2b1e1a" stroke="#140e0c" stroke-width="1.2"/>
-      <path d="M93,48 C96,35 124,35 127,48 C118,41 102,41 93,48 Z" fill="#4a352f"/>
+      <path d="M91,52 C90,26 130,26 129,52 C134,74 136,102 129,116 C125,118 122,114 123,107 C125,88 123,66 120,56 C113,47 107,47 100,56 C97,66 95,88 97,107 C98,114 95,118 91,116 C84,102 86,74 91,52 Z"
+            fill="url(#hairGrad)" stroke="#1c120e" stroke-width="1.2"/>
+      <path d="M94,45 C103,36 117,36 126,45" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2" stroke-linecap="round"/>
     `
     : `
-      <path d="M92,52 C92,33 128,33 128,52 C123,43 114,41 110,45 C105,40 96,43 92,52 Z"
-            fill="#261d18" stroke="#111827" stroke-width="1.2"/>
-      <path d="M96,44 Q110,36 124,44" fill="none" stroke="#574438" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M92,50 C92,29 128,29 128,50 C125,40 116,37 110,41 C104,37 95,40 92,50 Z"
+            fill="url(#hairGrad)" stroke="#18120e" stroke-width="1.2"/>
+      <path d="M96,43 C104,37 116,37 124,43" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.8" stroke-linecap="round"/>
     `;
 
-  // Arma
+  const hoodSvg = equipped.has("hood") ? `
+    <path d="M87,56 C86,23 134,23 133,56 C133,66 128,72 124,72 C126,56 122,38 110,38 C98,38 94,56 96,72 C92,72 87,66 87,56 Z"
+          fill="#181c28" stroke="#94a3b8" stroke-width="1.6"/>
+  ` : "";
+
+  const visorSvg = equipped.has("visor") ? `
+    <g filter="url(#cyanGlow)">
+      <path d="M95,51 L125,51 L123,58.5 L112,57.5 L110,55.5 L108,57.5 L97,58.5 Z"
+            fill="rgba(14, 165, 233, 0.35)" stroke="#38bdf8" stroke-width="1.5"/>
+      <line x1="98" y1="53.5" x2="106" y2="53.5" stroke="#e0f2fe" stroke-width="1.2" stroke-linecap="round"/>
+      <line x1="114" y1="53.5" x2="122" y2="53.5" stroke="#e0f2fe" stroke-width="1.2" stroke-linecap="round"/>
+    </g>
+  ` : "";
+
+  const crownSvg = (equipped.has("crown") || rankIdx >= 3) ? `
+    <path d="M94,35 L98,24 L105,32 L110,21 L115,32 L122,24 L126,35 Z"
+          fill="url(#goldMetal)" stroke="#78350f" stroke-width="1.2"/>
+    <circle cx="110" cy="31" r="2" fill="${theme.gem}"/>
+  ` : "";
+
+  const amuletSvg = equipped.has("amulet") ? `
+    <path d="M98,81 Q110,98 122,81" fill="none" stroke="#fbbf24" stroke-width="1.6"/>
+    <circle cx="110" cy="96" r="5.5" fill="url(#goldMetal)" stroke="#78350f" stroke-width="1.2"/>
+    <circle cx="110" cy="96" r="2.5" fill="#38bdf8"/>
+  ` : "";
+
+  const hasGauntlets = equipped.has("gauntlets") || strLvl >= 2;
+  const gloveFill = hasGauntlets ? "url(#steelGrad)" : "url(#skinGrad)";
+
+  // Arma destra
+  const hasFlameBlade = equipped.has("flame_blade");
+  const bladeLen = 78 + strLvl * 13;
   let weaponSvg = "";
-  const bladeLen = 80 + strLvl * 14;
-  const bladeGlow = strLvl >= 2 ? `filter="url(#goldGlow)"` : "";
-  if (charClass === "Mago") {
+  if (hasFlameBlade) {
     weaponSvg = `
-      <g ${bladeGlow}>
-        <line x1="170" y1="60" x2="170" y2="218" stroke="#92400e" stroke-width="5" stroke-linecap="round"/>
-        <polygon points="170,40 180,56 170,70 160,56" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.6"/>
-        ${intLvl >= 2 ? `<circle cx="170" cy="56" r="${15 + intLvl * 2}" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="4 3"/>` : ""}
-      </g>`;
-  } else if (charClass === "Assassino") {
+      <g filter="url(#flameGlow)">
+        <polygon points="166,122 174,122 170,${122 + bladeLen + 10}" fill="url(#flameBladeGrad)"/>
+        <line x1="170" y1="126" x2="170" y2="${122 + bladeLen}" stroke="#fef9c3" stroke-width="1.6"/>
+        <path d="M155,119 Q170,113 185,119 L182,124 Q170,120 158,124 Z" fill="url(#goldMetal)"/>
+        <rect x="167.5" y="106" width="5" height="13" fill="#451a03"/>
+      </g>
+    `;
+  } else if (charClass === "Mago") {
     weaponSvg = `
-      <g ${bladeGlow}>
-        <polygon points="165,128 172,128 168.5,${128 + 44 + strLvl * 6}" fill="#e2e8f0"/>
-        <rect x="160" y="124" width="17" height="4.5" rx="2" fill="${theme.trim}"/>
-        <polygon points="47,128 54,128 50.5,${128 + 44 + strLvl * 6}" fill="#e2e8f0"/>
-        <rect x="42" y="124" width="17" height="4.5" rx="2" fill="${theme.trim}"/>
-      </g>`;
+      <g ${intLvl >= 2 ? `filter="url(#cyanGlow)"` : ""}>
+        <line x1="170" y1="58" x2="170" y2="220" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>
+        <polygon points="170,38 181,55 170,71 159,55" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>
+        <circle cx="170" cy="55" r="4" fill="#fff"/>
+      </g>
+    `;
   } else {
     weaponSvg = `
-      <g ${bladeGlow}>
-        <polygon points="166,124 174,124 170,${124 + bladeLen}" fill="${strLvl >= 3 ? "#fef08a" : "#cbd5e1"}"/>
-        <line x1="170" y1="128" x2="170" y2="${124 + bladeLen - 8}" stroke="#94a3b8" stroke-width="1.2"/>
-        <rect x="157" y="120" width="26" height="5" rx="2" fill="${theme.trim}"/>
-        <rect x="167.5" y="107" width="5" height="13" fill="#78350f"/>
-        <circle cx="170" cy="105" r="4" fill="${theme.trim}"/>
-      </g>`;
+      <g ${strLvl >= 2 ? `filter="url(#goldGlow)"` : ""}>
+        <polygon points="166.5,123 173.5,123 170,${123 + bladeLen}" fill="url(#steelGrad)"/>
+        <line x1="170" y1="126" x2="170" y2="${123 + bladeLen - 8}" stroke="#f8fafc" stroke-width="1.2"/>
+        <rect x="157" y="119" width="26" height="5" rx="2" fill="url(#goldMetal)"/>
+        <rect x="167.5" y="106" width="5" height="13" fill="#5c3a21"/>
+        <circle cx="170" cy="104" r="3.8" fill="url(#goldMetal)"/>
+      </g>
+    `;
   }
 
-  let offhandSvg = "";
-  if (disLvl >= 1 && charClass !== "Assassino") {
-    const shieldScale = 0.86 + disLvl * 0.1;
-    offhandSvg = `
-      <g transform="translate(45, 128) scale(${shieldScale})">
-        <path d="M-15,-17 L15,-17 L15,6 C15,19 0,27 0,27 C0,27 -15,19 -15,6 Z"
-              fill="#1e293b" stroke="${theme.trim}" stroke-width="2.5"/>
-        <path d="M-9,-11 L9,-11 L9,4 C9,12 0,18 0,18 C0,18 -9,12 -9,4 Z"
-              fill="none" stroke="rgba(253,230,138,0.28)" stroke-width="1"/>
-        <circle cx="0" cy="2" r="4.5" fill="${theme.gem}"/>
-      </g>`;
+  // Scudo sinistro
+  const hasAegis = equipped.has("aegis_shield");
+  let shieldSvg = "";
+  if (hasAegis || disLvl >= 1) {
+    const sc = hasAegis ? 1.08 : 0.88 + disLvl * 0.08;
+    shieldSvg = `
+      <g transform="translate(44, 128) scale(${sc})" ${hasAegis ? `filter="url(#goldGlow)"` : ""}>
+        <path d="M-16,-18 L16,-18 L16,5 C16,20 0,29 0,29 C0,29 -16,20 -16,5 Z"
+              fill="url(#steelGrad)" stroke="${hasAegis ? "#fbbf24" : theme.trim}" stroke-width="2.4"/>
+        <circle cx="0" cy="2" r="7.5" fill="none" stroke="${hasAegis ? "#fbbf24" : "#94a3b8"}" stroke-width="1.4"/>
+        <circle cx="0" cy="2" r="4" fill="${hasAegis ? "#38bdf8" : theme.gem}"/>
+      </g>
+    `;
   }
 
   const arcaneAuraSvg = intLvl >= 1 ? `
-    <g opacity="${0.35 + intLvl * 0.2}">
-      <circle cx="110" cy="96" r="${48 + intLvl * 8}" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="6 5"/>
-      ${intLvl >= 2 ? `<polygon points="110,34 114,42 106,42" fill="#38bdf8"/>` : ""}
-      ${intLvl >= 3 ? `<circle cx="110" cy="96" r="78" fill="none" stroke="#818cf8" stroke-width="1" stroke-dasharray="3 6"/>` : ""}
+    <g opacity="${0.35 + intLvl * 0.18}">
+      <circle cx="110" cy="98" r="${50 + intLvl * 7}" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-dasharray="6 5"/>
     </g>` : "";
 
   const energySparksSvg = eneLvl >= 1 ? `
-    <g stroke="#e879f9" stroke-width="2" fill="none" stroke-linecap="round" opacity="${0.45 + eneLvl * 0.18}">
-      <polyline points="54,74 63,66 58,64 68,53"/>
-      <polyline points="166,74 157,66 162,64 152,53"/>
-      ${eneLvl >= 2 ? `<polyline points="44,162 55,154 50,150 61,141"/>` : ""}
-      ${eneLvl >= 3 ? `<polyline points="176,162 165,154 170,150 159,141"/>` : ""}
+    <g stroke="#e879f9" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="${0.45 + eneLvl * 0.18}">
+      <polyline points="54,74 62,67 58,64 67,55"/>
+      <polyline points="166,74 158,67 162,64 153,55"/>
     </g>` : "";
 
-  const pauldronsSvg = (strLvl >= 1 || disLvl >= 1) ? `
-    <path d="M${leftShoulderX},78 Q${leftShoulderX - 15},86 ${leftShoulderX - 13},103 L${leftShoulderX + 6},97 Z"
-          fill="${chestFill}" stroke="${theme.trim}" stroke-width="2"/>
-    <path d="M${rightShoulderX},78 Q${rightShoulderX + 15},86 ${rightShoulderX + 13},103 L${rightShoulderX - 6},97 Z"
-          fill="${chestFill}" stroke="${theme.trim}" stroke-width="2"/>` : "";
-
-  const crownSvg = rankIdx >= 3 ? `
-    <path d="M94,35 L99,26 L105,33 L110,23 L115,33 L121,26 L126,35 Z"
-          fill="${theme.trim}" stroke="#fef08a" stroke-width="1"/>` : "";
+  const pauldronsSvg = (strLvl >= 1 || disLvl >= 1 || hasCape) ? `
+    <path d="M${leftShX + 2},78 Q${leftShX - 15},85 ${leftShX - 12},103 L${leftShX + 5},97 Z"
+          fill="url(#steelGrad)" stroke="${armorStroke}" stroke-width="1.8"/>
+    <path d="M${rightShX - 2},78 Q${rightShX + 15},85 ${rightShX + 12},103 L${rightShX - 5},97 Z"
+          fill="url(#steelGrad)" stroke="${armorStroke}" stroke-width="1.8"/>
+  ` : "";
 
   container.innerHTML = `
-    <svg viewBox="0 0 220 268" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 220 272" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <radialGradient id="pedestalGlow" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stop-color="${pedestalColor}" stop-opacity="${pedestalGlowOpacity}"/>
           <stop offset="100%" stop-color="${pedestalColor}" stop-opacity="0"/>
         </radialGradient>
-        <linearGradient id="cloakGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="${theme.cloak}"/>
-          <stop offset="100%" stop-color="${theme.cloakDark}"/>
+        <radialGradient id="skinGrad" cx="38%" cy="32%" r="68%">
+          <stop offset="0%" stop-color="#f5cdb4"/>
+          <stop offset="68%" stop-color="#dca789"/>
+          <stop offset="100%" stop-color="#b57d60"/>
+        </radialGradient>
+        <linearGradient id="hairGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#4a372d"/>
+          <stop offset="100%" stop-color="#1e1510"/>
+        </linearGradient>
+        <linearGradient id="tunicGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="${theme.tunic}"/>
+          <stop offset="100%" stop-color="${theme.tunicShade}"/>
+        </linearGradient>
+        <linearGradient id="capeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="${capeColors.top}"/>
+          <stop offset="100%" stop-color="${capeColors.bot}"/>
+        </linearGradient>
+        <linearGradient id="steelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#e2e8f0"/>
+          <stop offset="50%" stop-color="#64748b"/>
+          <stop offset="100%" stop-color="#1e293b"/>
+        </linearGradient>
+        <linearGradient id="goldMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fef08a"/>
+          <stop offset="55%" stop-color="#f59e0b"/>
+          <stop offset="100%" stop-color="#92400e"/>
+        </linearGradient>
+        <linearGradient id="flameBladeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#fef08a"/>
+          <stop offset="45%" stop-color="#f97316"/>
+          <stop offset="100%" stop-color="#dc2626"/>
         </linearGradient>
         <filter id="goldGlow" x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#f59e0b" flood-opacity="0.85"/>
+          <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#f59e0b" flood-opacity="0.8"/>
+        </filter>
+        <filter id="cyanGlow" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#38bdf8" flood-opacity="0.85"/>
+        </filter>
+        <filter id="flameGlow" x="-35%" y="-35%" width="170%" height="170%">
+          <feDropShadow dx="0" dy="0" stdDeviation="4.5" flood-color="#f97316" flood-opacity="0.9"/>
         </filter>
       </defs>
 
       ${arcaneAuraSvg}
       ${energySparksSvg}
 
-      <!-- Piedistallo Runico -->
-      <ellipse cx="110" cy="235" rx="76" ry="22" fill="url(#pedestalGlow)"/>
-      <ellipse cx="110" cy="235" rx="60" ry="15" fill="#0d111c" stroke="${theme.trim}" stroke-width="2"/>
-      <ellipse cx="110" cy="235" rx="45" ry="10" fill="none" stroke="${pedestalColor}" stroke-width="1.2" stroke-dasharray="5 4"/>
+      <!-- Piedistallo Realistico -->
+      <ellipse cx="110" cy="238" rx="76" ry="21" fill="url(#pedestalGlow)"/>
+      <ellipse cx="110" cy="238" rx="60" ry="14" fill="#0d111b" stroke="url(#goldMetal)" stroke-width="2"/>
+      <ellipse cx="110" cy="238" rx="44" ry="9" fill="none" stroke="${pedestalColor}" stroke-width="1.1" stroke-dasharray="4 4"/>
 
-      <!-- Mantello -->
-      <path d="M${leftShoulderX + 2},82 L${leftShoulderX - 10},198 L${rightShoulderX + 10},198 L${rightShoulderX - 2},82 Z"
-            fill="url(#cloakGrad)" stroke="${theme.trim}" stroke-width="1.5"/>
+      ${cloakSvg}
 
-      <!-- Gambe & Stivali -->
-      <rect x="92" y="152" width="13" height="68" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
-      <rect x="115" y="152" width="13" height="68" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
-      <path d="M89,198 L106,198 L106,227 L86,227 Z" fill="#0f172a" stroke="${disLvl >= 2 ? theme.trim : "#475569"}" stroke-width="1.5"/>
-      <path d="M114,198 L131,198 L134,227 L114,227 Z" fill="#0f172a" stroke="${disLvl >= 2 ? theme.trim : "#475569"}" stroke-width="1.5"/>
+      <!-- Gambe Anatomiche & Stivali in Cuoio/Acciaio -->
+      <path d="M92,152 L106,152 L104,202 L90,202 Z" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+      <path d="M114,152 L128,152 L130,202 L116,202 Z" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+      <path d="M88,198 L106,198 L107,230 L85,230 Z" fill="#111827" stroke="${disLvl >= 2 ? "#eab308" : "#475569"}" stroke-width="1.4"/>
+      <path d="M114,198 L132,198 L135,230 L113,230 Z" fill="#111827" stroke="${disLvl >= 2 ? "#eab308" : "#475569"}" stroke-width="1.4"/>
 
-      <!-- Busto & Corazza -->
-      <path d="M${leftShoulderX},78 L${rightShoulderX},78 L${rightWaistX},154 L${leftWaistX},154 Z"
-            fill="${chestFill}" stroke="${chestStroke}" stroke-width="2.2"/>
+      <!-- Busto Realistico -->
+      <path d="M${leftShX},78 Q110,74 ${rightShX},78 L${rightWaX},126 L${rightHipX},155 L${leftHipX},155 L${leftWaX},126 Z"
+            fill="url(#tunicGrad)" stroke="${armorStroke}" stroke-width="1.8"/>
 
-      <!-- Cintura con Fibbia Dorata -->
-      <rect x="${leftWaistX - 1}" y="142" width="${rightWaistX - leftWaistX + 2}" height="10" rx="3" fill="#451a03" stroke="${theme.trim}" stroke-width="1.5"/>
-      <rect x="104" y="140" width="12" height="14" rx="2" fill="${theme.trim}"/>
+      <!-- Cintura con Fibbia -->
+      <path d="M${leftWaX - 1},142 L${rightWaX + 1},142 L${rightHipX - 1},153 L${leftHipX + 1},153 Z"
+            fill="#291d14" stroke="url(#goldMetal)" stroke-width="1.4"/>
+      <rect x="104.5" y="141" width="11" height="13" rx="2" fill="url(#goldMetal)"/>
 
-      <!-- Nucleo Vitale sul petto (Salute) -->
-      <circle cx="110" cy="108" r="${6 + salLvl * 1.4}" fill="${theme.gem}" stroke="#fff" stroke-width="1.2" opacity="${0.65 + salLvl * 0.11}"/>
+      ${amuletSvg}
 
-      <!-- Braccia -->
-      <rect x="${leftShoulderX - 13}" y="84" width="13" height="58" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
-      <rect x="${rightShoulderX}" y="84" width="13" height="58" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+      <!-- Braccia & Mani -->
+      <path d="M${leftShX - 12},82 L${leftShX + 1},82 L${leftWaX - 11},134 L${leftWaX - 21},134 Z"
+            fill="url(#tunicGrad)" stroke="#475569" stroke-width="1.2"/>
+      <path d="M${rightShX - 1},82 L${rightShX + 12},82 L${rightWaX + 21},134 L${rightWaX + 11},134 Z"
+            fill="url(#tunicGrad)" stroke="#475569" stroke-width="1.2"/>
+
+      <circle cx="${leftWaX - 16}" cy="138" r="6.5" fill="${gloveFill}" stroke="#334155" stroke-width="1.2"/>
+      <circle cx="${rightWaX + 16}" cy="138" r="6.5" fill="${gloveFill}" stroke="#334155" stroke-width="1.2"/>
 
       ${pauldronsSvg}
-      ${offhandSvg}
+      ${shieldSvg}
       ${weaponSvg}
 
-      <!-- Testa, Capelli & Occhi -->
-      <circle cx="110" cy="54" r="17.5" fill="#e6baa0" stroke="#1e293b" stroke-width="1.5"/>
+      <!-- Collo -->
+      <rect x="103.5" y="66" width="13" height="14" rx="4" fill="url(#skinGrad)"/>
+
+      <!-- Volto Realistico -->
+      <path d="M93,51 C93,37 127,37 127,51 C127,62 119,70 110,70 C101,70 93,62 93,51 Z"
+            fill="url(#skinGrad)" stroke="#8c583e" stroke-width="1.2"/>
       ${hairSvg}
-      <circle cx="104" cy="54.5" r="2" fill="#0f172a"/>
-      <circle cx="116" cy="54.5" r="2" fill="#0f172a"/>
+      ${hoodSvg}
+
+      <!-- Sopracciglia, Occhi & Naso -->
+      <path d="M99,49.5 Q104,47.5 107,49.5" fill="none" stroke="#2c1d16" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M113,49.5 Q116,47.5 121,49.5" fill="none" stroke="#2c1d16" stroke-width="1.4" stroke-linecap="round"/>
+      <ellipse cx="104" cy="53.5" rx="2.4" ry="1.8" fill="#1e293b"/>
+      <circle cx="104.6" cy="52.9" r="0.7" fill="#ffffff"/>
+      <ellipse cx="116" cy="53.5" rx="2.4" ry="1.8" fill="#1e293b"/>
+      <circle cx="116.6" cy="52.9" r="0.7" fill="#ffffff"/>
+      <path d="M110,52 L108.5,58.5 L111.5,59" fill="none" stroke="#9b6347" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M106.5,63 Q110,64.8 113.5,63" fill="none" stroke="#8c523b" stroke-width="1.3" stroke-linecap="round"/>
+
+      ${visorSvg}
       ${crownSvg}
     </svg>
   `;
+}
+
+// --- ARMERIA ACCESSORI & GADGET ---
+function renderShop() {
+  const grid = document.getElementById("shop-list");
+  if (!grid || !state) return;
+
+  ensureStateStructure();
+  const lang = state.character.lang || "it";
+  const dict = I18N[lang] || I18N.it;
+  const coins = state.character.coins || 0;
+
+  document.getElementById("shop-coins-pill").textContent = `🪙 ${coins} ${dict.shop_coins_word}`;
+  document.getElementById("shop-equipped-summary").textContent = dict.shop_equipped_count
+    .replace("{equipped}", state.equippedGear.length)
+    .replace("{total}", HERO_GEAR_CATALOG.length)
+    .replace("{owned}", state.ownedGear.length);
+
+  grid.innerHTML = "";
+
+  HERO_GEAR_CATALOG.forEach((item) => {
+    const info = item[lang] || item.it;
+    const isOwned = state.ownedGear.includes(item.id);
+    const isEquipped = state.equippedGear.includes(item.id);
+    const canAfford = coins >= item.cost;
+
+    const card = document.createElement("div");
+    card.className = `gear-card ${isEquipped ? "equipped" : ""}`;
+
+    let actionBtnHtml = "";
+    if (!isOwned) {
+      actionBtnHtml = `
+        <button type="button" class="btn ${canAfford ? "btn-gold" : "btn-secondary"} btn-full btn-gear-buy"
+                data-id="${item.id}" ${!canAfford ? "disabled" : ""}>
+          ${canAfford ? `🪙 ${dict.shop_buy} (${item.cost})` : dict.shop_not_enough}
+        </button>`;
+    } else if (isEquipped) {
+      actionBtnHtml = `
+        <button type="button" class="btn btn-equipped btn-full btn-gear-toggle" data-id="${item.id}">
+          ✅ ${dict.shop_unequip}
+        </button>`;
+    } else {
+      actionBtnHtml = `
+        <button type="button" class="btn btn-primary btn-full btn-gear-toggle" data-id="${item.id}">
+          ⚔️ ${dict.shop_equip}
+        </button>`;
+    }
+
+    card.innerHTML = `
+      <div class="gear-card-top">
+        <div class="gear-icon-box">${item.icon}</div>
+        <div>
+          <div class="gear-title-row">
+            <strong>${info.name}</strong>
+          </div>
+          <div class="gear-slot-tag">${info.slot}</div>
+          <p class="gear-desc">${info.desc}</p>
+        </div>
+      </div>
+      <div class="gear-footer">
+        <div class="gear-price-line">
+          <span class="gold" style="font-weight:800;">🪙 ${item.cost} ${dict.shop_coins_word}</span>
+          <span class="item-tags">${isEquipped ? (lang === "en" ? "Equipped" : "Equipaggiato") : isOwned ? (lang === "en" ? "Owned" : "Posseduto") : ""}</span>
+        </div>
+        ${actionBtnHtml}
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  grid.querySelectorAll(".btn-gear-buy").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.id;
+      const gear = HERO_GEAR_CATALOG.find((g) => g.id === id);
+      if (!gear || state.ownedGear.includes(id) || state.character.coins < gear.cost) return;
+
+      state.character.coins -= gear.cost;
+      state.ownedGear.push(id);
+      if (!state.equippedGear.includes(id)) {
+        state.equippedGear.push(id);
+      }
+
+      const tz = state.character.timezone || "Europe/Rome";
+      const dateStr = getLocalDateKey(tz);
+      const gearName = (gear[lang] || gear.it).name;
+      state.history.unshift(`${dateStr} — ${gear.icon} ${gearName} (-${gear.cost} 🪙)`);
+
+      saveState();
+      renderAll();
+      showToast(dict.toast_gear_bought.replace("{name}", gearName));
+    });
+  });
+
+  grid.querySelectorAll(".btn-gear-toggle").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.id;
+      const gear = HERO_GEAR_CATALOG.find((g) => g.id === id);
+      if (!gear) return;
+      const gearName = (gear[lang] || gear.it).name;
+
+      if (state.equippedGear.includes(id)) {
+        state.equippedGear = state.equippedGear.filter((x) => x !== id);
+        saveState();
+        renderHeroAvatar();
+        renderShop();
+        showToast(dict.toast_gear_unequipped.replace("{name}", gearName));
+      } else {
+        state.equippedGear.push(id);
+        saveState();
+        renderHeroAvatar();
+        renderShop();
+        showToast(dict.toast_gear_equipped.replace("{name}", gearName));
+      }
+    });
+  });
+
+  const histList = document.getElementById("redeem-history");
+  histList.innerHTML = state.history.length
+    ? state.history.map((h) => `<li>${h}</li>`).join("")
+    : `<li>${dict.no_history}</li>`;
 }
 
 // --- QUIZ GIORNALIERO ---
@@ -1288,9 +1627,7 @@ function applyTranslations(lang) {
   });
 
   const phMap = {
-    "new-quest-title": "ph_quest",
-    "new-reward-title": "ph_reward",
-    "new-reward-cost": "ph_cost"
+    "new-quest-title": "ph_quest"
   };
   Object.keys(phMap).forEach((id) => {
     const el = document.getElementById(id);
@@ -1305,17 +1642,18 @@ function init() {
   populateTimezones();
   bindEvents();
 
-  const savedV4 = localStorage.getItem(STORAGE_KEY);
+  const savedV5 = localStorage.getItem(STORAGE_KEY);
+  const savedV4 = localStorage.getItem("life_rpg_save_v4");
   const savedV3 = localStorage.getItem("life_rpg_save_v3");
   const savedV2 = localStorage.getItem("life_rpg_save_v2");
   const savedV1 = localStorage.getItem("life_rpg_save_v1");
 
-  if (savedV4) {
-    state = JSON.parse(savedV4);
+  if (savedV5) {
+    state = JSON.parse(savedV5);
     ensureStateStructure();
     showApp();
-  } else if (savedV3 || savedV2 || savedV1) {
-    state = JSON.parse(savedV3 || savedV2 || savedV1);
+  } else if (savedV4 || savedV3 || savedV2 || savedV1) {
+    state = JSON.parse(savedV4 || savedV3 || savedV2 || savedV1);
     state.character.lang = state.character.lang || "it";
     state.character.timezone = state.character.timezone || "Europe/Rome";
     state.character.gender = state.character.gender || "male";
@@ -1662,62 +2000,6 @@ function renderChallenges() {
   renderGroup(monthly, monthlyContainer, ct.claimedMonthlyIds, "🌙");
 }
 
-function renderShop() {
-  const grid = document.getElementById("shop-list");
-  const lang = state.character.lang || "it";
-  const dict = I18N[lang];
-  grid.innerHTML = "";
-
-  state.rewards.forEach((r) => {
-    const canAfford = state.character.coins >= r.cost;
-    const div = document.createElement("div");
-    div.className = "reward-card";
-    div.innerHTML = `
-      <div class="reward-header">
-        <strong>${r.title}</strong>
-        <button class="btn-icon-del" data-id="${r.id}">✕</button>
-      </div>
-      <div>
-        <p class="gold reward-cost-label">🪙 ${r.cost} ${dict.shop_coins}</p>
-        <button class="btn ${canAfford ? "btn-primary" : "btn-secondary"} btn-full btn-buy" data-id="${r.id}" ${!canAfford ? "disabled" : ""}>
-          ${canAfford ? dict.shop_redeem : dict.shop_insufficient}
-        </button>
-      </div>
-    `;
-    grid.appendChild(div);
-  });
-
-  grid.querySelectorAll(".btn-buy").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const id = Number(btn.dataset.id);
-      const reward = state.rewards.find((r) => r.id === id);
-      if (reward && state.character.coins >= reward.cost) {
-        state.character.coins -= reward.cost;
-        const tz = state.character.timezone || "Europe/Rome";
-        const dateStr = getLocalDateKey(tz);
-        state.history.unshift(`${dateStr} — ${reward.title} (-${reward.cost} 🪙)`);
-        saveState();
-        renderAll();
-        showToast(`🎁 ${reward.title}!`);
-      }
-    });
-  });
-
-  grid.querySelectorAll(".btn-icon-del").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const id = Number(btn.dataset.id);
-      state.rewards = state.rewards.filter((r) => r.id !== id);
-      saveState();
-      renderShop();
-    });
-  });
-
-  const histList = document.getElementById("redeem-history");
-  histList.innerHTML = state.history.length
-    ? state.history.map((h) => `<li>${h}</li>`).join("")
-    : `<li>${dict.no_history}</li>`;
-}
-
 function populateSettingsForm() {
   if (!state || !state.character) return;
   const c = state.character;
@@ -1819,12 +2101,13 @@ function bindEvents() {
         monthlyActiveDays: 1,
         claimedMonthlyIds: []
       },
+      ownedGear: [],
+      equippedGear: [],
       hasSeenTutorial: false,
       lastActiveDate: todayKey,
       stats,
       statXp: { forza: 0, intelligenza: 0, disciplina: 0, salute: 0, energia: 0 },
       quests: getDefaultQuests(lang),
-      rewards: getDefaultRewards(lang),
       history: []
     };
 
@@ -1887,9 +2170,6 @@ function bindEvents() {
   document.getElementById("btn-toggle-quest-form").addEventListener("click", () => {
     document.getElementById("add-quest-form").classList.toggle("hidden");
   });
-  document.getElementById("btn-toggle-shop-form").addEventListener("click", () => {
-    document.getElementById("add-shop-form").classList.toggle("hidden");
-  });
 
   document.getElementById("add-quest-form").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -1901,18 +2181,6 @@ function bindEvents() {
     saveState();
     renderQuests();
     renderChallenges();
-    e.target.reset();
-    e.target.classList.add("hidden");
-  });
-
-  document.getElementById("add-shop-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const title = document.getElementById("new-reward-title").value.trim();
-    const cost = Number(document.getElementById("new-reward-cost").value);
-
-    state.rewards.push({ id: Date.now(), title, cost });
-    saveState();
-    renderShop();
     e.target.reset();
     e.target.classList.add("hidden");
   });
@@ -1953,6 +2221,7 @@ function bindEvents() {
     const lang = state.character.lang || "it";
     if (confirm(I18N[lang].confirm_reset)) {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem("life_rpg_save_v4");
       localStorage.removeItem("life_rpg_save_v3");
       localStorage.removeItem("life_rpg_save_v2");
       localStorage.removeItem("life_rpg_save_v1");

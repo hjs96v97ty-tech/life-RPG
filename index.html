@@ -192,7 +192,7 @@
       <button class="tab-btn active" data-tab="quests" data-i18n="tab_quests">📜 Missioni</button>
       <button class="tab-btn" data-tab="bosses" data-i18n="tab_bosses">🐉 Sfide (Settimanali & Mensili)</button>
       <button class="tab-btn" data-tab="quiz" data-i18n="tab_quiz">🧠 Quiz Giornaliero</button>
-      <button class="tab-btn" data-tab="shop" data-i18n="tab_shop">🛒 Negozio</button>
+      <button class="tab-btn" data-tab="shop" data-i18n="tab_shop">🛒 Armeria & Gadget</button>
       <button class="tab-btn" data-tab="settings" data-i18n="tab_settings">⚙️ Impostazioni</button>
     </nav>
 
@@ -258,23 +258,20 @@
       </div>
     </section>
 
-    <!-- TAB 4: NEGOZIO RICOMPENSE -->
+    <!-- TAB 4: ARMERIA ACCESSORI & GADGET -->
     <section id="tab-shop" class="tab-content hidden">
       <div class="section-header">
-        <h2 data-i18n="title_shop">Negozio delle Ricompense</h2>
-        <button id="btn-toggle-shop-form" class="btn btn-primary" data-i18n="btn_new_reward">+ Nuova Ricompensa</button>
+        <div>
+          <h2 data-i18n="title_shop">Armeria Accessori & Gadget</h2>
+          <small id="shop-equipped-summary" class="meta-text"></small>
+        </div>
+        <span id="shop-coins-pill" class="badge">🪙 0</span>
       </div>
-
-      <form id="add-shop-form" class="card inline-form hidden">
-        <input type="text" id="new-reward-title" required>
-        <input type="number" id="new-reward-cost" min="10" max="5000" value="50" required>
-        <button type="submit" class="btn btn-primary" data-i18n="btn_add">Aggiungi</button>
-      </form>
 
       <div id="shop-list" class="shop-grid"></div>
 
       <div class="card history-card">
-        <h3 data-i18n="title_history">📜 Storico Ricompense Riscattate</h3>
+        <h3 data-i18n="title_history">📜 Registro Acquisti & Equipaggiamenti</h3>
         <ul id="redeem-history" class="history-list"></ul>
       </div>
     </section>
