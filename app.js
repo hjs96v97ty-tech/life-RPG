@@ -1,4 +1,4 @@
-const STORAGE_KEY = "life_rpg_save_v15";
+const STORAGE_KEY = "life_rpg_save_v16";
 const LATEST_MIRROR_KEY = "life_rpg_save_latest";
 const LEGACY_KEYS = [
   "life_rpg_save_v7",
@@ -1440,7 +1440,7 @@ function startLiveClock() {
   clockInterval = setInterval(updateClock, 1000);
 }
 
-// --- PERSONAGGIO & GADGET REALISTICI ---
+// --- PERSONAGGIO & GADGET ---
 function renderHeroAvatar() {
   const container = document.getElementById("hero-avatar-container");
   if (!container || !state) return;
@@ -1456,7 +1456,12 @@ function renderHeroAvatar() {
   document.getElementById("hero-gender-badge").textContent =
     gender === "female" ? dict.stage_hero_female : dict.stage_hero_male;
 
-  const totalPower = clampStat(s.forza) + clampStat(s.intelligenza) + clampStat(s.disciplina) + clampStat(s.salute) + clampStat(s.energia);
+  const totalPower =
+    clampStat(s.forza) +
+    clampStat(s.intelligenza) +
+    clampStat(s.disciplina) +
+    clampStat(s.salute) +
+    clampStat(s.energia);
   document.getElementById("display-total-power").textContent = `${totalPower} / 500`;
 
   let rankIdx = 0;
@@ -1473,18 +1478,49 @@ function renderHeroAvatar() {
   const eneLvl = s.energia >= 65 ? 3 : s.energia >= 30 ? 2 : s.energia >= 10 ? 1 : 0;
 
   const classThemes = {
-    Guerriero: { tunic: "#1e293b", tunicShade: "#0b1120", trim: "#eab308", gem: "#ef4444" },
-    Mago: { tunic: "#31105f", tunicShade: "#16052e", trim: "#38bdf8", gem: "#c084fc" },
-    Assassino: { tunic: "#18181b", tunicShade: "#070709", trim: "#10b981", gem: "#2dd4bf" },
-    Paladino: { tunic: "#3b2f1e", tunicShade: "#18120a", trim: "#fbbf24", gem: "#fef08a" },
-    Avventuriero: { tunic: "#133b2e", tunicShade: "#071812", trim: "#fb923c", gem: "#38bdf8" }
+    Guerriero: {
+      tunicLight: "#2b3648",
+      tunicMid: "#161d29",
+      tunicDark: "#090d14",
+      trim: "#eab308",
+      gem: "#ef4444"
+    },
+    Mago: {
+      tunicLight: "#471b82",
+      tunicMid: "#240d47",
+      tunicDark: "#0e041f",
+      trim: "#38bdf8",
+      gem: "#c084fc"
+    },
+    Assassino: {
+      tunicLight: "#27272a",
+      tunicMid: "#141417",
+      tunicDark: "#070709",
+      trim: "#10b981",
+      gem: "#2dd4bf"
+    },
+    Paladino: {
+      tunicLight: "#4d3c24",
+      tunicMid: "#291f12",
+      tunicDark: "#120d07",
+      trim: "#fbbf24",
+      gem: "#fef08a"
+    },
+    Avventuriero: {
+      tunicLight: "#1b4f3e",
+      tunicMid: "#0e2b22",
+      tunicDark: "#06140f",
+      trim: "#fb923c",
+      gem: "#38bdf8"
+    }
   };
   const theme = classThemes[charClass] || classThemes.Guerriero;
 
-  const shoulderHalf = gender === "male"
-    ? 33 + Math.round((clampStat(s.forza) / 100) * 9)
-    : 27 + Math.round((clampStat(s.forza) / 100) * 6);
-  const waistHalf = gender === "male" ? 23 : 19;
+  const shoulderHalf =
+    gender === "male"
+      ? 34 + Math.round((clampStat(s.forza) / 100) * 9)
+      : 27 + Math.round((clampStat(s.forza) / 100) * 6);
+  const waistHalf = gender === "male" ? 22 : 18.5;
   const hipHalf = gender === "male" ? 24 : 26;
 
   const leftShX = 110 - shoulderHalf;
@@ -1494,85 +1530,120 @@ function renderHeroAvatar() {
   const leftHipX = 110 - hipHalf;
   const rightHipX = 110 + hipHalf;
 
-  const armorStroke = disLvl >= 2 ? "#eab308" : disLvl === 1 ? "#94a3b8" : "#475569";
-  const pedestalGlowOpacity = (0.3 + (clampStat(s.salute) / 100) * 0.62).toFixed(2);
+  const armorStroke = disLvl >= 2 ? "#f59e0b" : disLvl === 1 ? "#94a3b8" : "#475569";
+  const pedestalGlowOpacity = (0.32 + (clampStat(s.salute) / 100) * 0.6).toFixed(2);
   const pedestalColor = salLvl >= 2 ? "#10b981" : "#6366f1";
 
   const hasCape = equipped.has("cape");
   const capeColors = hasCape
-    ? { top: "#991b1b", bot: "#450a0a", border: "#fbbf24" }
-    : { top: theme.tunic, bot: theme.tunicShade, border: theme.trim };
+    ? { light: "#b91c1c", mid: "#7f1d1d", dark: "#3b0707", border: "#fbbf24" }
+    : { light: theme.tunicLight, mid: theme.tunicMid, dark: theme.tunicDark, border: theme.trim };
 
-  const cloakSvg = (hasCape || rankIdx >= 1) ? `
-    <path d="M${leftShX + 2},83 C${leftShX - 11},125 ${leftShX - 16},165 ${leftShX - 8},202 L${rightShX + 8},202 C${rightShX + 16},165 ${rightShX + 11},125 ${rightShX - 2},83 Z"
-          fill="url(#capeGrad)" stroke="${capeColors.border}" stroke-width="${hasCape ? "2" : "1.3"}"/>
-    <path d="M110,85 L103,198 M110,85 L117,198" stroke="rgba(0,0,0,0.42)" stroke-width="1.5"/>
-    <path d="M${leftShX + 4},104 C${leftShX - 4},136 ${leftShX - 5},168 ${leftShX - 3},196" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.3"/>
-    <path d="M${rightShX - 4},104 C${rightShX + 4},136 ${rightShX + 5},168 ${rightShX + 3},196" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.3"/>
-    ${hasCape ? `
-      <ellipse cx="110" cy="84" rx="12" ry="5.4" fill="url(#goldMetal)" stroke="#78350f" stroke-width="1.3"/>
-      <circle cx="110" cy="84" r="2.2" fill="#dc2626"/>
-    ` : ""}
-  ` : "";
+  const cloakSvg =
+    hasCape || rankIdx >= 1
+      ? `
+    <g>
+      <path d="M${leftShX + 2},82 C${leftShX - 13},126 ${leftShX - 18},168 ${leftShX - 9},204 L${rightShX + 9},204 C${rightShX + 18},168 ${rightShX + 13},126 ${rightShX - 2},82 Z"
+            fill="url(#capeGrad)" stroke="${capeColors.border}" stroke-width="${hasCape ? "2.1" : "1.3"}"/>
+      <path d="M${leftShX + 4},85 C${leftShX - 10},127 ${leftShX - 14},167 ${leftShX - 6},201"
+            fill="none" stroke="rgba(255,228,181,0.22)" stroke-width="1.3"/>
+      <path d="M110,84 L102,200 M110,84 L118,200" stroke="rgba(0,0,0,0.48)" stroke-width="1.6"/>
+      <path d="M${leftShX + 5},106 C${leftShX - 3},138 ${leftShX - 4},169 ${leftShX - 2},198"
+            fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="1.5"/>
+      <path d="M${rightShX - 5},106 C${rightShX + 3},138 ${rightShX + 4},169 ${rightShX + 2},198"
+            fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="1.5"/>
+      <path d="M${leftShX - 8},199 Q110,206 ${rightShX + 8},199" fill="none" stroke="${capeColors.border}" stroke-width="1.5" opacity="0.7"/>
+      ${
+        hasCape
+          ? `
+        <ellipse cx="110" cy="83" rx="13" ry="5.6" fill="url(#goldMetal)" stroke="#78350f" stroke-width="1.3"/>
+        <circle cx="110" cy="83" r="2.4" fill="#ef4444"/>
+      `
+          : ""
+      }
+    </g>
+  `
+      : "";
 
-  const hairSvg = gender === "female"
-    ? `
-      <path d="M91,52 C90,26 130,26 129,52 C134,74 136,102 129,116 C125,118 122,114 123,107 C125,88 123,66 120,56 C113,47 107,47 100,56 C97,66 95,88 97,107 C98,114 95,118 91,116 C84,102 86,74 91,52 Z"
-            fill="url(#hairGrad)" stroke="#1c120e" stroke-width="1.2"/>
-      <path d="M94,45 C103,36 117,36 126,45" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="2" stroke-linecap="round"/>
-      <path d="M95,55 C94,75 94,94 96,110" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.2"/>
+  const hairSvg =
+    gender === "female"
+      ? `
+      <g>
+        <path d="M90,52 C89,24 131,24 130,52 C136,76 138,104 130,118 C126,120 123,116 124,108 C126,88 124,65 120,55 C113,46 107,46 100,55 C96,65 94,88 96,108 C97,116 94,120 90,118 C82,104 84,76 90,52 Z"
+              fill="url(#hairGrad)" stroke="#140d09" stroke-width="1.3"/>
+        <path d="M94,44 C103,35 117,35 126,44" fill="none" stroke="rgba(255,245,235,0.28)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M95,56 C94,76 94,95 96,112" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.2"/>
+        <path d="M125,56 C126,76 126,95 124,112" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="1.2"/>
+      </g>
     `
-    : `
-      <path d="M92,50 C92,29 128,29 128,50 C125,40 116,37 110,41 C104,37 95,40 92,50 Z"
-            fill="url(#hairGrad)" stroke="#18120e" stroke-width="1.2"/>
-      <path d="M96,43 C104,37 116,37 124,43" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="1.8" stroke-linecap="round"/>
-      <path d="M101,36 L103,44 M110,35 L110,43 M119,36 L117,44" stroke="rgba(0,0,0,0.25)" stroke-width="1.1"/>
+      : `
+      <g>
+        <path d="M92,50 C92,28 128,28 128,50 C125,39 116,36 110,41 C104,36 95,39 92,50 Z"
+              fill="url(#hairGrad)" stroke="#140d09" stroke-width="1.3"/>
+        <path d="M96,43 C104,36 116,36 124,43" fill="none" stroke="rgba(255,245,235,0.25)" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M101,35 L103,44 M110,34 L110,43 M119,35 L117,44" stroke="rgba(0,0,0,0.32)" stroke-width="1.15"/>
+        <path d="M97,61 Q110,69 123,61 Q120,68 110,69.5 Q100,68 97,61 Z" fill="rgba(35,22,16,0.36)"/>
+      </g>
     `;
 
-  const hoodSvg = equipped.has("hood") ? `
-    <path d="M86,57 C85,22 135,22 134,57 C134,67 128,73 123,73 C126,56 122,37 110,37 C98,37 94,56 97,73 C92,73 86,67 86,57 Z"
-          fill="#151924" stroke="#94a3b8" stroke-width="1.7"/>
-    <path d="M96,71 C94,55 98,39 110,39 C122,39 126,55 124,71" fill="none" stroke="#06080d" stroke-width="2.2"/>
-  ` : "";
+  const hoodSvg = equipped.has("hood")
+    ? `
+    <g>
+      <path d="M85,57 C84,21 136,21 135,57 C135,68 129,74 123,74 C126,56 122,36 110,36 C98,36 94,56 97,74 C91,74 85,68 85,57 Z"
+            fill="#141923" stroke="#94a3b8" stroke-width="1.7"/>
+      <path d="M96,72 C94,55 98,38 110,38 C122,38 126,55 124,72" fill="none" stroke="#05070c" stroke-width="2.4"/>
+      <path d="M88,45 C95,31 125,31 132,45" fill="none" stroke="rgba(226,232,240,0.25)" stroke-width="1.3"/>
+    </g>
+  `
+    : "";
 
-  const visorSvg = equipped.has("visor") ? `
+  const visorSvg = equipped.has("visor")
+    ? `
     <g filter="url(#cyanGlow)">
       <path d="M94.5,50.5 L125.5,50.5 L123.5,59 L112.5,57.5 L110,55.2 L107.5,57.5 L96.5,59 Z"
             fill="url(#visorLensGrad)" stroke="#7dd3fc" stroke-width="1.5"/>
-      <line x1="98" y1="53" x2="106.5" y2="53" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity="0.85"/>
-      <line x1="113.5" y1="53" x2="122" y2="53" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity="0.85"/>
-      <circle cx="110" cy="54.2" r="1.3" fill="#e0f2fe"/>
+      <line x1="98" y1="53" x2="106.5" y2="53" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round" opacity="0.9"/>
+      <line x1="113.5" y1="53" x2="122" y2="53" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round" opacity="0.9"/>
+      <circle cx="110" cy="54.2" r="1.35" fill="#e0f2fe"/>
     </g>
-  ` : "";
+  `
+    : "";
 
-  const crownSvg = (equipped.has("crown") || rankIdx >= 3) ? `
+  const crownSvg =
+    equipped.has("crown") || rankIdx >= 3
+      ? `
     <g filter="url(#goldGlow)">
-      <path d="M93.5,35 L97.5,23 L105,31.5 L110,20 L115,31.5 L122.5,23 L126.5,35 Z"
+      <path d="M93.5,35 L97.5,22.5 L105,31.5 L110,19.5 L115,31.5 L122.5,22.5 L126.5,35 Z"
             fill="url(#goldMetal)" stroke="#78350f" stroke-width="1.3"/>
-      <rect x="94.5" y="32" width="31" height="3" rx="1" fill="rgba(120,53,15,0.45)"/>
-      <circle cx="110" cy="30.5" r="2.3" fill="#38bdf8"/>
-      <circle cx="101.5" cy="31.5" r="1.7" fill="#ef4444"/>
-      <circle cx="118.5" cy="31.5" r="1.7" fill="#10b981"/>
+      <rect x="94.5" y="32" width="31" height="3.2" rx="1" fill="rgba(120,53,15,0.45)"/>
+      <circle cx="110" cy="30.5" r="2.4" fill="#38bdf8"/>
+      <circle cx="101.5" cy="31.5" r="1.75" fill="#ef4444"/>
+      <circle cx="118.5" cy="31.5" r="1.75" fill="#10b981"/>
     </g>
-  ` : "";
+  `
+      : "";
 
-  const amuletSvg = equipped.has("amulet") ? `
+  const amuletSvg = equipped.has("amulet")
+    ? `
     <g filter="url(#goldGlow)">
-      <path d="M97.5,81 Q110,99 122.5,81" fill="none" stroke="url(#goldMetal)" stroke-width="1.8"/>
-      <polygon points="110,89 116.5,96 110,104 103.5,96" fill="url(#goldMetal)" stroke="#78350f" stroke-width="1.3"/>
-      <circle cx="110" cy="96.5" r="3" fill="#38bdf8"/>
-      <circle cx="109.2" cy="95.5" r="1" fill="#ffffff"/>
+      <path d="M97.5,81 Q110,99.5 122.5,81" fill="none" stroke="url(#goldMetal)" stroke-width="1.85"/>
+      <polygon points="110,89 116.8,96.2 110,104.5 103.2,96.2" fill="url(#goldMetal)" stroke="#78350f" stroke-width="1.3"/>
+      <circle cx="110" cy="96.8" r="3.1" fill="#38bdf8"/>
+      <circle cx="109.1" cy="95.8" r="1.1" fill="#ffffff"/>
     </g>
-  ` : "";
+  `
+    : "";
 
   const hasGauntlets = equipped.has("gauntlets") || strLvl >= 2;
   const gloveFill = hasGauntlets ? "url(#steelGrad)" : "url(#skinGrad)";
-  const gauntletDetailSvg = hasGauntlets ? `
-    <line x1="${leftWaX - 20}" y1="136" x2="${leftWaX - 12}" y2="136" stroke="#f8fafc" stroke-width="1.1"/>
-    <line x1="${rightWaX + 12}" y1="136" x2="${rightWaX + 20}" y2="136" stroke="#f8fafc" stroke-width="1.1"/>
-    <rect x="${leftWaX - 21}" y="130" width="10" height="3" rx="1" fill="url(#goldMetal)"/>
-    <rect x="${rightWaX + 11}" y="130" width="10" height="3" rx="1" fill="url(#goldMetal)"/>
-  ` : "";
+  const gauntletDetailSvg = hasGauntlets
+    ? `
+    <line x1="${leftWaX - 20}" y1="136" x2="${leftWaX - 12}" y2="136" stroke="#f8fafc" stroke-width="1.15"/>
+    <line x1="${rightWaX + 12}" y1="136" x2="${rightWaX + 20}" y2="136" stroke="#f8fafc" stroke-width="1.15"/>
+    <rect x="${leftWaX - 21}" y="129.5" width="10" height="3.2" rx="1" fill="url(#goldMetal)"/>
+    <rect x="${rightWaX + 11}" y="129.5" width="10" height="3.2" rx="1" fill="url(#goldMetal)"/>
+  `
+    : "";
 
   const hasFlameBlade = equipped.has("flame_blade");
   const bladeLen = 78 + strLvl * 13;
@@ -1583,27 +1654,29 @@ function renderHeroAvatar() {
         <polygon points="165.5,122 174.5,122 170,${122 + bladeLen + 11}" fill="url(#flameBladeGrad)"/>
         <path d="M167,134 Q163,148 167,162 M173,142 Q177,156 173,172" fill="none" stroke="#fef08a" stroke-width="1.4" stroke-linecap="round"/>
         <line x1="170" y1="125" x2="170" y2="${122 + bladeLen}" stroke="#ffffff" stroke-width="1.5"/>
-        <path d="M154,119 Q170,112 186,119 L183,124.5 Q170,120 157,124.5 Z" fill="url(#goldMetal)" stroke="#78350f" stroke-width="1"/>
+        <path d="M153.5,119 Q170,111.5 186.5,119 L183,124.5 Q170,120 157,124.5 Z" fill="url(#goldMetal)" stroke="#78350f" stroke-width="1.1"/>
         <rect x="167.5" y="106" width="5" height="13" fill="#451a03"/>
+        <circle cx="170" cy="104" r="3.4" fill="url(#goldMetal)"/>
       </g>
     `;
   } else if (charClass === "Mago") {
     weaponSvg = `
       <g ${intLvl >= 2 ? `filter="url(#cyanGlow)"` : ""}>
-        <line x1="170" y1="58" x2="170" y2="220" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>
-        <path d="M162,48 Q170,34 178,48" fill="none" stroke="url(#goldMetal)" stroke-width="2"/>
-        <polygon points="170,38 181,55 170,71 159,55" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>
-        <circle cx="170" cy="55" r="4" fill="#fff"/>
+        <line x1="170" y1="58" x2="170" y2="220" stroke="#78350f" stroke-width="5.2" stroke-linecap="round"/>
+        <line x1="168.5" y1="62" x2="168.5" y2="216" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
+        <path d="M161.5,48 Q170,33 178.5,48" fill="none" stroke="url(#goldMetal)" stroke-width="2.1"/>
+        <polygon points="170,37 181.5,55 170,71.5 158.5,55" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>
+        <circle cx="170" cy="55" r="4.1" fill="#fff"/>
       </g>
     `;
   } else {
     weaponSvg = `
       <g ${strLvl >= 2 ? `filter="url(#goldGlow)"` : ""}>
         <polygon points="166.5,123 173.5,123 170,${123 + bladeLen}" fill="url(#steelGrad)"/>
-        <line x1="170" y1="126" x2="170" y2="${123 + bladeLen - 8}" stroke="#f8fafc" stroke-width="1.3"/>
-        <rect x="157" y="119" width="26" height="5" rx="2" fill="url(#goldMetal)"/>
+        <line x1="170" y1="126" x2="170" y2="${123 + bladeLen - 8}" stroke="#f8fafc" stroke-width="1.35"/>
+        <rect x="156.5" y="119" width="27" height="5.2" rx="2" fill="url(#goldMetal)"/>
         <rect x="167.5" y="106" width="5" height="13" fill="#5c3a21"/>
-        <circle cx="170" cy="104" r="3.8" fill="url(#goldMetal)"/>
+        <circle cx="170" cy="103.5" r="3.9" fill="url(#goldMetal)"/>
       </g>
     `;
   }
@@ -1616,6 +1689,7 @@ function renderHeroAvatar() {
       <g transform="translate(44, 128) scale(${sc})" ${hasAegis ? `filter="url(#goldGlow)"` : ""}>
         <path d="M-16.5,-18.5 L16.5,-18.5 L16.5,5 C16.5,20.5 0,29.5 0,29.5 C0,29.5 -16.5,20.5 -16.5,5 Z"
               fill="url(#steelGrad)" stroke="${hasAegis ? "#fbbf24" : theme.trim}" stroke-width="2.4"/>
+        <path d="M-14,-16 L14,-16 L14,4.5 C14,17.5 0,26 0,26" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.1"/>
         <circle cx="-12.5" cy="-14.5" r="1.4" fill="#fde68a"/>
         <circle cx="12.5" cy="-14.5" r="1.4" fill="#fde68a"/>
         <circle cx="-12.5" cy="5" r="1.4" fill="#fde68a"/>
@@ -1626,25 +1700,37 @@ function renderHeroAvatar() {
     `;
   }
 
-  const arcaneAuraSvg = intLvl >= 1 ? `
+  const arcaneAuraSvg =
+    intLvl >= 1
+      ? `
     <g opacity="${0.35 + intLvl * 0.18}">
-      <circle cx="110" cy="98" r="${50 + intLvl * 7}" fill="none" stroke="#38bdf8" stroke-width="1.1" stroke-dasharray="6 5"/>
-    </g>` : "";
+      <circle cx="110" cy="98" r="${50 + intLvl * 7}" fill="none" stroke="#38bdf8" stroke-width="1.15" stroke-dasharray="6 5"/>
+    </g>`
+      : "";
 
-  const energySparksSvg = eneLvl >= 1 ? `
-    <g stroke="#e879f9" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="${0.45 + eneLvl * 0.18}">
+  const energySparksSvg =
+    eneLvl >= 1
+      ? `
+    <g stroke="#e879f9" stroke-width="1.85" fill="none" stroke-linecap="round" opacity="${0.45 + eneLvl * 0.18}">
       <polyline points="54,74 62,67 58,64 67,55"/>
       <polyline points="166,74 158,67 162,64 153,55"/>
-    </g>` : "";
+    </g>`
+      : "";
 
-  const pauldronsSvg = (strLvl >= 1 || disLvl >= 1 || hasCape) ? `
-    <path d="M${leftShX + 2},78 Q${leftShX - 16},85 ${leftShX - 12},103 L${leftShX + 5},97 Z"
-          fill="url(#steelGrad)" stroke="${armorStroke}" stroke-width="1.8"/>
-    <path d="M${rightShX - 2},78 Q${rightShX + 16},85 ${rightShX + 12},103 L${rightShX - 5},97 Z"
-          fill="url(#steelGrad)" stroke="${armorStroke}" stroke-width="1.8"/>
-    <line x1="${leftShX - 10}" y1="88" x2="${leftShX + 2}" y2="85" stroke="rgba(255,255,255,0.35)" stroke-width="1.2"/>
-    <line x1="${rightShX + 10}" y1="88" x2="${rightShX - 2}" y2="85" stroke="rgba(255,255,255,0.35)" stroke-width="1.2"/>
-  ` : "";
+  const pauldronsSvg =
+    strLvl >= 1 || disLvl >= 1 || hasCape
+      ? `
+    <g>
+      <path d="M${leftShX + 2},77 Q${leftShX - 17},84 ${leftShX - 13},104 L${leftShX + 5},97 Z"
+            fill="url(#steelGrad)" stroke="${armorStroke}" stroke-width="1.85"/>
+      <path d="M${rightShX - 2},77 Q${rightShX + 17},84 ${rightShX + 13},104 L${rightShX - 5},97 Z"
+            fill="url(#steelGrad)" stroke="${armorStroke}" stroke-width="1.85"/>
+      <path d="M${leftShX - 11},89 Q${leftShX - 4},87 ${leftShX + 3},85" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="1.2"/>
+      <path d="M${rightShX + 11},89 Q${rightShX + 4},87 ${rightShX - 3},85" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="1.2"/>
+      <path d="M${leftShX - 12},96 L${leftShX + 4},91 M${rightShX + 12},96 L${rightShX - 4},91" stroke="rgba(0,0,0,0.4)" stroke-width="1.2"/>
+    </g>
+  `
+      : "";
 
   container.innerHTML = `
     <svg viewBox="0 0 220 272" xmlns="http://www.w3.org/2000/svg">
@@ -1653,26 +1739,28 @@ function renderHeroAvatar() {
           <stop offset="0%" stop-color="${pedestalColor}" stop-opacity="${pedestalGlowOpacity}"/>
           <stop offset="100%" stop-color="${pedestalColor}" stop-opacity="0"/>
         </radialGradient>
-        <radialGradient id="skinGrad" cx="38%" cy="30%" r="70%">
-          <stop offset="0%" stop-color="#f8d7c0"/>
-          <stop offset="65%" stop-color="#dfaa8c"/>
-          <stop offset="100%" stop-color="#ae7457"/>
+        <radialGradient id="skinGrad" cx="38%" cy="28%" r="72%">
+          <stop offset="0%" stop-color="#fae0cd"/>
+          <stop offset="62%" stop-color="#dfaa8c"/>
+          <stop offset="100%" stop-color="#a86d50"/>
         </radialGradient>
         <linearGradient id="hairGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#523b2f"/>
-          <stop offset="100%" stop-color="#19100b"/>
+          <stop offset="0%" stop-color="#5c4234"/>
+          <stop offset="100%" stop-color="#170f0a"/>
         </linearGradient>
         <linearGradient id="tunicGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="${theme.tunic}"/>
-          <stop offset="100%" stop-color="${theme.tunicShade}"/>
+          <stop offset="0%" stop-color="${theme.tunicLight}"/>
+          <stop offset="55%" stop-color="${theme.tunicMid}"/>
+          <stop offset="100%" stop-color="${theme.tunicDark}"/>
         </linearGradient>
         <linearGradient id="capeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="${capeColors.top}"/>
-          <stop offset="100%" stop-color="${capeColors.bot}"/>
+          <stop offset="0%" stop-color="${capeColors.light}"/>
+          <stop offset="50%" stop-color="${capeColors.mid}"/>
+          <stop offset="100%" stop-color="${capeColors.dark}"/>
         </linearGradient>
         <linearGradient id="steelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#f1f5f9"/>
-          <stop offset="50%" stop-color="#64748b"/>
+          <stop offset="0%" stop-color="#f8fafc"/>
+          <stop offset="48%" stop-color="#64748b"/>
           <stop offset="100%" stop-color="#1e293b"/>
         </linearGradient>
         <linearGradient id="goldMetal" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1681,7 +1769,7 @@ function renderHeroAvatar() {
           <stop offset="100%" stop-color="#92400e"/>
         </linearGradient>
         <linearGradient id="visorLensGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="rgba(56, 189, 248, 0.55)"/>
+          <stop offset="0%" stop-color="rgba(56, 189, 248, 0.58)"/>
           <stop offset="100%" stop-color="rgba(2, 132, 199, 0.25)"/>
         </linearGradient>
         <linearGradient id="flameBladeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -1705,35 +1793,45 @@ function renderHeroAvatar() {
 
       <ellipse cx="110" cy="238" rx="76" ry="21" fill="url(#pedestalGlow)"/>
       <ellipse cx="110" cy="238" rx="60" ry="14" fill="#0d111b" stroke="url(#goldMetal)" stroke-width="2"/>
-      <ellipse cx="110" cy="238" rx="44" ry="9" fill="none" stroke="${pedestalColor}" stroke-width="1.1" stroke-dasharray="4 4"/>
+      <ellipse cx="110" cy="238" rx="44" ry="9" fill="none" stroke="${pedestalColor}" stroke-width="1.15" stroke-dasharray="4 4"/>
 
       ${cloakSvg}
 
-      <path d="M92,152 L106,152 L104,202 L90,202 Z" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
-      <path d="M114,152 L128,152 L130,202 L116,202 Z" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
-      <line x1="97" y1="176" x2="103" y2="176" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
-      <line x1="117" y1="176" x2="123" y2="176" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
-      <path d="M88,198 L106,198 L107,230 L85,230 Z" fill="#111827" stroke="${disLvl >= 2 ? "#eab308" : "#475569"}" stroke-width="1.4"/>
-      <path d="M114,198 L132,198 L135,230 L113,230 Z" fill="#111827" stroke="${disLvl >= 2 ? "#eab308" : "#475569"}" stroke-width="1.4"/>
+      <path d="M92,152 L106,152 L104,202 L90,202 Z" fill="#1b2432" stroke="#334155" stroke-width="1.2"/>
+      <path d="M114,152 L128,152 L130,202 L116,202 Z" fill="#1b2432" stroke="#334155" stroke-width="1.2"/>
+      <line x1="94" y1="154" x2="92" y2="200" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+      <line x1="116" y1="154" x2="118" y2="200" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+      <line x1="97" y1="176" x2="103" y2="176" stroke="rgba(255,255,255,0.18)" stroke-width="1.2"/>
+      <line x1="117" y1="176" x2="123" y2="176" stroke="rgba(255,255,255,0.18)" stroke-width="1.2"/>
 
-      <path d="M${leftShX},78 Q110,74 ${rightShX},78 L${rightWaX},126 L${rightHipX},155 L${leftHipX},155 L${leftWaX},126 Z"
-            fill="url(#tunicGrad)" stroke="${armorStroke}" stroke-width="1.8"/>
-      <path d="M99,83 Q110,88 121,83" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.3"/>
-      <line x1="110" y1="86" x2="110" y2="141" stroke="rgba(255,255,255,0.08)" stroke-width="1.2"/>
+      <path d="M88,198 L106,198 L107,230 L85,230 Z" fill="#111827" stroke="${disLvl >= 2 ? "#eab308" : "#475569"}" stroke-width="1.45"/>
+      <path d="M114,198 L132,198 L135,230 L113,230 Z" fill="#111827" stroke="${disLvl >= 2 ? "#eab308" : "#475569"}" stroke-width="1.45"/>
+      <path d="M90,201 L104,201" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
+      <path d="M116,201 L130,201" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
+
+      <path d="M${leftShX},78 Q110,73.5 ${rightShX},78 L${rightWaX},126 L${rightHipX},155 L${leftHipX},155 L${leftWaX},126 Z"
+            fill="url(#tunicGrad)" stroke="${armorStroke}" stroke-width="1.85"/>
+      <path d="M${leftShX + 2},80 Q110,76 ${rightShX - 2},80" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.2"/>
+      <path d="M98,84 Q110,90 122,84" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.35"/>
+      <line x1="110" y1="86" x2="110" y2="141" stroke="rgba(0,0,0,0.35)" stroke-width="1.4"/>
+      <path d="M${leftWaX + 4},104 L104,122 M${rightWaX - 4},104 L116,122" stroke="rgba(255,255,255,0.08)" stroke-width="1.1"/>
 
       <path d="M${leftWaX - 1},142 L${rightWaX + 1},142 L${rightHipX - 1},153 L${leftHipX + 1},153 Z"
-            fill="#291d14" stroke="url(#goldMetal)" stroke-width="1.4"/>
+            fill="#291d14" stroke="url(#goldMetal)" stroke-width="1.45"/>
       <rect x="104.5" y="141" width="11" height="13" rx="2" fill="url(#goldMetal)"/>
+      <circle cx="110" cy="147.5" r="2.2" fill="#451a03"/>
 
       ${amuletSvg}
 
       <path d="M${leftShX - 12},82 L${leftShX + 1},82 L${leftWaX - 11},134 L${leftWaX - 21},134 Z"
-            fill="url(#tunicGrad)" stroke="#475569" stroke-width="1.2"/>
+            fill="url(#tunicGrad)" stroke="#475569" stroke-width="1.25"/>
       <path d="M${rightShX - 1},82 L${rightShX + 12},82 L${rightWaX + 21},134 L${rightWaX + 11},134 Z"
-            fill="url(#tunicGrad)" stroke="#475569" stroke-width="1.2"/>
+            fill="url(#tunicGrad)" stroke="#475569" stroke-width="1.25"/>
+      <line x1="${leftShX - 10}" y1="84" x2="${leftWaX - 19}" y2="132" stroke="rgba(255,255,255,0.18)" stroke-width="1.1"/>
+      <line x1="${rightShX + 10}" y1="84" x2="${rightWaX + 19}" y2="132" stroke="rgba(255,255,255,0.18)" stroke-width="1.1"/>
 
-      <circle cx="${leftWaX - 16}" cy="138" r="6.5" fill="${gloveFill}" stroke="#334155" stroke-width="1.2"/>
-      <circle cx="${rightWaX + 16}" cy="138" r="6.5" fill="${gloveFill}" stroke="#334155" stroke-width="1.2"/>
+      <circle cx="${leftWaX - 16}" cy="138" r="6.5" fill="${gloveFill}" stroke="#334155" stroke-width="1.25"/>
+      <circle cx="${rightWaX + 16}" cy="138" r="6.5" fill="${gloveFill}" stroke="#334155" stroke-width="1.25"/>
       ${gauntletDetailSvg}
 
       ${pauldronsSvg}
@@ -1741,22 +1839,22 @@ function renderHeroAvatar() {
       ${weaponSvg}
 
       <rect x="103.5" y="66" width="13" height="14" rx="4" fill="url(#skinGrad)"/>
-      <path d="M104.5,68 L115.5,68 L114,74 L106,74 Z" fill="rgba(0,0,0,0.2)"/>
+      <path d="M104.5,68 L115.5,68 L114,74.5 L106,74.5 Z" fill="rgba(0,0,0,0.25)"/>
 
       <path d="M93,51 C93,37 127,37 127,51 C127,62 119,70 110,70 C101,70 93,62 93,51 Z"
-            fill="url(#skinGrad)" stroke="#8c583e" stroke-width="1.2"/>
+            fill="url(#skinGrad)" stroke="#8c583e" stroke-width="1.25"/>
       ${hairSvg}
       ${hoodSvg}
 
-      <path d="M99,49.5 Q104,47.5 107,49.5" fill="none" stroke="#2c1d16" stroke-width="1.4" stroke-linecap="round"/>
-      <path d="M113,49.5 Q116,47.5 121,49.5" fill="none" stroke="#2c1d16" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M99,49.5 Q104,47.2 107,49.5" fill="none" stroke="#2c1d16" stroke-width="1.45" stroke-linecap="round"/>
+      <path d="M113,49.5 Q116,47.2 121,49.5" fill="none" stroke="#2c1d16" stroke-width="1.45" stroke-linecap="round"/>
       <ellipse cx="104" cy="53.5" rx="2.4" ry="1.8" fill="#1e293b"/>
-      <circle cx="104.6" cy="52.9" r="0.7" fill="#ffffff"/>
+      <circle cx="104.6" cy="52.9" r="0.75" fill="#ffffff"/>
       <ellipse cx="116" cy="53.5" rx="2.4" ry="1.8" fill="#1e293b"/>
-      <circle cx="116.6" cy="52.9" r="0.7" fill="#ffffff"/>
-      <path d="M110,52 L108.5,58.5 L111.5,59" fill="none" stroke="#9b6347" stroke-width="1.2" stroke-linecap="round"/>
-      <path d="M106.5,63 Q110,64.8 113.5,63" fill="none" stroke="#8c523b" stroke-width="1.3" stroke-linecap="round"/>
-      <path d="M107.5,65.6 Q110,66.5 112.5,65.6" fill="none" stroke="rgba(120,60,40,0.35)" stroke-width="1"/>
+      <circle cx="116.6" cy="52.9" r="0.75" fill="#ffffff"/>
+      <path d="M110,52 L108.5,58.5 L111.5,59" fill="none" stroke="#9b6347" stroke-width="1.25" stroke-linecap="round"/>
+      <path d="M106.5,63 Q110,64.8 113.5,63" fill="none" stroke="#8c523b" stroke-width="1.35" stroke-linecap="round"/>
+      <path d="M107.5,65.7 Q110,66.6 112.5,65.7" fill="none" stroke="rgba(120,60,40,0.38)" stroke-width="1.05"/>
 
       ${visorSvg}
       ${crownSvg}
