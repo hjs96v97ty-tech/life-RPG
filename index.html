@@ -191,17 +191,18 @@
     <nav class="tabs">
       <button class="tab-btn active" data-tab="quests" data-i18n="tab_quests">📜 Missioni</button>
       <button class="tab-btn" data-tab="bosses" data-i18n="tab_bosses">🐉 Sfide (Settimanali & Mensili)</button>
+      <button class="tab-btn" data-tab="history" data-i18n="tab_history">📊 Storico & Grafico</button>
       <button class="tab-btn" data-tab="quiz" data-i18n="tab_quiz">🧠 Quiz Giornaliero</button>
       <button class="tab-btn" data-tab="shop" data-i18n="tab_shop">🛒 Armeria & Gadget</button>
       <button class="tab-btn" data-tab="settings" data-i18n="tab_settings">⚙️ Impostazioni</button>
     </nav>
 
-    <!-- TAB 1: MISSIONI GIORNALIERE (PRINCIPALI + 2 SECONDARIE A TENDINA + 1 DIFFICILE A TENDINA) -->
+    <!-- TAB 1: MISSIONI GIORNALIERE -->
     <section id="tab-quests" class="tab-content active">
       <div class="section-header">
         <div>
           <h2 data-i18n="title_daily">Missioni Quotidiane</h2>
-          <small class="meta-text" data-i18n="auto_reset_note">Si resettano automaticamente a mezzanotte (ora locale) • I progressi restano salvati tra le versioni</small>
+          <small class="meta-text" data-i18n="auto_reset_note">Si resettano automaticamente a mezzanotte (ora locale) • Le missioni fatte restano salvate tra le versioni</small>
         </div>
       </div>
 
@@ -231,7 +232,35 @@
       <div id="monthly-challenges-list" class="list-stack challenge-stack"></div>
     </section>
 
-    <!-- TAB 3: QUIZ GIORNALIERO -->
+    <!-- TAB 3: STORICO & GRAFICO MISSIONI FATTE -->
+    <section id="tab-history" class="tab-content hidden">
+      <div class="section-header">
+        <div>
+          <h2 data-i18n="title_history_tab">Storico & Grafico Missioni</h2>
+          <small id="history-tab-subtitle" class="meta-text"></small>
+        </div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="chart-header-row">
+          <h3 data-i18n="chart_title">📈 Missioni Completate (Ultimi 7 Giorni)</h3>
+          <span id="chart-summary-pill" class="badge">0</span>
+        </div>
+        <div id="quests-chart-container" class="chart-viewport"></div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="stat_breakdown_title">✦ Riparto Completamenti per Attributo</h3>
+        <div id="stat-completions-grid" class="stat-breakdown-grid"></div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="completed_log_title">🗂️ Registro Missioni Completate</h3>
+        <ul id="completed-quests-log" class="history-list"></ul>
+      </div>
+    </section>
+
+    <!-- TAB 4: QUIZ GIORNALIERO -->
     <section id="tab-quiz" class="tab-content hidden">
       <div class="section-header">
         <div>
@@ -249,7 +278,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: ARMERIA ACCESSORI & GADGET -->
+    <!-- TAB 5: ARMERIA ACCESSORI & GADGET -->
     <section id="tab-shop" class="tab-content hidden">
       <div class="section-header">
         <div>
@@ -262,12 +291,12 @@
       <div id="shop-list" class="shop-grid"></div>
 
       <div class="card history-card">
-        <h3 data-i18n="title_history">📜 Registro Acquisti & Equipaggiamenti</h3>
+        <h3 data-i18n="title_shop_history">📜 Registro Acquisti & Equipaggiamenti</h3>
         <ul id="redeem-history" class="history-list"></ul>
       </div>
     </section>
 
-    <!-- TAB 5: IMPOSTAZIONI COMPLETAMENTE MODIFICABILI -->
+    <!-- TAB 6: IMPOSTAZIONI COMPLETAMENTE MODIFICABILI -->
     <section id="tab-settings" class="tab-content hidden">
       <div class="card">
         <h2 data-i18n="settings_profile_title">Preferenze, Lingua e Fuso Orario</h2>
@@ -362,7 +391,7 @@
   <div id="tutorial-modal" class="tutorial-overlay hidden">
     <div class="tutorial-card">
       <div class="tutorial-top">
-        <span id="tutorial-step-badge" class="badge">PASSO 1 / 5</span>
+        <span id="tutorial-step-badge" class="badge">PASSO 1 / 7</span>
         <button id="btn-close-tutorial" type="button" class="btn-icon-del" aria-label="Chiudi">✕</button>
       </div>
 
