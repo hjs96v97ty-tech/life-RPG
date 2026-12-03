@@ -196,32 +196,23 @@
       <button class="tab-btn" data-tab="settings" data-i18n="tab_settings">⚙️ Impostazioni</button>
     </nav>
 
-    <!-- TAB 1: MISSIONI GIORNALIERE -->
+    <!-- TAB 1: MISSIONI GIORNALIERE (PRINCIPALI + 2 SECONDARIE A TENDINA + 1 DIFFICILE A TENDINA) -->
     <section id="tab-quests" class="tab-content active">
       <div class="section-header">
         <div>
           <h2 data-i18n="title_daily">Missioni Quotidiane</h2>
-          <small class="meta-text" data-i18n="auto_reset_note">Si resettano automaticamente a mezzanotte (ora locale)</small>
-        </div>
-        <div class="header-actions">
-          <button id="btn-toggle-quest-form" class="btn btn-primary" data-i18n="btn_new_quest">+ Nuova Missione</button>
+          <small class="meta-text" data-i18n="auto_reset_note">Si resettano automaticamente a mezzanotte (ora locale) • I progressi restano salvati tra le versioni</small>
         </div>
       </div>
 
-      <form id="add-quest-form" class="card inline-form hidden">
-        <input type="text" id="new-quest-title" required>
-        <input type="number" id="new-quest-xp" placeholder="XP" min="5" max="200" value="15" required>
-        <select id="new-quest-stat">
-          <option value="forza" data-i18n="stat_forza">Forza</option>
-          <option value="intelligenza" data-i18n="stat_intelligenza">Intelligenza</option>
-          <option value="disciplina" data-i18n="stat_disciplina">Disciplina</option>
-          <option value="salute" data-i18n="stat_salute">Salute</option>
-          <option value="energia" data-i18n="stat_energia">Energia</option>
-        </select>
-        <button type="submit" class="btn btn-primary" data-i18n="btn_save">Salva</button>
-      </form>
+      <h3 class="quest-group-title" data-i18n="main_quests_title">⚔️ Missioni Principali</h3>
+      <div id="main-quests-list" class="list-stack quest-section-block"></div>
 
-      <div id="quests-list" class="list-stack"></div>
+      <h3 class="quest-group-title" data-i18n="side_quests_title">🧭 Missioni Secondarie (2 a scelta dal menu a tendina)</h3>
+      <div id="side-quests-list" class="list-stack quest-section-block"></div>
+
+      <h3 class="quest-group-title hard-group-title" data-i18n="hard_quest_title">🔥 Missione Difficile (1 a scelta dal menu a tendina)</h3>
+      <div id="hard-quest-list" class="list-stack quest-section-block"></div>
     </section>
 
     <!-- TAB 2: SFIDE SETTIMANALI (4) & MENSILI (2) AUTOMATICHE -->
@@ -347,7 +338,7 @@
 
       <div class="card">
         <h2 data-i18n="settings_backup_title">Gestione Salvataggi e Backup</h2>
-        <p class="meta-text" data-i18n="settings_backup_desc">I dati vengono salvati automaticamente nel tuo browser. Puoi esportare un file di backup per conservarlo o spostarlo su un altro dispositivo.</p>
+        <p class="meta-text" data-i18n="settings_backup_desc">I dati vengono salvati automaticamente nel tuo browser e migrano tra le versioni senza perdere missioni completate o progressi. Puoi anche esportare un file di backup (.json).</p>
         <div class="settings-actions">
           <button id="btn-export" class="btn btn-primary" data-i18n="btn_export">⬇️ Esporta Salvataggio (.json)</button>
           <label class="btn btn-secondary file-label">

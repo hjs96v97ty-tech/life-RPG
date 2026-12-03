@@ -1,4 +1,12 @@
-const STORAGE_KEY = "life_rpg_save_v12";
+const STORAGE_KEY = "life_rpg_save_v13";
+const LEGACY_KEYS = [
+  "life_rpg_save_v5",
+  "life_rpg_save_v4",
+  "life_rpg_save_v3",
+  "life_rpg_save_v2",
+  "life_rpg_save_v1"
+];
+
 const DAILY_LOGIN_XP = 10;
 const DAILY_QUIZ_XP = 20;
 const MAX_STAT_VALUE = 100;
@@ -132,6 +140,82 @@ const HERO_GEAR_CATALOG = [
       slot: "Crown",
       desc: "Chiseled solid-gold crown set with precious gems."
     }
+  }
+];
+
+const SECONDARY_QUEST_OPTIONS = [
+  {
+    id: "sec_stretch",
+    xp: 15,
+    stat: "salute",
+    it: "Stretching o mobilità articolare per 15 minuti",
+    en: "15 minutes of stretching or joint mobility"
+  },
+  {
+    id: "sec_no_phone",
+    xp: 20,
+    stat: "disciplina",
+    it: "1 ora senza social o notifiche durante lo studio/lavoro",
+    en: "1 hour free of social media or pings while studying/working"
+  },
+  {
+    id: "sec_sunlight",
+    xp: 15,
+    stat: "energia",
+    it: "Prendere aria fresca / luce naturale appena sveglio",
+    en: "Get fresh air and natural daylight after waking up"
+  },
+  {
+    id: "sec_journal",
+    xp: 15,
+    stat: "intelligenza",
+    it: "Scrivere 3 priorità o riflessioni della giornata",
+    en: "Write down 3 daily priorities or reflections"
+  },
+  {
+    id: "sec_prep",
+    xp: 15,
+    stat: "disciplina",
+    it: "Preparare in anticipo zaino, vestiti o postazione per domani",
+    en: "Prep bag, clothes, or desk ahead of tomorrow"
+  },
+  {
+    id: "sec_fruit_veg",
+    xp: 15,
+    stat: "salute",
+    it: "Aggiungere una porzione extra di frutta o verdura",
+    en: "Add an extra serving of fruit or vegetables"
+  }
+];
+
+const HARD_QUEST_OPTIONS = [
+  {
+    id: "hard_workout_plus",
+    xp: 60,
+    stat: "forza",
+    it: "Sessione di forza intensa + finitura cardio/calisthenics",
+    en: "Intense strength session + cardio/calisthenics finisher"
+  },
+  {
+    id: "hard_deep_study",
+    xp: 55,
+    stat: "intelligenza",
+    it: "2 ore di studio profondo a blocchi focalizzati senza distrazioni",
+    en: "2 hours of deep focused study blocks with zero distractions"
+  },
+  {
+    id: "hard_reset_order",
+    xp: 50,
+    stat: "disciplina",
+    it: "Riordino completo della stanza/scrivania + tutti gli impegni chiusi",
+    en: "Full room/desk reset + all daily commitments wrapped up"
+  },
+  {
+    id: "hard_endurance",
+    xp: 55,
+    stat: "energia",
+    it: "Uscita lunga all'aperto / camminata veloce o corsa sostenuta",
+    en: "Long outdoor walk, brisk hike, or sustained run"
   }
 ];
 
@@ -398,10 +482,13 @@ const I18N = {
     tab_shop: "🛒 Armeria & Gadget",
     tab_settings: "⚙️ Impostazioni",
     title_daily: "Missioni Quotidiane",
-    auto_reset_note: "Si resettano automaticamente a mezzanotte (ora locale)",
-    btn_new_quest: "+ Nuova Missione",
-    ph_quest: "Nome missione (es. Allenamento calisthenics)",
-    btn_save: "Salva",
+    auto_reset_note: "Si resettano automaticamente a mezzanotte (ora locale) • I tuoi progressi restano salvati tra le versioni",
+    main_quests_title: "⚔️ Missioni Principali",
+    side_quests_title: "🧭 Missioni Secondarie (2 a scelta dal menu a tendina)",
+    hard_quest_title: "🔥 Missione Difficile (1 a scelta dal menu a tendina)",
+    side_slot_1: "Secondaria #1",
+    side_slot_2: "Secondaria #2",
+    hard_slot_1: "Sfida Difficile Giornaliera",
     title_challenges: "Sfide Settimanali & Mensili Automatiche",
     challenges_cycle_note: "Avanzano in base alle missioni giornaliere e alla tua costanza • Settimana: {week} • Mese: {month}",
     weekly_challenges_title: "🗓️ Sfide Settimanali (4)",
@@ -431,7 +518,7 @@ const I18N = {
     settings_profile_desc: "Modifica l'identità del tuo eroe (maschio o femmina), la classe, la lingua dell'app o il paese per l'orologio e il reset automatico.",
     btn_save_settings: "💾 Salva Modifiche",
     settings_backup_title: "Gestione Salvataggi e Backup",
-    settings_backup_desc: "I dati vengono salvati automaticamente nel tuo browser. Puoi esportare un file di backup per conservarlo o spostarlo su un altro dispositivo.",
+    settings_backup_desc: "I dati vengono salvati automaticamente nel tuo browser e migrano tra le versioni senza perdere missioni completate o progressi. Puoi anche esportare un file di backup (.json).",
     btn_export: "⬇️ Esporta Salvataggio (.json)",
     btn_import: "⬆️ Importa Salvataggio (.json)",
     btn_force_day: "🌅 Forza Reset Giornaliero",
@@ -470,8 +557,8 @@ const I18N = {
       },
       {
         icon: "📜",
-        title: "Missioni Quotidiane",
-        body: "Spunta le attività che completi ogni giorno per guadagnare XP, monete (🪙) e far crescere le statistiche. A mezzanotte (ora locale) si resettano da sole: se salti un giorno non perdi mai XP."
+        title: "Missioni Principali, Secondarie & Difficili",
+        body: "Ogni giorno hai le Missioni Principali, 2 Secondarie a scelta dal menu a tendina e 1 Missione Difficile a scelta dal menu a tendina. I progressi restano salvati anche aggiornando versione."
       },
       {
         icon: "🐉",
@@ -537,10 +624,13 @@ const I18N = {
     tab_shop: "🛒 Armory & Gadgets",
     tab_settings: "⚙️ Settings",
     title_daily: "Daily Quests",
-    auto_reset_note: "Automatically resets at midnight (local time)",
-    btn_new_quest: "+ New Quest",
-    ph_quest: "Quest name (e.g. Calisthenics workout)",
-    btn_save: "Save",
+    auto_reset_note: "Automatically resets at midnight (local time) • Progress stays saved across versions",
+    main_quests_title: "⚔️ Main Quests",
+    side_quests_title: "🧭 Side Quests (2 chosen from dropdown)",
+    hard_quest_title: "🔥 Hard Quest (1 chosen from dropdown)",
+    side_slot_1: "Side Quest #1",
+    side_slot_2: "Side Quest #2",
+    hard_slot_1: "Daily Hard Quest",
     title_challenges: "Automatic Weekly & Monthly Challenges",
     challenges_cycle_note: "Driven by completed daily quests and consistency • Week: {week} • Month: {month}",
     weekly_challenges_title: "🗓️ Weekly Challenges (4)",
@@ -570,7 +660,7 @@ const I18N = {
     settings_profile_desc: "Edit your hero's identity (male or female), class, app language, or country for the real-time clock and automatic daily reset.",
     btn_save_settings: "💾 Save Changes",
     settings_backup_title: "Saves & Backup Management",
-    settings_backup_desc: "Data is automatically saved in your browser. Export a backup file to keep it safe or transfer it to another device.",
+    settings_backup_desc: "Data is automatically saved in your browser and migrates across versions without losing completed quests or progress. You can also export a (.json) backup.",
     btn_export: "⬇️ Export Save (.json)",
     btn_import: "⬆️ Import Save (.json)",
     btn_force_day: "🌅 Force Daily Reset",
@@ -609,8 +699,8 @@ const I18N = {
       },
       {
         icon: "📜",
-        title: "Daily Quests",
-        body: "Check off tasks you complete each day to earn XP, coins (🪙), and grow your stats. They reset automatically at midnight (local time)—skipping a day never costs XP."
+        title: "Main, Side & Hard Daily Quests",
+        body: "Every day features Main Quests, 2 Side Quests chosen from a dropdown, and 1 Hard Quest chosen from a dropdown. Your progress stays preserved across versions."
       },
       {
         icon: "🐉",
@@ -631,7 +721,7 @@ const I18N = {
   }
 };
 
-function getDefaultQuests(lang) {
+function getDefaultMainQuests(lang) {
   if (lang === "en") {
     return [
       { id: 1, title: "Sleep 8–10 hours", xp: 25, stat: "salute", completed: false },
@@ -710,6 +800,50 @@ function diffDaysBetweenKeys(prevKey, currKey) {
   return Math.round((utc2 - utc1) / (1000 * 60 * 60 * 24));
 }
 
+// --- MIGRAZIONE AUTOMATICA TRA VERSIONI (MANTIENE MISSIONI FATTE E PROGRESSI) ---
+function loadAndMigrateSave() {
+  const keysToCheck = [STORAGE_KEY, ...LEGACY_KEYS];
+  let merged = null;
+
+  for (const key of keysToCheck) {
+    const raw = localStorage.getItem(key);
+    if (!raw) continue;
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.character) continue;
+
+      if (!merged) {
+        merged = parsed;
+      } else {
+        // Preserva eventuale stato completato delle missioni se una chiave precedente era più recente o più completa
+        if (Array.isArray(parsed.quests) && Array.isArray(merged.quests)) {
+          merged.quests.forEach((mq) => {
+            const oldMatch = parsed.quests.find((oq) => oq.id === mq.id || oq.title === mq.title);
+            if (oldMatch && oldMatch.completed) {
+              mq.completed = true;
+            }
+          });
+        }
+        if (parsed.character.level > merged.character.level) {
+          merged.character.level = parsed.character.level;
+          merged.character.xp = parsed.character.xp;
+        }
+        merged.character.coins = Math.max(merged.character.coins || 0, parsed.character.coins || 0);
+        if (Array.isArray(parsed.ownedGear)) {
+          merged.ownedGear = Array.from(new Set([...(merged.ownedGear || []), ...parsed.ownedGear]));
+        }
+        if (Array.isArray(parsed.equippedGear)) {
+          merged.equippedGear = Array.from(new Set([...(merged.equippedGear || []), ...parsed.equippedGear]));
+        }
+      }
+    } catch {
+      // Ignora salvataggi corrotti non parsabili
+    }
+  }
+
+  return merged;
+}
+
 function ensureStateStructure() {
   if (!state.character.gender) {
     state.character.gender = "male";
@@ -721,10 +855,41 @@ function ensureStateStructure() {
     state.equippedGear = [];
   }
 
+  const lang = state.character.lang || "it";
   const tz = state?.character?.timezone || "Europe/Rome";
   const todayKey = state.lastActiveDate || getLocalDateKey(tz);
   const weekKey = getWeekKey(todayKey);
   const monthKey = getMonthKey(todayKey);
+
+  // Garantisce le missioni principali preservando sempre lo stato `completed` già salvato
+  const defaultMains = getDefaultMainQuests(lang);
+  if (!Array.isArray(state.quests) || state.quests.length === 0) {
+    state.quests = defaultMains;
+  } else {
+    state.quests = state.quests.map((q) => ({
+      ...q,
+      completed: Boolean(q.completed)
+    }));
+  }
+
+  // Slots secondarie (2) e difficile (1) con preservazione del completamento
+  if (!state.dailySlots) {
+    state.dailySlots = {
+      side1Id: SECONDARY_QUEST_OPTIONS[0].id,
+      side1Completed: false,
+      side2Id: SECONDARY_QUEST_OPTIONS[1].id,
+      side2Completed: false,
+      hardId: HARD_QUEST_OPTIONS[0].id,
+      hardCompleted: false
+    };
+  } else {
+    state.dailySlots.side1Id = state.dailySlots.side1Id || SECONDARY_QUEST_OPTIONS[0].id;
+    state.dailySlots.side1Completed = Boolean(state.dailySlots.side1Completed);
+    state.dailySlots.side2Id = state.dailySlots.side2Id || SECONDARY_QUEST_OPTIONS[1].id;
+    state.dailySlots.side2Completed = Boolean(state.dailySlots.side2Completed);
+    state.dailySlots.hardId = state.dailySlots.hardId || HARD_QUEST_OPTIONS[0].id;
+    state.dailySlots.hardCompleted = Boolean(state.dailySlots.hardCompleted);
+  }
 
   if (!state.streak) {
     state.streak = {
@@ -797,13 +962,26 @@ function syncChallengePeriods(todayKey) {
   }
 }
 
+function getCompletedDailyQuestsCount() {
+  const mainDone = (state.quests || []).filter((q) => q.completed).length;
+  const ds = state.dailySlots || {};
+  const extraDone =
+    (ds.side1Completed ? 1 : 0) +
+    (ds.side2Completed ? 1 : 0) +
+    (ds.hardCompleted ? 1 : 0);
+  return mainDone + extraDone;
+}
+
+function getTotalDailyQuestsCount() {
+  return Math.max(1, (state.quests || []).length + 3);
+}
+
 function buildAutomaticChallenges(lang) {
   ensureStateStructure();
   const ct = state.challengeTracker;
   const isEn = lang === "en";
   const streakDays = state.streak?.count || 1;
-  const totalQuestsCount = Math.max(1, (state.quests || []).length);
-  const fullDayTarget = Math.min(totalQuestsCount, 5);
+  const fullDayTarget = Math.min(getTotalDailyQuestsCount(), 6);
 
   const weekly = [
     {
@@ -895,8 +1073,8 @@ function recordQuestProgressChange(delta) {
   ct.weeklyQuestsCompleted = Math.max(0, ct.weeklyQuestsCompleted + delta);
   ct.monthlyQuestsCompleted = Math.max(0, ct.monthlyQuestsCompleted + delta);
 
-  const completedToday = state.quests.filter((q) => q.completed).length;
-  const fullDayTarget = Math.min(Math.max(1, state.quests.length), 5);
+  const completedToday = getCompletedDailyQuestsCount();
+  const fullDayTarget = Math.min(getTotalDailyQuestsCount(), 6);
   if (delta > 0 && completedToday === fullDayTarget) {
     ct.weeklyFullDays += 1;
   }
@@ -973,6 +1151,9 @@ function checkAutomaticDayRollover(notify = true) {
     state.challengeTracker.monthlyActiveDays += 1;
 
     state.quests.forEach((q) => (q.completed = false));
+    state.dailySlots.side1Completed = false;
+    state.dailySlots.side2Completed = false;
+    state.dailySlots.hardCompleted = false;
     resetDailyQuizState(todayKey);
     state.lastActiveDate = todayKey;
 
@@ -1072,7 +1253,6 @@ function renderHeroAvatar() {
   };
   const theme = classThemes[charClass] || classThemes.Guerriero;
 
-  // Anatomia realistica Maschio / Femmina
   const shoulderHalf = gender === "male"
     ? 33 + Math.round((clampStat(s.forza) / 100) * 9)
     : 27 + Math.round((clampStat(s.forza) / 100) * 6);
@@ -1087,33 +1267,32 @@ function renderHeroAvatar() {
   const rightHipX = 110 + hipHalf;
 
   const armorStroke = disLvl >= 2 ? "#eab308" : disLvl === 1 ? "#94a3b8" : "#475569";
-  const pedestalGlowOpacity = (0.28 + (clampStat(s.salute) / 100) * 0.6).toFixed(2);
+  const pedestalGlowOpacity = (0.3 + (clampStat(s.salute) / 100) * 0.62).toFixed(2);
   const pedestalColor = salLvl >= 2 ? "#10b981" : "#6366f1";
 
-  // Mantello equipaggiato o di classe
   const hasCape = equipped.has("cape");
   const capeColors = hasCape
     ? { top: "#991b1b", bot: "#450a0a", border: "#fbbf24" }
     : { top: theme.tunic, bot: theme.tunicShade, border: theme.trim };
 
   const cloakSvg = (hasCape || rankIdx >= 1) ? `
-    <path d="M${leftShX + 2},83 C${leftShX - 10},125 ${leftShX - 15},165 ${leftShX - 8},202 L${rightShX + 8},202 C${rightShX + 15},165 ${rightShX + 10},125 ${rightShX - 2},83 Z"
+    <path d="M${leftShX + 2},83 C${leftShX - 11},125 ${leftShX - 16},165 ${leftShX - 8},202 L${rightShX + 8},202 C${rightShX + 16},165 ${rightShX + 11},125 ${rightShX - 2},83 Z"
           fill="url(#capeGrad)" stroke="${capeColors.border}" stroke-width="${hasCape ? "2" : "1.3"}"/>
-    <path d="M110,85 L104,198 M110,85 L116,198" stroke="rgba(0,0,0,0.35)" stroke-width="1.5"/>
-    ${hasCape ? `<ellipse cx="110" cy="84" rx="11" ry="5" fill="#fbbf24" stroke="#78350f" stroke-width="1.2"/>` : ""}
+    <path d="M110,85 L103,198 M110,85 L117,198" stroke="rgba(0,0,0,0.4)" stroke-width="1.5"/>
+    <path d="M${leftShX + 4},104 C${leftShX - 4},136 ${leftShX - 5},168 ${leftShX - 3},196" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.3"/>
+    ${hasCape ? `<ellipse cx="110" cy="84" rx="11.5" ry="5.2" fill="url(#goldMetal)" stroke="#78350f" stroke-width="1.2"/>` : ""}
   ` : "";
 
-  // Capelli realistici Maschio / Femmina
   const hairSvg = gender === "female"
     ? `
       <path d="M91,52 C90,26 130,26 129,52 C134,74 136,102 129,116 C125,118 122,114 123,107 C125,88 123,66 120,56 C113,47 107,47 100,56 C97,66 95,88 97,107 C98,114 95,118 91,116 C84,102 86,74 91,52 Z"
             fill="url(#hairGrad)" stroke="#1c120e" stroke-width="1.2"/>
-      <path d="M94,45 C103,36 117,36 126,45" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2" stroke-linecap="round"/>
+      <path d="M94,45 C103,36 117,36 126,45" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="2" stroke-linecap="round"/>
     `
     : `
       <path d="M92,50 C92,29 128,29 128,50 C125,40 116,37 110,41 C104,37 95,40 92,50 Z"
             fill="url(#hairGrad)" stroke="#18120e" stroke-width="1.2"/>
-      <path d="M96,43 C104,37 116,37 124,43" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M96,43 C104,37 116,37 124,43" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.8" stroke-linecap="round"/>
     `;
 
   const hoodSvg = equipped.has("hood") ? `
@@ -1145,7 +1324,6 @@ function renderHeroAvatar() {
   const hasGauntlets = equipped.has("gauntlets") || strLvl >= 2;
   const gloveFill = hasGauntlets ? "url(#steelGrad)" : "url(#skinGrad)";
 
-  // Arma destra
   const hasFlameBlade = equipped.has("flame_blade");
   const bladeLen = 78 + strLvl * 13;
   let weaponSvg = "";
@@ -1178,7 +1356,6 @@ function renderHeroAvatar() {
     `;
   }
 
-  // Scudo sinistro
   const hasAegis = equipped.has("aegis_shield");
   let shieldSvg = "";
   if (hasAegis || disLvl >= 1) {
@@ -1219,13 +1396,13 @@ function renderHeroAvatar() {
           <stop offset="100%" stop-color="${pedestalColor}" stop-opacity="0"/>
         </radialGradient>
         <radialGradient id="skinGrad" cx="38%" cy="32%" r="68%">
-          <stop offset="0%" stop-color="#f5cdb4"/>
-          <stop offset="68%" stop-color="#dca789"/>
-          <stop offset="100%" stop-color="#b57d60"/>
+          <stop offset="0%" stop-color="#f7d2ba"/>
+          <stop offset="66%" stop-color="#dea88a"/>
+          <stop offset="100%" stop-color="#b2795c"/>
         </radialGradient>
         <linearGradient id="hairGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#4a372d"/>
-          <stop offset="100%" stop-color="#1e1510"/>
+          <stop offset="0%" stop-color="#4e392e"/>
+          <stop offset="100%" stop-color="#1b120d"/>
         </linearGradient>
         <linearGradient id="tunicGrad" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="${theme.tunic}"/>
@@ -1251,13 +1428,13 @@ function renderHeroAvatar() {
           <stop offset="100%" stop-color="#dc2626"/>
         </linearGradient>
         <filter id="goldGlow" x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#f59e0b" flood-opacity="0.8"/>
+          <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#f59e0b" flood-opacity="0.82"/>
         </filter>
         <filter id="cyanGlow" x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#38bdf8" flood-opacity="0.85"/>
+          <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#38bdf8" flood-opacity="0.88"/>
         </filter>
         <filter id="flameGlow" x="-35%" y="-35%" width="170%" height="170%">
-          <feDropShadow dx="0" dy="0" stdDeviation="4.5" flood-color="#f97316" flood-opacity="0.9"/>
+          <feDropShadow dx="0" dy="0" stdDeviation="4.5" flood-color="#f97316" flood-opacity="0.92"/>
         </filter>
       </defs>
 
@@ -1274,12 +1451,15 @@ function renderHeroAvatar() {
       <!-- Gambe Anatomiche & Stivali in Cuoio/Acciaio -->
       <path d="M92,152 L106,152 L104,202 L90,202 Z" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
       <path d="M114,152 L128,152 L130,202 L116,202 Z" fill="#1e293b" stroke="#334155" stroke-width="1.2"/>
+      <line x1="97" y1="176" x2="103" y2="176" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
+      <line x1="117" y1="176" x2="123" y2="176" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
       <path d="M88,198 L106,198 L107,230 L85,230 Z" fill="#111827" stroke="${disLvl >= 2 ? "#eab308" : "#475569"}" stroke-width="1.4"/>
       <path d="M114,198 L132,198 L135,230 L113,230 Z" fill="#111827" stroke="${disLvl >= 2 ? "#eab308" : "#475569"}" stroke-width="1.4"/>
 
       <!-- Busto Realistico -->
       <path d="M${leftShX},78 Q110,74 ${rightShX},78 L${rightWaX},126 L${rightHipX},155 L${leftHipX},155 L${leftWaX},126 Z"
             fill="url(#tunicGrad)" stroke="${armorStroke}" stroke-width="1.8"/>
+      <path d="M99,83 Q110,88 121,83" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1.3"/>
 
       <!-- Cintura con Fibbia -->
       <path d="M${leftWaX - 1},142 L${rightWaX + 1},142 L${rightHipX - 1},153 L${leftHipX + 1},153 Z"
@@ -1303,6 +1483,7 @@ function renderHeroAvatar() {
 
       <!-- Collo -->
       <rect x="103.5" y="66" width="13" height="14" rx="4" fill="url(#skinGrad)"/>
+      <path d="M104.5,68 L115.5,68 L114,74 L106,74 Z" fill="rgba(0,0,0,0.18)"/>
 
       <!-- Volto Realistico -->
       <path d="M93,51 C93,37 127,37 127,51 C127,62 119,70 110,70 C101,70 93,62 93,51 Z"
@@ -1310,7 +1491,7 @@ function renderHeroAvatar() {
       ${hairSvg}
       ${hoodSvg}
 
-      <!-- Sopracciglia, Occhi & Naso -->
+      <!-- Sopracciglia, Occhi, Naso & Ombreggiatura -->
       <path d="M99,49.5 Q104,47.5 107,49.5" fill="none" stroke="#2c1d16" stroke-width="1.4" stroke-linecap="round"/>
       <path d="M113,49.5 Q116,47.5 121,49.5" fill="none" stroke="#2c1d16" stroke-width="1.4" stroke-linecap="round"/>
       <ellipse cx="104" cy="53.5" rx="2.4" ry="1.8" fill="#1e293b"/>
@@ -1626,14 +1807,6 @@ function applyTranslations(lang) {
     }
   });
 
-  const phMap = {
-    "new-quest-title": "ph_quest"
-  };
-  Object.keys(phMap).forEach((id) => {
-    const el = document.getElementById(id);
-    if (el && dict[phMap[id]]) el.placeholder = dict[phMap[id]];
-  });
-
   const ethicsEl = document.getElementById("ethics-text");
   if (ethicsEl) ethicsEl.innerHTML = dict.ethics;
 }
@@ -1642,18 +1815,9 @@ function init() {
   populateTimezones();
   bindEvents();
 
-  const savedV5 = localStorage.getItem(STORAGE_KEY);
-  const savedV4 = localStorage.getItem("life_rpg_save_v4");
-  const savedV3 = localStorage.getItem("life_rpg_save_v3");
-  const savedV2 = localStorage.getItem("life_rpg_save_v2");
-  const savedV1 = localStorage.getItem("life_rpg_save_v1");
-
-  if (savedV5) {
-    state = JSON.parse(savedV5);
-    ensureStateStructure();
-    showApp();
-  } else if (savedV4 || savedV3 || savedV2 || savedV1) {
-    state = JSON.parse(savedV4 || savedV3 || savedV2 || savedV1);
+  const migrated = loadAndMigrateSave();
+  if (migrated) {
+    state = migrated;
     state.character.lang = state.character.lang || "it";
     state.character.timezone = state.character.timezone || "Europe/Rome";
     state.character.gender = state.character.gender || "male";
@@ -1898,11 +2062,15 @@ function renderStats() {
 }
 
 function renderQuests() {
-  const list = document.getElementById("quests-list");
+  ensureStateStructure();
+  const mainList = document.getElementById("main-quests-list");
+  const sideList = document.getElementById("side-quests-list");
+  const hardList = document.getElementById("hard-quest-list");
   const lang = state.character.lang || "it";
-  const dict = I18N[lang];
-  list.innerHTML = "";
+  const dict = I18N[lang] || I18N.it;
 
+  // 1. Missioni Principali
+  mainList.innerHTML = "";
   state.quests.forEach((q) => {
     const icon = STAT_ICONS[q.stat] || "⭐";
     const label = dict["stat_" + q.stat] || "";
@@ -1910,18 +2078,17 @@ function renderQuests() {
     div.className = `item-card ${q.completed ? "completed" : ""}`;
     div.innerHTML = `
       <div class="item-main">
-        <input type="checkbox" class="quest-check" ${q.completed ? "checked" : ""} data-id="${q.id}">
+        <input type="checkbox" class="quest-check main-quest-check" ${q.completed ? "checked" : ""} data-id="${q.id}">
         <div>
           <span class="item-title">${q.title}</span>
           <span class="item-tags">+${q.xp} XP • +${Math.floor(q.xp / 5)} 🪙 • ${icon} ${label}</span>
         </div>
       </div>
-      <button class="btn-icon-del" data-id="${q.id}">✕</button>
     `;
-    list.appendChild(div);
+    mainList.appendChild(div);
   });
 
-  list.querySelectorAll(".quest-check").forEach((cb) => {
+  mainList.querySelectorAll(".main-quest-check").forEach((cb) => {
     cb.addEventListener("change", (e) => {
       const id = Number(e.target.dataset.id);
       const quest = state.quests.find((item) => item.id === id);
@@ -1942,14 +2109,162 @@ function renderQuests() {
     });
   });
 
-  list.querySelectorAll(".btn-icon-del").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const id = Number(btn.dataset.id);
-      state.quests = state.quests.filter((q) => q.id !== id);
+  // 2. Due Missioni Secondarie con menu a tendina
+  sideList.innerHTML = "";
+  const ds = state.dailySlots;
+  const sideSlots = [
+    {
+      slotKey: "side1",
+      labelText: dict.side_slot_1,
+      selectedId: ds.side1Id,
+      completed: ds.side1Completed
+    },
+    {
+      slotKey: "side2",
+      labelText: dict.side_slot_2,
+      selectedId: ds.side2Id,
+      completed: ds.side2Completed
+    }
+  ];
+
+  sideSlots.forEach((slot) => {
+    const chosen = SECONDARY_QUEST_OPTIONS.find((opt) => opt.id === slot.selectedId) || SECONDARY_QUEST_OPTIONS[0];
+    const titleStr = chosen[lang] || chosen.it;
+    const icon = STAT_ICONS[chosen.stat] || "🧭";
+    const statLabel = dict["stat_" + chosen.stat] || "";
+
+    const optionsHtml = SECONDARY_QUEST_OPTIONS.map((opt) => {
+      const txt = opt[lang] || opt.it;
+      const selAttr = opt.id === chosen.id ? "selected" : "";
+      return `<option value="${opt.id}" ${selAttr}>${txt} (+${opt.xp} XP)</option>`;
+    }).join("");
+
+    const card = document.createElement("div");
+    card.className = `item-card ${slot.completed ? "completed" : ""}`;
+    card.innerHTML = `
+      <div class="item-main">
+        <input type="checkbox" class="quest-check side-quest-check" data-slot="${slot.slotKey}" ${slot.completed ? "checked" : ""}>
+        <div class="quest-select-wrap">
+          <span class="quest-slot-label">${slot.labelText}</span>
+          <select class="quest-dropdown side-quest-select" data-slot="${slot.slotKey}">
+            ${optionsHtml}
+          </select>
+          <span class="item-tags">${titleStr} • +${chosen.xp} XP • +${Math.floor(chosen.xp / 5)} 🪙 • ${icon} ${statLabel}</span>
+        </div>
+      </div>
+    `;
+    sideList.appendChild(card);
+  });
+
+  sideList.querySelectorAll(".side-quest-select").forEach((sel) => {
+    sel.addEventListener("change", (e) => {
+      const slotKey = e.target.dataset.slot;
+      const newId = e.target.value;
+      if (slotKey === "side1") {
+        if (ds.side1Completed) {
+          const prev = SECONDARY_QUEST_OPTIONS.find((o) => o.id === ds.side1Id) || SECONDARY_QUEST_OPTIONS[0];
+          recordQuestProgressChange(-1);
+          state.character.xp = Math.max(0, state.character.xp - prev.xp);
+          state.character.coins = Math.max(0, state.character.coins - Math.floor(prev.xp / 5));
+          ds.side1Completed = false;
+        }
+        ds.side1Id = newId;
+      } else {
+        if (ds.side2Completed) {
+          const prev = SECONDARY_QUEST_OPTIONS.find((o) => o.id === ds.side2Id) || SECONDARY_QUEST_OPTIONS[1];
+          recordQuestProgressChange(-1);
+          state.character.xp = Math.max(0, state.character.xp - prev.xp);
+          state.character.coins = Math.max(0, state.character.coins - Math.floor(prev.xp / 5));
+          ds.side2Completed = false;
+        }
+        ds.side2Id = newId;
+      }
       saveState();
-      renderQuests();
-      renderChallenges();
+      renderAll();
     });
+  });
+
+  sideList.querySelectorAll(".side-quest-check").forEach((cb) => {
+    cb.addEventListener("change", (e) => {
+      const slotKey = e.target.dataset.slot;
+      const isSide1 = slotKey === "side1";
+      const chosenId = isSide1 ? ds.side1Id : ds.side2Id;
+      const wasDone = isSide1 ? ds.side1Completed : ds.side2Completed;
+      const chosen = SECONDARY_QUEST_OPTIONS.find((o) => o.id === chosenId) || SECONDARY_QUEST_OPTIONS[0];
+
+      if (e.target.checked && !wasDone) {
+        if (isSide1) ds.side1Completed = true;
+        else ds.side2Completed = true;
+        recordQuestProgressChange(1);
+        addXpAndCoins(chosen.xp, chosen.stat);
+      } else if (!e.target.checked && wasDone) {
+        if (isSide1) ds.side1Completed = false;
+        else ds.side2Completed = false;
+        recordQuestProgressChange(-1);
+        state.character.xp = Math.max(0, state.character.xp - chosen.xp);
+        state.character.coins = Math.max(0, state.character.coins - Math.floor(chosen.xp / 5));
+        saveState();
+        renderAll();
+      }
+    });
+  });
+
+  // 3. Missione Difficile a scelta dal menu a tendina
+  hardList.innerHTML = "";
+  const chosenHard = HARD_QUEST_OPTIONS.find((o) => o.id === ds.hardId) || HARD_QUEST_OPTIONS[0];
+  const hardTitle = chosenHard[lang] || chosenHard.it;
+  const hardIcon = STAT_ICONS[chosenHard.stat] || "🔥";
+  const hardStatLabel = dict["stat_" + chosenHard.stat] || "";
+
+  const hardOptionsHtml = HARD_QUEST_OPTIONS.map((opt) => {
+    const txt = opt[lang] || opt.it;
+    const selAttr = opt.id === chosenHard.id ? "selected" : "";
+    return `<option value="${opt.id}" ${selAttr}>${txt} (+${opt.xp} XP)</option>`;
+  }).join("");
+
+  const hardCard = document.createElement("div");
+  hardCard.className = `item-card hard-quest-card ${ds.hardCompleted ? "completed" : ""}`;
+  hardCard.innerHTML = `
+    <div class="item-main">
+      <input type="checkbox" class="quest-check hard-quest-check" ${ds.hardCompleted ? "checked" : ""}>
+      <div class="quest-select-wrap">
+        <span class="quest-slot-label" style="color:#fca5a5;">${dict.hard_slot_1}</span>
+        <select class="quest-dropdown hard-quest-select">
+          ${hardOptionsHtml}
+        </select>
+        <span class="item-tags">${hardTitle} • +${chosenHard.xp} XP • +${Math.floor(chosenHard.xp / 5)} 🪙 • ${hardIcon} ${hardStatLabel}</span>
+      </div>
+    </div>
+  `;
+  hardList.appendChild(hardCard);
+
+  hardList.querySelector(".hard-quest-select").addEventListener("change", (e) => {
+    if (ds.hardCompleted) {
+      const prev = HARD_QUEST_OPTIONS.find((o) => o.id === ds.hardId) || HARD_QUEST_OPTIONS[0];
+      recordQuestProgressChange(-1);
+      state.character.xp = Math.max(0, state.character.xp - prev.xp);
+      state.character.coins = Math.max(0, state.character.coins - Math.floor(prev.xp / 5));
+      ds.hardCompleted = false;
+    }
+    ds.hardId = e.target.value;
+    saveState();
+    renderAll();
+  });
+
+  hardList.querySelector(".hard-quest-check").addEventListener("change", (e) => {
+    const chosen = HARD_QUEST_OPTIONS.find((o) => o.id === ds.hardId) || HARD_QUEST_OPTIONS[0];
+    if (e.target.checked && !ds.hardCompleted) {
+      ds.hardCompleted = true;
+      recordQuestProgressChange(1);
+      addXpAndCoins(chosen.xp, chosen.stat);
+    } else if (!e.target.checked && ds.hardCompleted) {
+      ds.hardCompleted = false;
+      recordQuestProgressChange(-1);
+      state.character.xp = Math.max(0, state.character.xp - chosen.xp);
+      state.character.coins = Math.max(0, state.character.coins - Math.floor(chosen.xp / 5));
+      saveState();
+      renderAll();
+    }
   });
 }
 
@@ -2101,13 +2416,21 @@ function bindEvents() {
         monthlyActiveDays: 1,
         claimedMonthlyIds: []
       },
+      dailySlots: {
+        side1Id: SECONDARY_QUEST_OPTIONS[0].id,
+        side1Completed: false,
+        side2Id: SECONDARY_QUEST_OPTIONS[1].id,
+        side2Completed: false,
+        hardId: HARD_QUEST_OPTIONS[0].id,
+        hardCompleted: false
+      },
       ownedGear: [],
       equippedGear: [],
       hasSeenTutorial: false,
       lastActiveDate: todayKey,
       stats,
       statXp: { forza: 0, intelligenza: 0, disciplina: 0, salute: 0, energia: 0 },
-      quests: getDefaultQuests(lang),
+      quests: getDefaultMainQuests(lang),
       history: []
     };
 
@@ -2153,6 +2476,9 @@ function bindEvents() {
     state.challengeTracker.weeklyActiveDays += 1;
     state.challengeTracker.monthlyActiveDays += 1;
     state.quests.forEach((q) => (q.completed = false));
+    state.dailySlots.side1Completed = false;
+    state.dailySlots.side2Completed = false;
+    state.dailySlots.hardCompleted = false;
     resetDailyQuizState(todayKey);
     state.lastActiveDate = todayKey;
     addXpAndCoins(DAILY_LOGIN_XP, "disciplina", false);
@@ -2165,24 +2491,6 @@ function bindEvents() {
         .replace("{xp}", DAILY_LOGIN_XP)
         .replace("{streak}", state.streak.count)
     );
-  });
-
-  document.getElementById("btn-toggle-quest-form").addEventListener("click", () => {
-    document.getElementById("add-quest-form").classList.toggle("hidden");
-  });
-
-  document.getElementById("add-quest-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const title = document.getElementById("new-quest-title").value.trim();
-    const xp = Number(document.getElementById("new-quest-xp").value);
-    const stat = document.getElementById("new-quest-stat").value;
-
-    state.quests.push({ id: Date.now(), title, xp, stat, completed: false });
-    saveState();
-    renderQuests();
-    renderChallenges();
-    e.target.reset();
-    e.target.classList.add("hidden");
   });
 
   document.getElementById("btn-export").addEventListener("click", () => {
@@ -2220,11 +2528,7 @@ function bindEvents() {
   document.getElementById("btn-reset").addEventListener("click", () => {
     const lang = state.character.lang || "it";
     if (confirm(I18N[lang].confirm_reset)) {
-      localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem("life_rpg_save_v4");
-      localStorage.removeItem("life_rpg_save_v3");
-      localStorage.removeItem("life_rpg_save_v2");
-      localStorage.removeItem("life_rpg_save_v1");
+      [STORAGE_KEY, ...LEGACY_KEYS].forEach((k) => localStorage.removeItem(k));
       location.reload();
     }
   });

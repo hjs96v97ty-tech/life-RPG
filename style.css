@@ -1,11 +1,11 @@
 :root {
-  --bg: #080a0f;
-  --bg-elevated: #0d1018;
-  --surface: #141824;
-  --surface-hover: #1c2233;
-  --border: #272f45;
-  --gold-border: rgba(232, 180, 82, 0.44);
-  --gold-bright: rgba(251, 191, 36, 0.75);
+  --bg: #07090e;
+  --bg-elevated: #0c1018;
+  --surface: #131826;
+  --surface-hover: #1b2236;
+  --border: #262f47;
+  --gold-border: rgba(245, 185, 75, 0.48);
+  --gold-bright: rgba(251, 191, 36, 0.82);
   --text: #f8fafc;
   --text-muted: #94a3b8;
   --primary: #6366f1;
@@ -26,8 +26,8 @@
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background:
-    radial-gradient(ellipse at 50% -8%, rgba(245, 158, 11, 0.09) 0%, transparent 45%),
-    radial-gradient(circle at top, #151a2b 0%, var(--bg) 70%);
+    radial-gradient(ellipse at 50% -10%, rgba(245, 158, 11, 0.11) 0%, transparent 48%),
+    radial-gradient(circle at top, #161c30 0%, var(--bg) 72%);
   color: var(--text);
   line-height: 1.5;
   padding: 20px;
@@ -47,18 +47,18 @@ body {
 }
 
 .card {
-  background: linear-gradient(180deg, rgba(24, 29, 43, 0.96) 0%, rgba(16, 20, 31, 0.98) 100%);
+  background: linear-gradient(180deg, rgba(24, 30, 46, 0.96) 0%, rgba(15, 19, 30, 0.99) 100%);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 20px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
 }
 
 .rpg-showcase-card {
   border-color: var(--gold-border);
   box-shadow:
-    0 18px 46px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(253, 230, 138, 0.14);
+    0 20px 50px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(253, 230, 138, 0.16);
 }
 
 /* Onboarding */
@@ -138,7 +138,7 @@ input[type="number"]:focus,
 select:focus {
   outline: none;
   border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
 }
 
 /* Selettore Maschio / Femmina */
@@ -173,7 +173,7 @@ select:focus {
   border-color: var(--gold);
   background: rgba(245, 158, 11, 0.16);
   color: var(--gold-soft);
-  box-shadow: 0 0 12px rgba(245, 158, 11, 0.16);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.18);
 }
 
 .radio-grid {
@@ -243,7 +243,7 @@ select:focus {
   background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
   color: #090b10;
   font-weight: 800;
-  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.32);
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.34);
 }
 
 .btn-gold:hover:not(:disabled) {
@@ -289,7 +289,7 @@ select:focus {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: rgba(9, 12, 20, 0.85);
+  background: rgba(9, 12, 20, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.06);
   padding: 8px 14px;
   border-radius: 9px;
@@ -351,7 +351,7 @@ select:focus {
 }
 
 .level-box, .coins-box {
-  background: rgba(9, 12, 20, 0.9);
+  background: rgba(9, 12, 20, 0.92);
   border: 1px solid var(--gold-border);
   padding: 10px 16px;
   border-radius: 11px;
@@ -509,7 +509,7 @@ select:focus {
 /* PALCOSCENICO PERSONAGGIO + ATTRIBUTI 0-100 */
 .rpg-stage {
   display: grid;
-  grid-template-columns: 290px 1fr;
+  grid-template-columns: 295px 1fr;
   gap: 16px;
   align-items: stretch;
 }
@@ -522,7 +522,7 @@ select:focus {
 
 .hero-pedestal-box {
   background:
-    radial-gradient(circle at 50% 35%, rgba(245, 158, 11, 0.14) 0%, rgba(26, 33, 56, 0.72) 45%, #080b13 90%);
+    radial-gradient(circle at 50% 32%, rgba(251, 191, 36, 0.16) 0%, rgba(28, 36, 62, 0.78) 44%, #070a12 92%);
   border: 1px solid var(--gold-border);
   border-radius: 12px;
   padding: 14px;
@@ -553,7 +553,7 @@ select:focus {
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.85);
+  background: rgba(15, 23, 42, 0.88);
   border: 1px solid var(--gold-border);
   color: #fde68a;
 }
@@ -562,15 +562,15 @@ select:focus {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 282px;
+  min-height: 286px;
   margin: 4px 0;
 }
 
 .hero-avatar-viewport svg {
   width: 100%;
-  max-width: 248px;
+  max-width: 252px;
   height: auto;
-  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.8));
+  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.86));
   animation: heroIdleFloat 3.6s ease-in-out infinite;
 }
 
@@ -584,14 +584,14 @@ select:focus {
   justify-content: space-between;
   align-items: center;
   padding-top: 9px;
-  border-top: 1px solid rgba(253, 230, 138, 0.14);
+  border-top: 1px solid rgba(253, 230, 138, 0.16);
   font-size: 0.82rem;
   color: var(--text-muted);
 }
 
 /* Pannello Attributi 0 - 100 */
 .rpg-attributes-panel {
-  background: rgba(10, 13, 22, 0.86);
+  background: rgba(9, 12, 21, 0.88);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 14px 16px;
@@ -762,25 +762,22 @@ select:focus {
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
-.header-actions {
-  display: flex;
-  gap: 8px;
+.quest-group-title {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--gold-soft);
+  margin: 14px 0 9px;
 }
 
-.inline-form {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr auto;
-  gap: 10px;
-  margin-bottom: 14px;
+.hard-group-title {
+  color: #fca5a5;
 }
 
-@media (max-width: 600px) {
-  .inline-form {
-    grid-template-columns: 1fr;
-  }
+.quest-section-block {
+  margin-bottom: 8px;
 }
 
 .list-stack {
@@ -806,14 +803,20 @@ select:focus {
 }
 
 .item-card.completed {
-  opacity: 0.68;
-  border-color: rgba(16, 185, 129, 0.6);
+  opacity: 0.72;
+  border-color: rgba(16, 185, 129, 0.65);
+}
+
+.item-card.hard-quest-card {
+  border-color: rgba(239, 68, 68, 0.36);
+  background: linear-gradient(160deg, rgba(239, 68, 68, 0.08), var(--surface));
 }
 
 .item-main {
   display: flex;
   align-items: center;
   gap: 12px;
+  flex: 1;
 }
 
 .quest-check {
@@ -821,6 +824,7 @@ select:focus {
   height: 22px;
   accent-color: var(--success);
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .item-title {
@@ -835,6 +839,26 @@ select:focus {
 .item-tags {
   font-size: 0.8rem;
   color: var(--text-muted);
+}
+
+.quest-select-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.quest-slot-label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+
+.quest-dropdown {
+  padding: 9px 11px;
+  font-size: 0.9rem;
 }
 
 .btn-icon-del {
