@@ -1,4 +1,4 @@
-const STORAGE_KEY = "life_rpg_save_v16";
+const STORAGE_KEY = "life_rpg_save_v17";
 const LATEST_MIRROR_KEY = "life_rpg_save_latest";
 const LEGACY_KEYS = [
   "life_rpg_save_v7",
@@ -13,6 +13,16 @@ const LEGACY_KEYS = [
 const DAILY_LOGIN_XP = 10;
 const DAILY_QUIZ_XP = 20;
 const MAX_STAT_VALUE = 100;
+
+function calculateCoinsForXp(xpAmount) {
+  const xp = Number(xpAmount) || 0;
+  if (xp < 20) return 0;
+  if (xp >= 200) return 30;
+  if (xp >= 100) return 15;
+  if (xp >= 50) return 8;
+  if (xp >= 35) return 5;
+  return 2;
+}
 
 const STREAK_MILESTONES = [
   { days: 3, emblem: "🔥", it: "Il Costante", en: "The Steady" },
@@ -897,7 +907,19 @@ function mergeTwoStates(base, incoming) {
     out.character.xp = bXp;
   }
 
-  out.character.coins = Math.max(Number(out.character.coins) || 0, Number(incoming.character?.coins) || 0);
+  // Non sommare né gonfiare monete tra versioni diverse: usa il saldo del salvataggio attivo/più recente
+  const bCoins = Number(out.character.coins) || 0;
+  const iCoins = Number(incoming.character?.coins) || 0;
+  const bDate = out.lastActiveDate || "";
+  const iDate = incoming.lastActiveDate || "";
+  if (iDate > bDate) {
+    out.character.coins = iCoins;
+  } else if (bDate === iDate) {
+    out.character.coins = Math.max(bCoins, iCoins);
+  } else {
+    out.character.coins = bCoins;
+  }
+
   out.character.unspentStatPoints = Math.max(
     Number(out.character.unspentStatPoints) || 0,
     Number(incoming.character?.unspentStatPoints) || 0
@@ -994,6 +1016,10 @@ function mergeTwoStates(base, incoming) {
     };
   }
 
+  if (!out.lastDailyBonusDate || (incoming.lastDailyBonusDate && incoming.lastDailyBonusDate > out.lastDailyBonusDate)) {
+    out.lastDailyBonusDate = incoming.lastDailyBonusDate || out.lastDailyBonusDate;
+  }
+
   if (incoming.lastActiveDate && (!out.lastActiveDate || incoming.lastActiveDate > out.lastActiveDate)) {
     out.lastActiveDate = incoming.lastActiveDate;
   }
@@ -1036,6 +1062,10 @@ function ensureStateStructure() {
   const todayKey = state.lastActiveDate || getLocalDateKey(tz);
   const weekKey = getWeekKey(todayKey);
   const monthKey = getMonthKey(todayKey);
+
+  if (!state.lastDailyBonusDate) {
+    state.lastDailyBonusDate = todayKey;
+  }
 
   if (!state.completedTodayMap || typeof state.completedTodayMap !== "object") {
     state.completedTodayMap = {};
@@ -1148,7 +1178,7 @@ function logQuestCompletion(slotKey, title, xp, stat) {
     date: dateKey,
     title,
     xp,
-    coins: Math.floor(xp / 5),
+    coins: calculateCoinsForXp(xp),
     stat: stat || "disciplina"
   });
   if (state.completedQuestLog.length > 250) {
@@ -1273,22 +1303,31 @@ function evaluateAutomaticChallengeRewards() {
   const dict = I18N[lang] || I18N.it;
   const ct = state.challengeTracker;
   const { weekly, monthly } = buildAutomaticChallenges(lang);
+  let awardedAny = false;
 
   weekly.forEach((ch) => {
-    if (ch.current >= ch.target && !ct.claimedWeeklyIds.includes(ch.id)) {
-      ct.claimedWeeklyIds.push(ch.id);
+    const claimKey = `${ct.weekKey}_${ch.id}`;
+    if (ch.current >= ch.target && !ct.claimedWeeklyIds.includes(claimKey)) {
+      ct.claimedWeeklyIds.push(claimKey);
+      awardedAny = true;
       addXpAndCoins(ch.xp, ch.stat, false);
       showToast(dict.toast_challenge_done.replace("{title}", ch.title).replace("{xp}", ch.xp));
     }
   });
 
   monthly.forEach((ch) => {
-    if (ch.current >= ch.target && !ct.claimedMonthlyIds.includes(ch.id)) {
-      ct.claimedMonthlyIds.push(ch.id);
+    const claimKey = `${ct.monthKey}_${ch.id}`;
+    if (ch.current >= ch.target && !ct.claimedMonthlyIds.includes(claimKey)) {
+      ct.claimedMonthlyIds.push(claimKey);
+      awardedAny = true;
       addXpAndCoins(ch.xp, ch.stat, false);
       showToast(dict.toast_challenge_done.replace("{title}", ch.title).replace("{xp}", ch.xp));
     }
   });
+
+  if (awardedAny) {
+    saveState();
+  }
 }
 
 function recordQuestProgressChange(delta) {
@@ -1359,6 +1398,7 @@ function checkAutomaticDayRollover(notify = true) {
 
   if (!state.lastActiveDate) {
     state.lastActiveDate = todayKey;
+    state.lastDailyBonusDate = todayKey;
     saveState();
     return;
   }
@@ -1385,7 +1425,11 @@ function checkAutomaticDayRollover(notify = true) {
     resetDailyQuizState(todayKey);
     state.lastActiveDate = todayKey;
 
-    addXpAndCoins(DAILY_LOGIN_XP, "disciplina", false);
+    if (state.lastDailyBonusDate !== todayKey) {
+      state.lastDailyBonusDate = todayKey;
+      addXpAndCoins(DAILY_LOGIN_XP, "disciplina", false);
+    }
+
     checkNewMilestones(prevStreak, state.streak.count);
     evaluateAutomaticChallengeRewards();
 
@@ -1958,7 +2002,8 @@ function renderHistoryAndChart() {
   } else {
     logListEl.innerHTML = log.slice(0, 60).map((item) => {
       const icon = STAT_ICONS[item.stat] || "⭐";
-      return `<li><strong>${item.date}</strong> — ${icon} ${item.title} <span class="gold">(+${item.xp} XP, +${item.coins} 🪙)</span></li>`;
+      const coinPart = item.coins > 0 ? `, +${item.coins} 🪙` : "";
+      return `<li><strong>${item.date}</strong> — ${icon} ${item.title} <span class="gold">(+${item.xp} XP${coinPart})</span></li>`;
     }).join("");
   }
 }
@@ -2334,7 +2379,7 @@ function addXpAndCoins(xpAmount, statKey = null, emitToast = true) {
   const xpPerLevel = getXpNeeded(state.character.difficulty);
   state.character.xp += xpAmount;
 
-  const earnedCoins = Math.floor(xpAmount / 5);
+  const earnedCoins = calculateCoinsForXp(xpAmount);
   state.character.coins += earnedCoins;
 
   if (statKey && state.statXp) {
@@ -2359,8 +2404,10 @@ function addXpAndCoins(xpAmount, statKey = null, emitToast = true) {
   if (emitToast) {
     if (leveledUp) {
       showToast(`🎉 LEVEL UP! Lv ${state.character.level} (${getTitleForLevel(state.character.level, lang)})!`);
-    } else {
+    } else if (earnedCoins > 0) {
       showToast(`+${xpAmount} XP | +${earnedCoins} 🪙`);
+    } else {
+      showToast(`+${xpAmount} XP`);
     }
   }
 
@@ -2545,6 +2592,8 @@ function renderQuests() {
 
     const icon = STAT_ICONS[q.stat] || "⭐";
     const label = dict["stat_" + q.stat] || "";
+    const coinsReward = calculateCoinsForXp(q.xp);
+    const coinLabel = coinsReward > 0 ? ` • +${coinsReward} 🪙` : "";
     const div = document.createElement("div");
     div.className = `item-card ${isDone ? "completed" : ""}`;
     div.innerHTML = `
@@ -2552,7 +2601,7 @@ function renderQuests() {
         <input type="checkbox" class="quest-check main-quest-check" ${isDone ? "checked" : ""} data-id="${q.id}">
         <div>
           <span class="item-title">${q.title}</span>
-          <span class="item-tags">+${q.xp} XP • +${Math.floor(q.xp / 5)} 🪙 • ${icon} ${label}</span>
+          <span class="item-tags">+${q.xp} XP${coinLabel} • ${icon} ${label}</span>
         </div>
       </div>
     `;
@@ -2565,6 +2614,7 @@ function renderQuests() {
       const quest = state.quests.find((item) => item.id === id);
       if (!quest) return;
       const slotKey = `main_${quest.id}`;
+      const coinsReward = calculateCoinsForXp(quest.xp);
 
       if (e.target.checked && !quest.completed) {
         quest.completed = true;
@@ -2578,7 +2628,7 @@ function renderQuests() {
         unlogQuestCompletion(slotKey);
         recordQuestProgressChange(-1);
         state.character.xp = Math.max(0, state.character.xp - quest.xp);
-        state.character.coins = Math.max(0, state.character.coins - Math.floor(quest.xp / 5));
+        state.character.coins = Math.max(0, state.character.coins - coinsReward);
         saveState();
         renderAll();
       }
@@ -2607,6 +2657,8 @@ function renderQuests() {
     const titleStr = chosen[lang] || chosen.it;
     const icon = STAT_ICONS[chosen.stat] || "🧭";
     const statLabel = dict["stat_" + chosen.stat] || "";
+    const coinsReward = calculateCoinsForXp(chosen.xp);
+    const coinLabel = coinsReward > 0 ? ` • +${coinsReward} 🪙` : "";
 
     const optionsHtml = SECONDARY_QUEST_OPTIONS.map((opt) => {
       const txt = opt[lang] || opt.it;
@@ -2624,7 +2676,7 @@ function renderQuests() {
           <select class="quest-dropdown side-quest-select" data-slot="${slot.slotKey}">
             ${optionsHtml}
           </select>
-          <span class="item-tags">${titleStr} • +${chosen.xp} XP • +${Math.floor(chosen.xp / 5)} 🪙 • ${icon} ${statLabel}</span>
+          <span class="item-tags">${titleStr} • +${chosen.xp} XP${coinLabel} • ${icon} ${statLabel}</span>
         </div>
       </div>
     `;
@@ -2642,7 +2694,7 @@ function renderQuests() {
           unlogQuestCompletion("side1");
           recordQuestProgressChange(-1);
           state.character.xp = Math.max(0, state.character.xp - prev.xp);
-          state.character.coins = Math.max(0, state.character.coins - Math.floor(prev.xp / 5));
+          state.character.coins = Math.max(0, state.character.coins - calculateCoinsForXp(prev.xp));
           ds.side1Completed = false;
         }
         ds.side1Id = newId;
@@ -2653,7 +2705,7 @@ function renderQuests() {
           unlogQuestCompletion("side2");
           recordQuestProgressChange(-1);
           state.character.xp = Math.max(0, state.character.xp - prev.xp);
-          state.character.coins = Math.max(0, state.character.coins - Math.floor(prev.xp / 5));
+          state.character.coins = Math.max(0, state.character.coins - calculateCoinsForXp(prev.xp));
           ds.side2Completed = false;
         }
         ds.side2Id = newId;
@@ -2671,6 +2723,7 @@ function renderQuests() {
       const wasDone = isSide1 ? ds.side1Completed : ds.side2Completed;
       const chosen = SECONDARY_QUEST_OPTIONS.find((o) => o.id === chosenId) || SECONDARY_QUEST_OPTIONS[0];
       const chosenTitle = chosen[lang] || chosen.it;
+      const coinsReward = calculateCoinsForXp(chosen.xp);
 
       if (e.target.checked && !wasDone) {
         if (isSide1) ds.side1Completed = true;
@@ -2686,7 +2739,7 @@ function renderQuests() {
         unlogQuestCompletion(slotKey);
         recordQuestProgressChange(-1);
         state.character.xp = Math.max(0, state.character.xp - chosen.xp);
-        state.character.coins = Math.max(0, state.character.coins - Math.floor(chosen.xp / 5));
+        state.character.coins = Math.max(0, state.character.coins - coinsReward);
         saveState();
         renderAll();
       }
@@ -2699,6 +2752,8 @@ function renderQuests() {
   const hardIcon = STAT_ICONS[chosenHard.stat] || "🔥";
   const hardStatLabel = dict["stat_" + chosenHard.stat] || "";
   const isHardDone = Boolean(ds.hardCompleted || dayMap.hard1);
+  const hardCoinsReward = calculateCoinsForXp(chosenHard.xp);
+  const hardCoinLabel = hardCoinsReward > 0 ? ` • +${hardCoinsReward} 🪙` : "";
 
   const hardOptionsHtml = HARD_QUEST_OPTIONS.map((opt) => {
     const txt = opt[lang] || opt.it;
@@ -2716,7 +2771,7 @@ function renderQuests() {
         <select class="quest-dropdown hard-quest-select">
           ${hardOptionsHtml}
         </select>
-        <span class="item-tags">${hardTitle} • +${chosenHard.xp} XP • +${Math.floor(chosenHard.xp / 5)} 🪙 • ${hardIcon} ${hardStatLabel}</span>
+        <span class="item-tags">${hardTitle} • +${chosenHard.xp} XP${hardCoinLabel} • ${hardIcon} ${hardStatLabel}</span>
       </div>
     </div>
   `;
@@ -2729,7 +2784,7 @@ function renderQuests() {
       unlogQuestCompletion("hard1");
       recordQuestProgressChange(-1);
       state.character.xp = Math.max(0, state.character.xp - prev.xp);
-      state.character.coins = Math.max(0, state.character.coins - Math.floor(prev.xp / 5));
+      state.character.coins = Math.max(0, state.character.coins - calculateCoinsForXp(prev.xp));
       ds.hardCompleted = false;
     }
     ds.hardId = e.target.value;
@@ -2752,7 +2807,7 @@ function renderQuests() {
       unlogQuestCompletion("hard1");
       recordQuestProgressChange(-1);
       state.character.xp = Math.max(0, state.character.xp - chosen.xp);
-      state.character.coins = Math.max(0, state.character.coins - Math.floor(chosen.xp / 5));
+      state.character.coins = Math.max(0, state.character.coins - calculateCoinsForXp(chosen.xp));
       saveState();
       renderAll();
     }
@@ -2774,11 +2829,14 @@ function renderChallenges() {
 
   const { weekly, monthly } = buildAutomaticChallenges(lang);
 
-  const renderGroup = (items, container, claimedList, badgePrefix) => {
+  const renderGroup = (items, container, claimedList, periodKey, badgePrefix) => {
     container.innerHTML = "";
     items.forEach((ch) => {
       const pct = Math.min(100, Math.round((ch.current / ch.target) * 100));
-      const isDone = claimedList.includes(ch.id) || ch.current >= ch.target;
+      const claimKey = `${periodKey}_${ch.id}`;
+      const isDone = claimedList.includes(claimKey) || claimedList.includes(ch.id) || ch.current >= ch.target;
+      const coinReward = calculateCoinsForXp(ch.xp);
+      const coinText = coinReward > 0 ? ` • +${coinReward} 🪙` : "";
 
       const card = document.createElement("div");
       card.className = `boss-card ${isDone ? "completed" : ""}`;
@@ -2789,7 +2847,7 @@ function renderChallenges() {
         </div>
         <div class="xp-labels">
           <span>${ch.current} / ${ch.target}</span>
-          <span>${dict.challenge_reward_lbl}: +${ch.xp} XP • +${Math.floor(ch.xp / 5)} 🪙</span>
+          <span>${dict.challenge_reward_lbl}: +${ch.xp} XP${coinText}</span>
         </div>
         <div class="progress-bar">
           <div class="progress-fill boss-fill" style="width: ${pct}%;"></div>
@@ -2802,8 +2860,8 @@ function renderChallenges() {
     });
   };
 
-  renderGroup(weekly, weeklyContainer, ct.claimedWeeklyIds, "🗓️");
-  renderGroup(monthly, monthlyContainer, ct.claimedMonthlyIds, "🌙");
+  renderGroup(weekly, weeklyContainer, ct.claimedWeeklyIds, ct.weekKey, "🗓️");
+  renderGroup(monthly, monthlyContainer, ct.claimedMonthlyIds, ct.monthKey, "🌙");
 }
 
 function populateSettingsForm() {
@@ -2923,6 +2981,7 @@ function bindEvents() {
       equippedGear: [],
       hasSeenTutorial: false,
       lastActiveDate: todayKey,
+      lastDailyBonusDate: todayKey,
       stats,
       statXp: { forza: 0, intelligenza: 0, disciplina: 0, salute: 0, energia: 0 },
       quests: getDefaultMainQuests(lang),
@@ -2977,6 +3036,7 @@ function bindEvents() {
     state.dailySlots.hardCompleted = false;
     resetDailyQuizState(todayKey);
     state.lastActiveDate = todayKey;
+    state.lastDailyBonusDate = todayKey;
     addXpAndCoins(DAILY_LOGIN_XP, "disciplina", false);
     checkNewMilestones(prevStreak, state.streak.count);
     evaluateAutomaticChallengeRewards();
