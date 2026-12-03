@@ -1,4 +1,4 @@
-const STORAGE_KEY = "life_rpg_save_v17";
+const STORAGE_KEY = "life_rpg_save_v19";
 const LATEST_MIRROR_KEY = "life_rpg_save_latest";
 const LEGACY_KEYS = [
   "life_rpg_save_v7",
@@ -514,6 +514,7 @@ const I18N = {
     title_history_tab: "Storico & Grafico Missioni",
     history_tab_sub: "Totale missioni completate registrate: {total} • Completate oggi: {today}",
     chart_title: "📈 Missioni Completate (Ultimi 7 Giorni)",
+    cartesian_title: "📐 Piano Cartesiano (Andamento a Segmenti — Ultimi 7 Giorni)",
     chart_total_pill: "{total} negli ultimi 7g",
     stat_breakdown_title: "✦ Riparto Completamenti per Attributo",
     completed_log_title: "🗂️ Registro Missioni Completate",
@@ -589,7 +590,7 @@ const I18N = {
       {
         icon: "📊",
         title: "Storico & Grafico Missioni",
-        body: "Nella scheda Storico & Grafico trovi il grafico degli ultimi 7 giorni, il riparto per attributo e l'elenco cronologico di tutte le missioni completate."
+        body: "Nella scheda Storico & Grafico trovi il grafico a barre, il piano cartesiano a segmenti sui vari giorni, il riparto per attributo e l'elenco delle missioni completate."
       },
       {
         icon: "🛒",
@@ -674,6 +675,7 @@ const I18N = {
     title_history_tab: "Quest History & Chart",
     history_tab_sub: "Total recorded completed quests: {total} • Completed today: {today}",
     chart_title: "📈 Completed Quests (Last 7 Days)",
+    cartesian_title: "📐 Cartesian Plane (Segmented Line — Last 7 Days)",
     chart_total_pill: "{total} in last 7d",
     stat_breakdown_title: "✦ Completions by Attribute",
     completed_log_title: "🗂️ Completed Quests Log",
@@ -749,7 +751,7 @@ const I18N = {
       {
         icon: "📊",
         title: "Quest History & Chart",
-        body: "In History & Chart you can view your last-7-days chart, attribute breakdown, and chronological log of all completed quests."
+        body: "In History & Chart you can view the bar chart, segmented Cartesian line across days, attribute breakdown, and chronological quest log."
       },
       {
         icon: "🛒",
@@ -907,7 +909,6 @@ function mergeTwoStates(base, incoming) {
     out.character.xp = bXp;
   }
 
-  // Non sommare né gonfiare monete tra versioni diverse: usa il saldo del salvataggio attivo/più recente
   const bCoins = Number(out.character.coins) || 0;
   const iCoins = Number(incoming.character?.coins) || 0;
   const bDate = out.lastActiveDate || "";
@@ -1935,6 +1936,7 @@ function renderHistoryAndChart() {
   const maxVal = Math.max(4, ...days.map((d) => d.count));
   const chartBox = document.getElementById("quests-chart-container");
 
+  // --- GRAFICO A BARRE ---
   const svgW = 560;
   const svgH = 185;
   const padL = 28;
@@ -1980,6 +1982,89 @@ function renderHistoryAndChart() {
       ${barsSvg}
     </svg>
   `;
+
+  // --- PIANO CARTESIANO A SEGMENTI ---
+  const cartBox = document.getElementById("cartesian-chart-container");
+  const cartPill = document.getElementById("cartesian-summary-pill");
+  if (cartBox) {
+    if (cartPill) {
+      cartPill.textContent = lang === "en"
+        ? `Max: ${maxVal} • Total: ${last7Total}`
+        : `Max: ${maxVal} • Totale: ${last7Total}`;
+    }
+
+    const cW = 560;
+    const cH = 205;
+    const cPadL = 38;
+    const cPadR = 20;
+    const cPadT = 20;
+    const cPadB = 34;
+    const cPlotW = cW - cPadL - cPadR;
+    const cPlotH = cH - cPadT - cPadB;
+
+    const yTicks = 4;
+    let gridAndYAxis = "";
+    for (let t = 0; t <= yTicks; t += 1) {
+      const ratio = t / yTicks;
+      const yVal = Math.round(ratio * maxVal);
+      const yPos = cPadT + cPlotH - ratio * cPlotH;
+      gridAndYAxis += `
+        <line x1="${cPadL}" y1="${yPos.toFixed(1)}" x2="${cW - cPadR}" y2="${yPos.toFixed(1)}"
+              stroke="${t === 0 ? "rgba(226,232,240,0.45)" : "rgba(255,255,255,0.08)"}"
+              stroke-width="${t === 0 ? "1.4" : "1"}" ${t > 0 ? 'stroke-dasharray="3 3"' : ""}/>
+        <text x="${(cPadL - 8).toFixed(1)}" y="${(yPos + 4).toFixed(1)}"
+              text-anchor="end" fill="#94a3b8" font-size="10.5" font-weight="600">${yVal}</text>
+      `;
+    }
+
+    const coords = days.map((d, idx) => {
+      const x = days.length > 1
+        ? cPadL + (idx / (days.length - 1)) * cPlotW
+        : cPadL + cPlotW / 2;
+      const y = cPadT + cPlotH - (d.count / maxVal) * cPlotH;
+      return { ...d, x, y, isToday: d.dateKey === todayKey };
+    });
+
+    const segmentsSvg = coords.slice(0, -1).map((pt, idx) => {
+      const next = coords[idx + 1];
+      return `
+        <line x1="${pt.x.toFixed(1)}" y1="${pt.y.toFixed(1)}"
+              x2="${next.x.toFixed(1)}" y2="${next.y.toFixed(1)}"
+              stroke="url(#cartSegmentGrad)" stroke-width="2.6" stroke-linecap="round"/>
+      `;
+    }).join("");
+
+    const pointsAndLabelsSvg = coords.map((pt) => `
+      <line x1="${pt.x.toFixed(1)}" y1="${cPadT}" x2="${pt.x.toFixed(1)}" y2="${cPadT + cPlotH}"
+            stroke="rgba(255,255,255,0.05)" stroke-width="1" stroke-dasharray="2 4"/>
+      <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${pt.isToday ? "5.2" : "4.2"}"
+              fill="${pt.isToday ? "#fbbf24" : "#38bdf8"}" stroke="#0f172a" stroke-width="1.6"/>
+      <text x="${pt.x.toFixed(1)}" y="${(pt.y - 8).toFixed(1)}"
+            text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="700">${pt.count}</text>
+      <text x="${pt.x.toFixed(1)}" y="${(cH - 10).toFixed(1)}"
+            text-anchor="middle" fill="${pt.isToday ? "#fde68a" : "#94a3b8"}"
+            font-size="10.5" font-weight="${pt.isToday ? "800" : "600"}">${pt.shortLbl}</text>
+    `).join("");
+
+    cartBox.innerHTML = `
+      <svg viewBox="0 0 ${cW} ${cH}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="cartSegmentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="65%" stop-color="#818cf8"/>
+            <stop offset="100%" stop-color="#fbbf24"/>
+          </linearGradient>
+        </defs>
+        ${gridAndYAxis}
+        <line x1="${cPadL}" y1="${cPadT - 6}" x2="${cPadL}" y2="${cPadT + cPlotH}"
+              stroke="rgba(226,232,240,0.45)" stroke-width="1.4"/>
+        <polygon points="${cPadL},${cPadT - 11} ${cPadL - 3.5},${cPadT - 4} ${cPadL + 3.5},${cPadT - 4}" fill="rgba(226,232,240,0.55)"/>
+        <polygon points="${cW - cPadR + 5},${cPadT + cPlotH} ${cW - cPadR - 2},${cPadT + cPlotH - 3.5} ${cW - cPadR - 2},${cPadT + cPlotH + 3.5}" fill="rgba(226,232,240,0.55)"/>
+        ${segmentsSvg}
+        ${pointsAndLabelsSvg}
+      </svg>
+    `;
+  }
 
   const breakdownEl = document.getElementById("stat-completions-grid");
   const countsByStat = { forza: 0, intelligenza: 0, disciplina: 0, salute: 0, energia: 0 };
