@@ -146,7 +146,6 @@
 
       <!-- PALCOSCENICO PERSONAGGIO + ATTRIBUTI 0-100 -->
       <div class="rpg-stage">
-        <!-- Colonna Sinistra: Personaggio su Piedistallo -->
         <div class="hero-pedestal-box">
           <div class="hero-stage-header">
             <span class="stage-label" data-i18n="stage_hero">EROE</span>
@@ -161,7 +160,6 @@
           </div>
         </div>
 
-        <!-- Colonna Destra: 5 Attributi con barre 0-100 -->
         <div class="rpg-attributes-panel">
           <div class="panel-header-row">
             <span class="panel-title" data-i18n="panel_attributes">✦ ATTRIBUTI (0 – 100)</span>
@@ -174,7 +172,7 @@
     <!-- NAVIGAZIONE TAB -->
     <nav class="tabs">
       <button class="tab-btn active" data-tab="quests" data-i18n="tab_quests">📜 Missioni</button>
-      <button class="tab-btn" data-tab="bosses" data-i18n="tab_bosses">🐉 Boss & Leggendarie</button>
+      <button class="tab-btn" data-tab="bosses" data-i18n="tab_bosses">🐉 Sfide Settimanali & Mensili</button>
       <button class="tab-btn" data-tab="quiz" data-i18n="tab_quiz">🧠 Quiz Giornaliero</button>
       <button class="tab-btn" data-tab="shop" data-i18n="tab_shop">🛒 Negozio</button>
       <button class="tab-btn" data-tab="settings" data-i18n="tab_settings">⚙️ Impostazioni</button>
@@ -208,21 +206,20 @@
       <div id="quests-list" class="list-stack"></div>
     </section>
 
-    <!-- TAB 2: BOSS & MISSIONI LEGGENDARIE -->
+    <!-- TAB 2: SFIDE SETTIMANALI (4) & MENSILI (2) AUTOMATICHE -->
     <section id="tab-bosses" class="tab-content hidden">
       <div class="section-header">
-        <h2 data-i18n="title_bosses">Boss Settimanali & Obiettivi Leggendari</h2>
-        <button id="btn-toggle-boss-form" class="btn btn-primary" data-i18n="btn_new_boss">+ Nuovo Boss</button>
+        <div>
+          <h2 data-i18n="title_challenges">Sfide Settimanali & Mensili</h2>
+          <small id="challenges-cycle-info" class="meta-text"></small>
+        </div>
       </div>
 
-      <form id="add-boss-form" class="card inline-form hidden">
-        <input type="text" id="new-boss-title" required>
-        <input type="number" id="new-boss-steps" min="2" max="50" value="5" required>
-        <input type="number" id="new-boss-xp" min="50" max="1000" value="150" required>
-        <button type="submit" class="btn btn-primary" data-i18n="btn_create_boss">Crea Boss</button>
-      </form>
+      <h3 class="challenge-group-title" data-i18n="weekly_challenges_title">🗓️ Sfide Settimanali (4)</h3>
+      <div id="weekly-challenges-list" class="list-stack challenge-stack"></div>
 
-      <div id="bosses-list" class="list-stack"></div>
+      <h3 class="challenge-group-title" data-i18n="monthly_challenges_title">🌙 Sfide Mensili (2)</h3>
+      <div id="monthly-challenges-list" class="list-stack challenge-stack"></div>
     </section>
 
     <!-- TAB 3: QUIZ GIORNALIERO -->

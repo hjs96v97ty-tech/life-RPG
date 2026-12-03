@@ -1,4 +1,4 @@
-const STORAGE_KEY = "life_rpg_save_v9";
+const STORAGE_KEY = "life_rpg_save_v10";
 const DAILY_LOGIN_XP = 10;
 const DAILY_QUIZ_XP = 20;
 const MAX_STAT_VALUE = 100;
@@ -53,14 +53,14 @@ const DAILY_QUIZZES = {
     {
       cat: "💪 Forza & Costanza",
       stat: "forza",
-      q: "Cosa rende davvero efficace un obiettivo a tappe come un Boss o una Missione Leggendaria?",
+      q: "Cosa rende davvero efficace un obiettivo a tappe come una sfida settimanale o mensile?",
       options: [
         "Provare a fare tutto in un solo pomeriggio fino allo sfinimento",
-        "Dividere il traguardo in step concreti e completare uno step alla volta",
+        "Svolgere le missioni giornaliere con costanza giorno dopo giorno",
         "Cambiare obiettivo ogni due giorni"
       ],
       correct: 1,
-      explain: "Spezzare un grande obiettivo in step chiari rende il progresso visibile e sostenibile."
+      explain: "La costanza quotidiana sulle missioni fa avanzare in modo reale e automatico le sfide."
     },
     {
       cat: "🥗 Nutrizione & Salute",
@@ -151,14 +151,14 @@ const DAILY_QUIZZES = {
     {
       cat: "💪 Strength & Consistency",
       stat: "forza",
-      q: "What makes a multi-step Boss or Legendary Quest work well in real life?",
+      q: "What makes weekly and monthly challenges advance reliably?",
       options: [
         "Trying to do everything in one exhausting afternoon",
-        "Breaking the goal into concrete steps and completing one step at a time",
+        "Completing daily quests consistently day after day",
         "Changing your goal every two days"
       ],
       correct: 1,
-      explain: "Splitting big goals into clear steps makes steady progress visible and realistic."
+      explain: "Consistent daily quest completion drives your weekly and monthly challenge progress automatically."
     },
     {
       cat: "🥗 Nutrition & Health",
@@ -265,7 +265,7 @@ const I18N = {
     panel_attributes: "✦ ATTRIBUTI (0 – 100)",
     gear_ranks: ["Grado I • Recluta", "Grado II • Forgiato", "Grado III • Veterano", "Grado IV • Campione", "Grado V • Mitico"],
     tab_quests: "📜 Missioni",
-    tab_bosses: "🐉 Boss & Leggendarie",
+    tab_bosses: "🐉 Sfide (Settimanali & Mensili)",
     tab_quiz: "🧠 Quiz Giornaliero",
     tab_shop: "🛒 Negozio",
     tab_settings: "⚙️ Impostazioni",
@@ -274,12 +274,14 @@ const I18N = {
     btn_new_quest: "+ Nuova Missione",
     ph_quest: "Nome missione (es. Allenamento calisthenics)",
     btn_save: "Salva",
-    title_bosses: "Boss Settimanali & Obiettivi Leggendari",
-    btn_new_boss: "+ Nuovo Boss",
-    ph_boss: "Es. Sbloccare il primo Muscle Up / Finire libro",
-    ph_steps: "Step totali (es. 5)",
-    ph_xp_final: "XP finali",
-    btn_create_boss: "Crea Boss",
+    title_challenges: "Sfide Settimanali & Mensili Automatiche",
+    challenges_cycle_note: "Avanzano in base alle missioni giornaliere e alla tua costanza • Settimana: {week} • Mese: {month}",
+    weekly_challenges_title: "🗓️ Sfide Settimanali (4)",
+    monthly_challenges_title: "🌙 Sfide Mensili (2)",
+    challenge_claimed: "✅ Completata e riscattata",
+    challenge_in_progress: "⏳ Avanza completando le missioni giornaliere",
+    challenge_reward_lbl: "Premio",
+    toast_challenge_done: "🏆 Sfida completata: {title} (+{xp} XP)!",
     title_quiz: "Quiz Giornaliero",
     quiz_sub_ready: "Una domanda diversa ogni giorno — risposta esatta: +20 XP",
     quiz_sub_done: "Quiz completato per oggi ({date}). Torna domani per una nuova domanda!",
@@ -308,11 +310,6 @@ const I18N = {
     stat_salute: "Salute",
     stat_energia: "Energia",
     titles: ["Principiante", "Esploratore", "Combattente", "Guerriero", "Veterano", "Campione", "Maestro", "Leggenda", "Mitico"],
-    boss_progress: "Progresso",
-    boss_reward: "Ricompensa",
-    boss_defeated: "Boss sconfitto!",
-    boss_hint: "Colpisci il boss completando uno step",
-    boss_hit_btn: "⚔️ +1 Step",
     shop_coins: "monete",
     shop_redeem: "Riscatta Ricompensa",
     shop_insufficient: "Monete insufficienti",
@@ -348,8 +345,8 @@ const I18N = {
       },
       {
         icon: "🐉",
-        title: "Cosa sono Boss & Leggendarie",
-        body: "Non è un combattimento casuale, ma un obiettivo a tappe (es. 3 allenamenti o 10 capitoli di un libro). Ogni volta che completi una tappa reale, clicca su «⚔️ +1 Step»: all'ultimo step incassi il premio XP finale."
+        title: "Sfide Settimanali (4) & Mensili (2)",
+        body: "Non si modificano a mano e non si superano a caso: avanzano in automatico in base alle missioni giornaliere completate e alla tua costanza. Al completamento incassi il premio XP!"
       },
       {
         icon: "🧠",
@@ -400,7 +397,7 @@ const I18N = {
     panel_attributes: "✦ ATTRIBUTES (0 – 100)",
     gear_ranks: ["Rank I • Recruit", "Rank II • Forged", "Rank III • Veteran", "Rank IV • Champion", "Rank V • Mythic"],
     tab_quests: "📜 Quests",
-    tab_bosses: "🐉 Bosses & Legendary",
+    tab_bosses: "🐉 Challenges (Weekly & Monthly)",
     tab_quiz: "🧠 Daily Quiz",
     tab_shop: "🛒 Shop",
     tab_settings: "⚙️ Settings",
@@ -409,12 +406,14 @@ const I18N = {
     btn_new_quest: "+ New Quest",
     ph_quest: "Quest name (e.g. Calisthenics workout)",
     btn_save: "Save",
-    title_bosses: "Weekly Bosses & Legendary Quests",
-    btn_new_boss: "+ New Boss",
-    ph_boss: "E.g. Unlock first Muscle Up / Finish a book",
-    ph_steps: "Total steps (e.g. 5)",
-    ph_xp_final: "Final XP",
-    btn_create_boss: "Create Boss",
+    title_challenges: "Automatic Weekly & Monthly Challenges",
+    challenges_cycle_note: "Driven by completed daily quests and consistency • Week: {week} • Month: {month}",
+    weekly_challenges_title: "🗓️ Weekly Challenges (4)",
+    monthly_challenges_title: "🌙 Monthly Challenges (2)",
+    challenge_claimed: "✅ Completed & claimed",
+    challenge_in_progress: "⏳ Progresses via daily quests & consistency",
+    challenge_reward_lbl: "Reward",
+    toast_challenge_done: "🏆 Challenge complete: {title} (+{xp} XP)!",
     title_quiz: "Daily Quiz",
     quiz_sub_ready: "A fresh question every day — right answer: +20 XP",
     quiz_sub_done: "Today's quiz completed ({date}). Come back tomorrow for a new question!",
@@ -443,11 +442,6 @@ const I18N = {
     stat_salute: "Health",
     stat_energia: "Energy",
     titles: ["Beginner", "Explorer", "Fighter", "Warrior", "Veteran", "Champion", "Master", "Legend", "Mythic"],
-    boss_progress: "Progress",
-    boss_reward: "Reward",
-    boss_defeated: "Boss defeated!",
-    boss_hint: "Strike the boss by completing a step",
-    boss_hit_btn: "⚔️ +1 Step",
     shop_coins: "coins",
     shop_redeem: "Redeem Reward",
     shop_insufficient: "Not enough coins",
@@ -483,8 +477,8 @@ const I18N = {
       },
       {
         icon: "🐉",
-        title: "Bosses & Legendary Quests",
-        body: "Instead of random fighting, each boss is a multi-step goal (e.g., 3 workouts or 10 book chapters). Whenever you finish a real milestone, tap «⚔️ +1 Step»—completing the final step grants the big XP reward."
+        title: "Weekly (4) & Monthly (2) Challenges",
+        body: "No manual editing or fake clicks: challenges progress automatically based on your completed daily quests and consistency. Reaching the target grants the XP reward automatically!"
       },
       {
         icon: "🧠",
@@ -529,19 +523,6 @@ function getDefaultQuests(lang) {
   ];
 }
 
-function getDefaultBosses(lang) {
-  if (lang === "en") {
-    return [
-      { id: 1, title: "Weekly Boss: Complete 3 workouts", current: 0, total: 3, xp: 100 },
-      { id: 2, title: "Legendary Quest: Finish reading a whole book", current: 0, total: 10, xp: 250 }
-    ];
-  }
-  return [
-    { id: 1, title: "Boss Settimanale: 3 allenamenti completati", current: 0, total: 3, xp: 100 },
-    { id: 2, title: "Missione Leggendaria: Finire un libro intero", current: 0, total: 10, xp: 250 }
-  ];
-}
-
 function getDefaultRewards(lang) {
   if (lang === "en") {
     return [
@@ -576,7 +557,7 @@ function clampStat(val) {
   return Math.max(0, Math.min(MAX_STAT_VALUE, Number(val) || 0));
 }
 
-// --- DATA, FUSO ORARIO & SERIE (STREAK) ---
+// --- DATA, SETTIMANA ISO, MESE & FUSO ORARIO ---
 function getLocalDateKey(tz) {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: tz,
@@ -584,6 +565,20 @@ function getLocalDateKey(tz) {
     month: "2-digit",
     day: "2-digit"
   }).format(new Date());
+}
+
+function getMonthKey(dateKey) {
+  return dateKey.slice(0, 7); // YYYY-MM
+}
+
+function getWeekKey(dateKey) {
+  const [y, m, d] = dateKey.split("-").map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  const dayNum = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil(((date - yearStart) / 86400000 + 1) / 7);
+  return `${date.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
 }
 
 function diffDaysBetweenKeys(prevKey, currKey) {
@@ -596,6 +591,11 @@ function diffDaysBetweenKeys(prevKey, currKey) {
 }
 
 function ensureStateStructure() {
+  const tz = state?.character?.timezone || "Europe/Rome";
+  const todayKey = state.lastActiveDate || getLocalDateKey(tz);
+  const weekKey = getWeekKey(todayKey);
+  const monthKey = getMonthKey(todayKey);
+
   if (!state.streak) {
     state.streak = {
       count: 1,
@@ -616,11 +616,159 @@ function ensureStateStructure() {
       isCorrect: null
     };
   }
+  if (!state.challengeTracker) {
+    state.challengeTracker = {
+      weekKey,
+      weeklyQuestsCompleted: 0,
+      weeklyFullDays: 0,
+      weeklyActiveDays: 1,
+      claimedWeeklyIds: [],
+      monthKey,
+      monthlyQuestsCompleted: 0,
+      monthlyActiveDays: 1,
+      claimedMonthlyIds: []
+    };
+  }
+  if (!Array.isArray(state.challengeTracker.claimedWeeklyIds)) {
+    state.challengeTracker.claimedWeeklyIds = [];
+  }
+  if (!Array.isArray(state.challengeTracker.claimedMonthlyIds)) {
+    state.challengeTracker.claimedMonthlyIds = [];
+  }
   if (state.stats) {
     Object.keys(STAT_ICONS).forEach((k) => {
       state.stats[k] = clampStat(state.stats[k]);
     });
   }
+}
+
+function syncChallengePeriods(todayKey) {
+  ensureStateStructure();
+  const ct = state.challengeTracker;
+  const currentWeek = getWeekKey(todayKey);
+  const currentMonth = getMonthKey(todayKey);
+
+  if (ct.weekKey !== currentWeek) {
+    ct.weekKey = currentWeek;
+    ct.weeklyQuestsCompleted = 0;
+    ct.weeklyFullDays = 0;
+    ct.weeklyActiveDays = 1;
+    ct.claimedWeeklyIds = [];
+  }
+
+  if (ct.monthKey !== currentMonth) {
+    ct.monthKey = currentMonth;
+    ct.monthlyQuestsCompleted = 0;
+    ct.monthlyActiveDays = 1;
+    ct.claimedMonthlyIds = [];
+  }
+}
+
+function buildAutomaticChallenges(lang) {
+  ensureStateStructure();
+  const ct = state.challengeTracker;
+  const isEn = lang === "en";
+  const streakDays = state.streak?.count || 1;
+  const totalQuestsCount = Math.max(1, (state.quests || []).length);
+  const fullDayTarget = Math.min(totalQuestsCount, 5);
+
+  const weekly = [
+    {
+      id: "w1",
+      title: isEn ? "Complete 15 daily quests this week" : "Completa 15 missioni giornaliere in settimana",
+      current: Math.min(15, ct.weeklyQuestsCompleted),
+      target: 15,
+      xp: 90,
+      stat: "disciplina"
+    },
+    {
+      id: "w2",
+      title: isEn ? "Keep consistency for 5 days in a row" : "Mantieni la costanza per 5 giorni di fila",
+      current: Math.min(5, streakDays),
+      target: 5,
+      xp: 80,
+      stat: "energia"
+    },
+    {
+      id: "w3",
+      title: isEn ? `Complete ${fullDayTarget} quests in a single day (3 days)` : `Completa ${fullDayTarget} missioni in un giorno (3 giorni)`,
+      current: Math.min(3, ct.weeklyFullDays),
+      target: 3,
+      xp: 110,
+      stat: "forza"
+    },
+    {
+      id: "w4",
+      title: isEn ? "Stay active across 5 days this week" : "Resta attivo in 5 giorni questa settimana",
+      current: Math.min(5, ct.weeklyActiveDays),
+      target: 5,
+      xp: 75,
+      stat: "salute"
+    }
+  ];
+
+  const monthly = [
+    {
+      id: "m1",
+      title: isEn ? "Complete 50 daily quests this month" : "Completa 50 missioni giornaliere questo mese",
+      current: Math.min(50, ct.monthlyQuestsCompleted),
+      target: 50,
+      xp: 220,
+      stat: "disciplina"
+    },
+    {
+      id: "m2",
+      title: isEn ? "Stay active for 18 days this month" : "Resta attivo per 18 giorni questo mese",
+      current: Math.min(18, ct.monthlyActiveDays),
+      target: 18,
+      xp: 240,
+      stat: "intelligenza"
+    }
+  ];
+
+  return { weekly, monthly };
+}
+
+function evaluateAutomaticChallengeRewards() {
+  if (!state || !state.character) return;
+  const lang = state.character.lang || "it";
+  const dict = I18N[lang] || I18N.it;
+  const ct = state.challengeTracker;
+  const { weekly, monthly } = buildAutomaticChallenges(lang);
+
+  weekly.forEach((ch) => {
+    if (ch.current >= ch.target && !ct.claimedWeeklyIds.includes(ch.id)) {
+      ct.claimedWeeklyIds.push(ch.id);
+      addXpAndCoins(ch.xp, ch.stat, false);
+      showToast(dict.toast_challenge_done.replace("{title}", ch.title).replace("{xp}", ch.xp));
+    }
+  });
+
+  monthly.forEach((ch) => {
+    if (ch.current >= ch.target && !ct.claimedMonthlyIds.includes(ch.id)) {
+      ct.claimedMonthlyIds.push(ch.id);
+      addXpAndCoins(ch.xp, ch.stat, false);
+      showToast(dict.toast_challenge_done.replace("{title}", ch.title).replace("{xp}", ch.xp));
+    }
+  });
+}
+
+function recordQuestProgressChange(delta) {
+  const tz = state.character.timezone || "Europe/Rome";
+  const todayKey = getLocalDateKey(tz);
+  syncChallengePeriods(todayKey);
+
+  const ct = state.challengeTracker;
+  ct.weeklyQuestsCompleted = Math.max(0, ct.weeklyQuestsCompleted + delta);
+  ct.monthlyQuestsCompleted = Math.max(0, ct.monthlyQuestsCompleted + delta);
+
+  const completedToday = state.quests.filter((q) => q.completed).length;
+  const fullDayTarget = Math.min(Math.max(1, state.quests.length), 5);
+  if (delta > 0 && completedToday === fullDayTarget) {
+    ct.weeklyFullDays += 1;
+  }
+
+  evaluateAutomaticChallengeRewards();
 }
 
 function checkNewMilestones(previousStreak, currentStreak) {
@@ -669,6 +817,7 @@ function checkAutomaticDayRollover(notify = true) {
 
   const tz = state.character.timezone || "Europe/Rome";
   const todayKey = getLocalDateKey(tz);
+  syncChallengePeriods(todayKey);
 
   if (!state.lastActiveDate) {
     state.lastActiveDate = todayKey;
@@ -686,12 +835,17 @@ function checkAutomaticDayRollover(notify = true) {
       state.streak.count = 1;
     }
 
+    syncChallengePeriods(todayKey);
+    state.challengeTracker.weeklyActiveDays += 1;
+    state.challengeTracker.monthlyActiveDays += 1;
+
     state.quests.forEach((q) => (q.completed = false));
     resetDailyQuizState(todayKey);
     state.lastActiveDate = todayKey;
 
     addXpAndCoins(DAILY_LOGIN_XP, "disciplina", false);
     checkNewMilestones(prevStreak, state.streak.count);
+    evaluateAutomaticChallengeRewards();
 
     saveState();
     renderAll();
@@ -757,7 +911,6 @@ function renderHeroAvatar() {
   const totalPower = clampStat(s.forza) + clampStat(s.intelligenza) + clampStat(s.disciplina) + clampStat(s.salute) + clampStat(s.energia);
   document.getElementById("display-total-power").textContent = `${totalPower} / 500`;
 
-  // Grado visivo basato sulla potenza totale (0-500)
   let rankIdx = 0;
   if (totalPower >= 350) rankIdx = 4;
   else if (totalPower >= 220) rankIdx = 3;
@@ -765,14 +918,12 @@ function renderHeroAvatar() {
   else if (totalPower >= 35) rankIdx = 1;
   document.getElementById("hero-gear-rank").textContent = dict.gear_ranks[rankIdx];
 
-  // Livelli evolutivi per ciascuna delle 5 caratteristiche (0-100)
   const strLvl = s.forza >= 65 ? 3 : s.forza >= 30 ? 2 : s.forza >= 10 ? 1 : 0;
   const intLvl = s.intelligenza >= 65 ? 3 : s.intelligenza >= 30 ? 2 : s.intelligenza >= 10 ? 1 : 0;
   const disLvl = s.disciplina >= 65 ? 3 : s.disciplina >= 30 ? 2 : s.disciplina >= 10 ? 1 : 0;
   const salLvl = s.salute >= 65 ? 3 : s.salute >= 30 ? 2 : s.salute >= 10 ? 1 : 0;
   const eneLvl = s.energia >= 65 ? 3 : s.energia >= 30 ? 2 : s.energia >= 10 ? 1 : 0;
 
-  // Colori primari per classe
   const classThemes = {
     Guerriero: { cloak: "#1e3a8a", trim: "#f59e0b", gem: "#ef4444" },
     Mago: { cloak: "#4c1d95", trim: "#38bdf8", gem: "#a855f7" },
@@ -782,14 +933,12 @@ function renderHeroAvatar() {
   };
   const theme = classThemes[charClass] || classThemes.Guerriero;
 
-  // Larghezza busto/spalle scalata con Forza (0..100)
   const shoulderSpread = Math.round((clampStat(s.forza) / 100) * 10);
   const chestStroke = disLvl >= 2 ? "#d97706" : disLvl === 1 ? "#94a3b8" : "#475569";
   const chestFill = disLvl >= 3 ? "#334155" : disLvl >= 1 ? "#1e293b" : "#161b26";
   const pedestalGlowOpacity = (0.25 + (clampStat(s.salute) / 100) * 0.65).toFixed(2);
   const pedestalColor = salLvl >= 2 ? "#10b981" : "#6366f1";
 
-  // Arma a destra evoluta in base a Classe + Forza
   let weaponSvg = "";
   const bladeLen = 78 + strLvl * 14;
   const bladeGlow = strLvl >= 2 ? `filter="url(#goldGlow)"` : "";
@@ -809,7 +958,6 @@ function renderHeroAvatar() {
         <rect x="44" y="128" width="14" height="4" rx="2" fill="${theme.trim}"/>
       </g>`;
   } else {
-    // Spada / Spadone evolutivo
     weaponSvg = `
       <g ${bladeGlow}>
         <polygon points="165,126 173,126 169,${126 + bladeLen}" fill="${strLvl >= 3 ? "#fde68a" : "#cbd5e1"}"/>
@@ -819,7 +967,6 @@ function renderHeroAvatar() {
       </g>`;
   }
 
-  // Scudo / Tomo a sinistra basato su Disciplina
   let offhandSvg = "";
   if (disLvl >= 1 && charClass !== "Assassino") {
     const shieldScale = 0.85 + disLvl * 0.1;
@@ -831,7 +978,6 @@ function renderHeroAvatar() {
       </g>`;
   }
 
-  // Rune arcani (Intelligenza)
   const arcaneAuraSvg = intLvl >= 1 ? `
     <g opacity="${0.35 + intLvl * 0.2}">
       <circle cx="110" cy="95" r="${46 + intLvl * 8}" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="6 5"/>
@@ -839,7 +985,6 @@ function renderHeroAvatar() {
       ${intLvl >= 3 ? `<circle cx="110" cy="95" r="76" fill="none" stroke="#818cf8" stroke-width="1" stroke-dasharray="3 6"/>` : ""}
     </g>` : "";
 
-  // Scintille / Fulmini (Energia)
   const energySparksSvg = eneLvl >= 1 ? `
     <g stroke="#e879f9" stroke-width="2" fill="none" stroke-linecap="round" opacity="${0.45 + eneLvl * 0.18}">
       <polyline points="56,74 64,66 59,64 68,54"/>
@@ -848,14 +993,12 @@ function renderHeroAvatar() {
       ${eneLvl >= 3 ? `<polyline points="174,162 164,154 169,150 159,142"/>` : ""}
     </g>` : "";
 
-  // Spallacci (Forza + Disciplina)
   const pauldronsSvg = (strLvl >= 1 || disLvl >= 1) ? `
     <path d="M${76 - shoulderSpread},78 Q${62 - shoulderSpread},86 ${64 - shoulderSpread},102 L${82 - shoulderSpread},96 Z"
           fill="${chestFill}" stroke="${theme.trim}" stroke-width="2"/>
     <path d="M${144 + shoulderSpread},78 Q${158 + shoulderSpread},86 ${156 + shoulderSpread},102 L${138 + shoulderSpread},96 Z"
           fill="${chestFill}" stroke="${theme.trim}" stroke-width="2"/>` : "";
 
-  // Corona / Elmo leggendario ad alti gradi
   const crownSvg = rankIdx >= 3 ? `
     <path d="M94,35 L99,27 L105,33 L110,24 L115,33 L121,27 L126,35 Z"
           fill="${theme.trim}" stroke="#fef08a" stroke-width="1"/>` : "";
@@ -872,48 +1015,36 @@ function renderHeroAvatar() {
         </filter>
       </defs>
 
-      <!-- Aura Energia & Intelligenza -->
       ${arcaneAuraSvg}
       ${energySparksSvg}
 
-      <!-- Piedistallo Runico -->
       <ellipse cx="110" cy="232" rx="74" ry="22" fill="url(#pedestalGlow)"/>
       <ellipse cx="110" cy="232" rx="58" ry="15" fill="#111522" stroke="${theme.trim}" stroke-width="2"/>
       <ellipse cx="110" cy="232" rx="44" ry="10" fill="none" stroke="${pedestalColor}" stroke-width="1.2" stroke-dasharray="5 4"/>
 
-      <!-- Mantello / Tunica posteriore -->
       <path d="M${80 - shoulderSpread},82 L${66 - shoulderSpread},196 L154,196 L${140 + shoulderSpread},82 Z"
             fill="${theme.cloak}" stroke="${theme.trim}" stroke-width="1.5"/>
 
-      <!-- Gambe & Stivali -->
       <rect x="91" y="152" width="14" height="68" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
       <rect x="115" y="152" width="14" height="68" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
       <path d="M88,198 L107,198 L107,225 L85,225 Z" fill="#0f172a" stroke="${disLvl >= 2 ? theme.trim : "#475569"}" stroke-width="1.5"/>
       <path d="M113,198 L132,198 L135,225 L113,225 Z" fill="#0f172a" stroke="${disLvl >= 2 ? theme.trim : "#475569"}" stroke-width="1.5"/>
 
-      <!-- Busto & Corazza -->
       <path d="M${80 - shoulderSpread},78 L${140 + shoulderSpread},78 L${132 + Math.round(shoulderSpread * 0.5)},154 L${88 - Math.round(shoulderSpread * 0.5)},154 Z"
             fill="${chestFill}" stroke="${chestStroke}" stroke-width="2.2"/>
 
-      <!-- Cintura con Fibbia Dorata -->
       <rect x="${87 - Math.round(shoulderSpread * 0.5)}" y="142" width="${46 + shoulderSpread}" height="10" rx="3" fill="#451a03" stroke="${theme.trim}" stroke-width="1.5"/>
       <rect x="104" y="140" width="12" height="14" rx="2" fill="${theme.trim}"/>
 
-      <!-- Nucleo Vitale sul petto (Salute) -->
       <circle cx="110" cy="108" r="${6 + salLvl * 1.5}" fill="${theme.gem}" stroke="#fff" stroke-width="1.2" opacity="${0.6 + salLvl * 0.13}"/>
 
-      <!-- Braccia -->
       <rect x="${64 - shoulderSpread}" y="84" width="14" height="58" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
       <rect x="${142 + shoulderSpread}" y="84" width="14" height="58" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
 
-      <!-- Spallacci -->
       ${pauldronsSvg}
-
-      <!-- Arma & Scudo -->
       ${offhandSvg}
       ${weaponSvg}
 
-      <!-- Testa & Capelli -->
       <circle cx="110" cy="54" r="18" fill="#e2b49a" stroke="#1e293b" stroke-width="1.5"/>
       <path d="M92,50 C92,34 128,34 128,50 C124,42 96,42 92,50 Z" fill="#1e1b18"/>
       <circle cx="104" cy="54" r="2" fill="#0f172a"/>
@@ -1105,9 +1236,6 @@ function applyTranslations(lang) {
 
   const phMap = {
     "new-quest-title": "ph_quest",
-    "new-boss-title": "ph_boss",
-    "new-boss-steps": "ph_steps",
-    "new-boss-xp": "ph_xp_final",
     "new-reward-title": "ph_reward",
     "new-reward-cost": "ph_cost"
   };
@@ -1155,6 +1283,7 @@ function showApp() {
   document.getElementById("onboarding-screen").classList.add("hidden");
   document.getElementById("app-screen").classList.remove("hidden");
   checkAutomaticDayRollover(true);
+  evaluateAutomaticChallengeRewards();
   renderAll();
   startLiveClock();
 
@@ -1232,7 +1361,7 @@ function renderAll() {
   renderHeroAvatar();
   renderStats();
   renderQuests();
-  renderBosses();
+  renderChallenges();
   renderDailyQuiz();
   renderShop();
   populateSettingsForm();
@@ -1405,9 +1534,11 @@ function renderQuests() {
 
       if (e.target.checked && !quest.completed) {
         quest.completed = true;
+        recordQuestProgressChange(1);
         addXpAndCoins(quest.xp, quest.stat);
       } else if (!e.target.checked && quest.completed) {
         quest.completed = false;
+        recordQuestProgressChange(-1);
         state.character.xp = Math.max(0, state.character.xp - quest.xp);
         state.character.coins = Math.max(0, state.character.coins - Math.floor(quest.xp / 5));
         saveState();
@@ -1422,67 +1553,56 @@ function renderQuests() {
       state.quests = state.quests.filter((q) => q.id !== id);
       saveState();
       renderQuests();
+      renderChallenges();
     });
   });
 }
 
-function renderBosses() {
-  const list = document.getElementById("bosses-list");
+function renderChallenges() {
+  const weeklyContainer = document.getElementById("weekly-challenges-list");
+  const monthlyContainer = document.getElementById("monthly-challenges-list");
+  if (!weeklyContainer || !monthlyContainer || !state) return;
+
   const lang = state.character.lang || "it";
-  const dict = I18N[lang];
-  list.innerHTML = "";
+  const dict = I18N[lang] || I18N.it;
+  const ct = state.challengeTracker;
 
-  state.bosses.forEach((b) => {
-    const pct = Math.min(100, Math.round((b.current / b.total) * 100));
-    const isDefeated = b.current >= b.total;
+  document.getElementById("challenges-cycle-info").textContent = dict.challenges_cycle_note
+    .replace("{week}", ct.weekKey)
+    .replace("{month}", ct.monthKey);
 
-    const div = document.createElement("div");
-    div.className = "boss-card";
-    div.innerHTML = `
-      <div class="boss-top">
-        <strong>${isDefeated ? "🏆 " : "🐉 "}${b.title}</strong>
-        <button class="btn-icon-del" data-id="${b.id}">✕</button>
-      </div>
-      <div class="xp-labels">
-        <span>${dict.boss_progress}: ${b.current} / ${b.total}</span>
-        <span>${dict.boss_reward}: +${b.xp} XP</span>
-      </div>
-      <div class="progress-bar">
-        <div class="progress-fill boss-fill" style="width: ${pct}%;"></div>
-      </div>
-      <div class="boss-actions">
-        <span class="item-tags">${isDefeated ? dict.boss_defeated : dict.boss_hint}</span>
-        ${!isDefeated ? `<button class="btn btn-primary btn-hit-boss" data-id="${b.id}">${dict.boss_hit_btn}</button>` : ""}
-      </div>
-    `;
-    list.appendChild(div);
-  });
+  const { weekly, monthly } = buildAutomaticChallenges(lang);
 
-  list.querySelectorAll(".btn-hit-boss").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const id = Number(btn.dataset.id);
-      const boss = state.bosses.find((b) => b.id === id);
-      if (boss && boss.current < boss.total) {
-        boss.current += 1;
-        if (boss.current >= boss.total) {
-          addXpAndCoins(boss.xp, "disciplina");
-        } else {
-          saveState();
-          renderBosses();
-          showToast(`⚔️ (${boss.current}/${boss.total})`);
-        }
-      }
+  const renderGroup = (items, container, claimedList, badgePrefix) => {
+    container.innerHTML = "";
+    items.forEach((ch) => {
+      const pct = Math.min(100, Math.round((ch.current / ch.target) * 100));
+      const isDone = claimedList.includes(ch.id) || ch.current >= ch.target;
+
+      const card = document.createElement("div");
+      card.className = `boss-card ${isDone ? "completed" : ""}`;
+      card.innerHTML = `
+        <div class="boss-top">
+          <strong>${badgePrefix} ${ch.title}</strong>
+          <span class="badge">+${ch.xp} XP</span>
+        </div>
+        <div class="xp-labels">
+          <span>${ch.current} / ${ch.target}</span>
+          <span>${dict.challenge_reward_lbl}: +${ch.xp} XP • +${Math.floor(ch.xp / 5)} 🪙</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill boss-fill" style="width: ${pct}%;"></div>
+        </div>
+        <div class="boss-actions">
+          <span class="item-tags">${isDone ? dict.challenge_claimed : dict.challenge_in_progress}</span>
+        </div>
+      `;
+      container.appendChild(card);
     });
-  });
+  };
 
-  list.querySelectorAll(".btn-icon-del").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const id = Number(btn.dataset.id);
-      state.bosses = state.bosses.filter((b) => b.id !== id);
-      saveState();
-      renderBosses();
-    });
-  });
+  renderGroup(weekly, weeklyContainer, ct.claimedWeeklyIds, "🗓️");
+  renderGroup(monthly, monthlyContainer, ct.claimedMonthlyIds, "🌙");
 }
 
 function renderShop() {
@@ -1628,12 +1748,22 @@ function bindEvents() {
         selectedIndex: null,
         isCorrect: null
       },
+      challengeTracker: {
+        weekKey: getWeekKey(todayKey),
+        weeklyQuestsCompleted: 0,
+        weeklyFullDays: 0,
+        weeklyActiveDays: 1,
+        claimedWeeklyIds: [],
+        monthKey: getMonthKey(todayKey),
+        monthlyQuestsCompleted: 0,
+        monthlyActiveDays: 1,
+        claimedMonthlyIds: []
+      },
       hasSeenTutorial: false,
       lastActiveDate: todayKey,
       stats,
       statXp: { forza: 0, intelligenza: 0, disciplina: 0, salute: 0, energia: 0 },
       quests: getDefaultQuests(lang),
-      bosses: getDefaultBosses(lang),
       rewards: getDefaultRewards(lang),
       history: []
     };
@@ -1675,11 +1805,15 @@ function bindEvents() {
     const prevStreak = state.streak.count || 0;
     const todayKey = getLocalDateKey(tz);
     state.streak.count = prevStreak + 1;
+    syncChallengePeriods(todayKey);
+    state.challengeTracker.weeklyActiveDays += 1;
+    state.challengeTracker.monthlyActiveDays += 1;
     state.quests.forEach((q) => (q.completed = false));
     resetDailyQuizState(todayKey);
     state.lastActiveDate = todayKey;
     addXpAndCoins(DAILY_LOGIN_XP, "disciplina", false);
     checkNewMilestones(prevStreak, state.streak.count);
+    evaluateAutomaticChallengeRewards();
     saveState();
     renderAll();
     showToast(
@@ -1691,9 +1825,6 @@ function bindEvents() {
 
   document.getElementById("btn-toggle-quest-form").addEventListener("click", () => {
     document.getElementById("add-quest-form").classList.toggle("hidden");
-  });
-  document.getElementById("btn-toggle-boss-form").addEventListener("click", () => {
-    document.getElementById("add-boss-form").classList.toggle("hidden");
   });
   document.getElementById("btn-toggle-shop-form").addEventListener("click", () => {
     document.getElementById("add-shop-form").classList.toggle("hidden");
@@ -1708,19 +1839,7 @@ function bindEvents() {
     state.quests.push({ id: Date.now(), title, xp, stat, completed: false });
     saveState();
     renderQuests();
-    e.target.reset();
-    e.target.classList.add("hidden");
-  });
-
-  document.getElementById("add-boss-form").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const title = document.getElementById("new-boss-title").value.trim();
-    const total = Number(document.getElementById("new-boss-steps").value);
-    const xp = Number(document.getElementById("new-boss-xp").value);
-
-    state.bosses.push({ id: Date.now(), title, current: 0, total, xp });
-    saveState();
-    renderBosses();
+    renderChallenges();
     e.target.reset();
     e.target.classList.add("hidden");
   });
