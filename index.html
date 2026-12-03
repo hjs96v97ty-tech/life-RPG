@@ -1,103 +1,81 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LIFE RPG — Avventura Quotidiana</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LIFE RPG — La tua vita, il tuo videogioco</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#6366f1">
 </head>
 <body>
-  <!-- ONBOARDING / CREAZIONE PERSONAGGIO -->
-  <section id="onboarding-screen" class="onboarding-wrap hidden">
-    <div class="onboarding-card">
-      <div class="brand-header">
-        <span class="brand-badge">⚔️ LIFE RPG</span>
-        <h1 data-i18n="onb_subtitle">Trasforma la tua vita quotidiana in un'avventura.</h1>
+
+  <!-- SCHERMATA ONBOARDING (Creazione Personaggio) -->
+  <div id="onboarding-screen" class="screen hidden">
+    <div class="card onboarding-card">
+      <div class="onb-header">
+        <span class="onb-kicker">✦ CHRONICLE OF DISCIPLINE</span>
+        <h1>⚔️ LIFE RPG</h1>
+        <p id="onb-subtitle" class="subtitle">Trasforma la tua vita quotidiana in un'avventura.</p>
       </div>
 
       <form id="character-form">
-        <div class="form-grid-2">
+        <div class="form-row-2">
           <div class="form-group">
             <label for="char-lang" data-i18n="lbl_lang">Lingua / Language</label>
             <select id="char-lang">
-              <option value="it">🇮🇹 Italiano</option>
+              <option value="it" selected>🇮🇹 Italiano</option>
               <option value="en">🇬🇧 English</option>
             </select>
           </div>
-
           <div class="form-group">
             <label for="char-tz" data-i18n="lbl_country">Paese / Fuso Orario</label>
             <select id="char-tz"></select>
           </div>
         </div>
 
-        <div class="form-group">
-          <label for="char-name" data-i18n="lbl_name">1. Nome del Personaggio</label>
-          <input type="text" id="char-name" required maxlength="24" placeholder="Es. Riccardo, Elena, Kael..." />
-        </div>
-
-        <div class="form-group">
-          <label data-i18n="lbl_gender">2. Eroe (Maschio / Femmina)</label>
-          <div class="gender-grid">
-            <label class="gender-card">
-              <input type="radio" name="char-gender" value="male" checked />
-              <div class="gender-content">
-                <span class="gender-icon">♂️</span>
-                <strong data-i18n="gender_male">Maschio</strong>
-              </div>
-            </label>
-            <label class="gender-card">
-              <input type="radio" name="char-gender" value="female" />
-              <div class="gender-content">
-                <span class="gender-icon">♀️</span>
-                <strong data-i18n="gender_female">Femmina</strong>
-              </div>
-            </label>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="char-name" data-i18n="lbl_name">1. Nome del Personaggio</label>
+            <input type="text" id="char-name" placeholder="Es. Riccardo" required maxlength="25">
+          </div>
+          <div class="form-group">
+            <label data-i18n="lbl_gender">2. Eroe (Maschio / Femmina)</label>
+            <div class="gender-switch-row">
+              <label class="gender-option">
+                <input type="radio" name="char-gender" value="male" checked>
+                <span>♂️ <strong data-i18n="gender_male">Maschio</strong></span>
+              </label>
+              <label class="gender-option">
+                <input type="radio" name="char-gender" value="female">
+                <span>♀️ <strong data-i18n="gender_female">Femmina</strong></span>
+              </label>
+            </div>
           </div>
         </div>
 
         <div class="form-group">
           <label data-i18n="lbl_class">3. Scegli la tua Classe</label>
-          <div class="class-grid">
-            <label class="class-card">
-              <input type="radio" name="char-class" value="Guerriero" checked />
-              <div class="class-content">
-                <span class="class-icon">⚔️</span>
-                <strong data-i18n="class_warrior">Guerriero</strong>
-                <small data-i18n="bonus_warrior">+2 Forza</small>
-              </div>
+          <div class="radio-grid">
+            <label class="radio-card">
+              <input type="radio" name="char-class" value="Guerriero" checked>
+              <span>⚔️ <strong data-i18n="class_warrior">Guerriero</strong><small data-i18n="bonus_warrior">+2 Forza</small></span>
             </label>
-            <label class="class-card">
-              <input type="radio" name="char-class" value="Mago" />
-              <div class="class-content">
-                <span class="class-icon">🔮</span>
-                <strong data-i18n="class_mage">Mago</strong>
-                <small data-i18n="bonus_mage">+2 Intelligenza</small>
-              </div>
+            <label class="radio-card">
+              <input type="radio" name="char-class" value="Mago">
+              <span>🔮 <strong data-i18n="class_mage">Mago</strong><small data-i18n="bonus_mage">+2 Intelligenza</small></span>
             </label>
-            <label class="class-card">
-              <input type="radio" name="char-class" value="Assassino" />
-              <div class="class-content">
-                <span class="class-icon">🗡️</span>
-                <strong data-i18n="class_assassin">Assassino</strong>
-                <small data-i18n="bonus_assassin">+2 Disciplina</small>
-              </div>
+            <label class="radio-card">
+              <input type="radio" name="char-class" value="Assassino">
+              <span>🥷 <strong data-i18n="class_assassin">Assassino</strong><small data-i18n="bonus_assassin">+2 Disciplina</small></span>
             </label>
-            <label class="class-card">
-              <input type="radio" name="char-class" value="Paladino" />
-              <div class="class-content">
-                <span class="class-icon">🛡️</span>
-                <strong data-i18n="class_paladin">Paladino</strong>
-                <small data-i18n="bonus_paladin">+2 Salute</small>
-              </div>
+            <label class="radio-card">
+              <input type="radio" name="char-class" value="Paladino">
+              <span>🛡️ <strong data-i18n="class_paladin">Paladino</strong><small data-i18n="bonus_paladin">+2 Salute</small></span>
             </label>
-            <label class="class-card">
-              <input type="radio" name="char-class" value="Avventuriero" />
-              <div class="class-content">
-                <span class="class-icon">🧭</span>
-                <strong data-i18n="class_adventurer">Avventuriero</strong>
-                <small data-i18n="bonus_adventurer">+2 Energia</small>
-              </div>
+            <label class="radio-card">
+              <input type="radio" name="char-class" value="Avventuriero">
+              <span>🌟 <strong data-i18n="class_adventurer">Avventuriero</strong><small data-i18n="bonus_adventurer">+2 Energia</small></span>
             </label>
           </div>
         </div>
@@ -123,330 +101,355 @@
         <button type="submit" class="btn btn-primary btn-full" data-i18n="btn_start">⚔️ INIZIA LA PARTITA</button>
       </form>
     </div>
-  </section>
+  </div>
 
-  <!-- SCHERMATA PRINCIPALE DI GIOCO -->
-  <div id="app-screen" class="app-container hidden">
-    <!-- BARRA SUPERIORE EROE -->
-    <header class="hero-header card">
-      <div class="hero-identity">
-        <div class="avatar-box" id="hero-avatar-badge">🛡️</div>
+  <!-- APPLICAZIONE PRINCIPALE -->
+  <div id="app-screen" class="container hidden">
+
+    <!-- HEADER PERSONAGGIO STILE RPG -->
+    <header class="card hero-card rpg-showcase-card">
+      <div class="clock-bar">
+        <span id="live-date">📅 --/--/----</span>
+        <span id="live-time" class="clock-time">🕒 --:--:--</span>
+      </div>
+
+      <div class="hero-top">
         <div>
-          <div class="title-row">
-            <span class="hero-title" id="display-title">Principiante</span>
-            <span class="hero-honorific" id="display-honorific"></span>
+          <div class="hero-badges-row">
+            <span id="display-title" class="badge">Principiante</span>
+            <span id="streak-badge" class="streak-pill">
+              <span id="streak-flame" class="streak-flame">🔥</span>
+              <span id="streak-count">1</span>
+              <span id="streak-label">giorno</span>
+            </span>
+            <button id="btn-open-tutorial" type="button" class="btn-help" data-i18n="btn_tutorial">❓ Guida</button>
           </div>
-          <h1 id="display-name">Eroe</h1>
-          <p class="hero-meta" id="display-meta">♂️ Maschio • Guerriero • Obiettivo</p>
-          <div class="clock-bar">
-            <span id="live-date" class="clock-pill">📅 --</span>
-            <span id="live-time" class="clock-pill time-pill">🕒 --:--:--</span>
+          <h1 class="hero-name-heading">
+            <span id="display-name">Avventuriero</span>
+            <span id="display-honorific" class="honorific-tag"></span>
+          </h1>
+          <p id="display-meta" class="meta-text"></p>
+        </div>
+
+        <div class="hero-resources">
+          <div class="level-box">
+            <span class="label" data-i18n="lbl_level">LIVELLO</span>
+            <span id="display-level" class="big-num">1</span>
           </div>
-          <div class="honors-strip" id="honors-container"></div>
+          <div class="coins-box">
+            <span class="label" data-i18n="lbl_coins">MONETE</span>
+            <span id="display-coins" class="big-num gold">🪙 0</span>
+          </div>
         </div>
       </div>
 
-      <div class="hero-stats-summary">
-        <div class="header-actions-row">
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-open-tutorial" data-i18n="btn_tutorial">❓ Guida</button>
-          <div class="streak-box" id="streak-box">
-            <span class="streak-flame" id="streak-flame">🔥</span>
-            <span class="streak-count" id="streak-count">1</span>
-            <span class="streak-label" id="streak-label">giorni</span>
+      <!-- Soprannomi sbloccati -->
+      <div id="honors-container" class="honors-bar"></div>
+
+      <!-- Barra XP -->
+      <div class="xp-section">
+        <div class="xp-labels">
+          <span data-i18n="lbl_xp">Esperienza (XP)</span>
+          <span id="display-xp-text">0 / 100 XP</span>
+        </div>
+        <div class="progress-bar">
+          <div id="xp-bar-fill" class="progress-fill xp-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Banner Punti Statistica Disponibili -->
+      <div id="stat-points-banner" class="level-up-banner hidden">
+        <span id="stat-banner-text"></span>
+      </div>
+
+      <!-- PALCOSCENICO PERSONAGGIO + ATTRIBUTI 0-100 -->
+      <div class="rpg-stage">
+        <div class="hero-pedestal-box">
+          <div class="hero-stage-header">
+            <span id="hero-gender-badge" class="stage-label">♂️ EROE</span>
+            <span id="hero-gear-rank" class="gear-rank-pill">Grado I</span>
+          </div>
+
+          <div id="hero-avatar-container" class="hero-avatar-viewport"></div>
+
+          <div class="hero-power-footer">
+            <span data-i18n="total_power">Potenza Totale</span>
+            <strong id="display-total-power" class="gold">5 / 500</strong>
           </div>
         </div>
-        <div class="stat-pill">
-          <span class="pill-label" data-i18n="lbl_level">LIVELLO</span>
-          <strong id="display-level">1</strong>
-        </div>
-        <div class="stat-pill coins-pill">
-          <span class="pill-label" data-i18n="lbl_coins">MONETE</span>
-          <strong id="display-coins">🪙 0</strong>
-        </div>
-        <div class="xp-box">
-          <div class="xp-labels">
-            <span data-i18n="lbl_xp">Esperienza (XP)</span>
-            <span id="display-xp-text">0 / 100 XP</span>
+
+        <div class="rpg-attributes-panel">
+          <div class="panel-header-row">
+            <span class="panel-title" data-i18n="panel_attributes">✦ ATTRIBUTI (0 – 100)</span>
           </div>
-          <div class="progress-bar">
-            <div class="progress-fill" id="xp-bar-fill" style="width: 0%;"></div>
-          </div>
+          <div class="stats-bars-list" id="stats-container"></div>
         </div>
       </div>
     </header>
 
-    <!-- BANNER PUNTI ATTRIBUTO -->
-    <div id="stat-points-banner" class="points-banner hidden">
-      <span id="stat-banner-text">🎉 Hai punti attributo da assegnare!</span>
-    </div>
+    <!-- NAVIGAZIONE TAB -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="quests" data-i18n="tab_quests">📜 Missioni</button>
+      <button class="tab-btn" data-tab="bosses" data-i18n="tab_bosses">🐉 Sfide (Settimanali & Mensili)</button>
+      <button class="tab-btn" data-tab="history" data-i18n="tab_history">📊 Storico & Grafico</button>
+      <button class="tab-btn" data-tab="quiz" data-i18n="tab_quiz">🧠 Quiz Giornaliero</button>
+      <button class="tab-btn" data-tab="shop" data-i18n="tab_shop">🛒 Armeria & Gadget</button>
+      <button class="tab-btn" data-tab="settings" data-i18n="tab_settings">⚙️ Impostazioni</button>
+    </nav>
 
-    <!-- LAYOUT PRINCIPALE: COLONNA PERSONAGGIO/ATTRIBUTI + COLONNA SCHEDE -->
-    <div class="main-grid">
-      <aside class="card stats-panel">
-        <div class="hero-stage-card">
-          <div class="hero-stage-top">
-            <span class="hero-gender-badge" id="hero-gender-badge">EROE ♂️</span>
-            <span class="hero-gear-rank" id="hero-gear-rank">Grado I</span>
-          </div>
-          <div id="hero-avatar-container" class="hero-svg-stage"></div>
-          <div class="hero-stage-footer">
-            <span data-i18n="total_power">Potenza Totale</span>
-            <strong id="display-total-power">5 / 500</strong>
-          </div>
+    <!-- TAB 1: MISSIONI GIORNALIERE -->
+    <section id="tab-quests" class="tab-content active">
+      <div class="section-header">
+        <div>
+          <h2 data-i18n="title_daily">Missioni Quotidiane</h2>
+          <small class="meta-text" data-i18n="auto_reset_note">Si resettano automaticamente a mezzanotte (ora locale) • Le missioni fatte restano salvate tra le versioni</small>
         </div>
+      </div>
 
-        <h2 data-i18n="panel_attributes">✦ ATTRIBUTI (0 – 100)</h2>
-        <div id="stats-container" class="stats-bars-list"></div>
-      </aside>
+      <h3 class="quest-group-title" data-i18n="main_quests_title">⚔️ Missioni Principali</h3>
+      <div id="main-quests-list" class="list-stack quest-section-block"></div>
 
-      <main class="content-panel">
-        <nav class="tabs-nav">
-          <button class="tab-btn active" data-tab="quests" data-i18n="tab_quests">📜 Missioni</button>
-          <button class="tab-btn" data-tab="bosses" data-i18n="tab_bosses">🐉 Sfide (Settimanali & Mensili)</button>
-          <button class="tab-btn" data-tab="history" data-i18n="tab_history">📊 Storico & Grafico</button>
-          <button class="tab-btn" data-tab="quiz" data-i18n="tab_quiz">🧠 Quiz Giornaliero</button>
-          <button class="tab-btn" data-tab="shop" data-i18n="tab_shop">🛒 Armeria & Gadget</button>
-          <button class="tab-btn" data-i18n="tab_settings" data-i18n="tab_settings">⚙️ Impostazioni</button>
-        </nav>
+      <h3 class="quest-group-title" data-i18n="side_quests_title">🧭 Missioni Secondarie (2 a scelta dal menu a tendina)</h3>
+      <div id="side-quests-list" class="list-stack quest-section-block"></div>
 
-        <!-- SCHEDA MISSIONI -->
-        <section id="tab-quests" class="tab-content card">
-          <div class="section-header">
-            <div>
-              <h2 data-i18n="title_daily">Missioni Quotidiane</h2>
-              <p class="subtitle" data-i18n="auto_reset_note">Si resettano automaticamente a mezzanotte (ora locale)</p>
-            </div>
-          </div>
+      <h3 class="quest-group-title hard-group-title" data-i18n="hard_quest_title">🔥 Missione Difficile (1 a scelta dal menu a tendina)</h3>
+      <div id="hard-quest-list" class="list-stack quest-section-block"></div>
+    </section>
 
-          <h3 class="quest-group-title" data-i18n="main_quests_title">⚔️ Missioni Principali</h3>
-          <div id="main-quests-list" class="items-list"></div>
+    <!-- TAB 2: SFIDE SETTIMANALI (4) & MENSILI (2) AUTOMATICHE -->
+    <section id="tab-bosses" class="tab-content hidden">
+      <div class="section-header">
+        <div>
+          <h2 data-i18n="title_challenges">Sfide Settimanali & Mensili Automatiche</h2>
+          <small id="challenges-cycle-info" class="meta-text"></small>
+        </div>
+      </div>
 
-          <h3 class="quest-group-title" style="margin-top: 22px;" data-i18n="side_quests_title">🧭 Missioni Secondarie</h3>
-          <div id="side-quests-list" class="items-list"></div>
+      <h3 class="challenge-group-title" data-i18n="weekly_challenges_title">🗓️ Sfide Settimanali (4)</h3>
+      <div id="weekly-challenges-list" class="list-stack challenge-stack"></div>
 
-          <h3 class="quest-group-title" style="margin-top: 22px;" data-i18n="hard_quest_title">🔥 Missione Difficile</h3>
-          <div id="hard-quest-list" class="items-list"></div>
-        </section>
+      <h3 class="challenge-group-title" data-i18n="monthly_challenges_title">🌙 Sfide Mensili (2)</h3>
+      <div id="monthly-challenges-list" class="list-stack challenge-stack"></div>
+    </section>
 
-        <!-- SCHEDA SFIDE AUTOMATICHE SETTIMANALI & MENSILI -->
-        <section id="tab-bosses" class="tab-content card hidden">
-          <div class="section-header">
-            <div>
-              <h2 data-i18n="title_challenges">Sfide Settimanali & Mensili Automatiche</h2>
-              <p class="subtitle" id="challenges-cycle-info">Avanzano in base alle missioni giornaliere e alla tua costanza</p>
-            </div>
-          </div>
+    <!-- TAB 3: STORICO & GRAFICO MISSIONI FATTE -->
+    <section id="tab-history" class="tab-content hidden">
+      <div class="section-header">
+        <div>
+          <h2 data-i18n="title_history_tab">Storico & Grafico Missioni</h2>
+          <small id="history-tab-subtitle" class="meta-text"></small>
+        </div>
+      </div>
 
-          <h3 class="quest-group-title" data-i18n="weekly_challenges_title">🗓️ Sfide Settimanali (4)</h3>
-          <div id="weekly-challenges-list" class="bosses-grid"></div>
+      <div class="card chart-card">
+        <div class="chart-header-row">
+          <h3 data-i18n="chart_title">📈 Missioni Completate (Ultimi 7 Giorni)</h3>
+          <span id="chart-summary-pill" class="badge">0</span>
+        </div>
+        <div id="quests-chart-container" class="chart-viewport"></div>
+      </div>
 
-          <h3 class="quest-group-title" style="margin-top: 22px;" data-i18n="monthly_challenges_title">🌙 Sfide Mensili (2)</h3>
-          <div id="monthly-challenges-list" class="bosses-grid"></div>
-        </section>
+      <div class="card">
+        <h3 data-i18n="stat_breakdown_title">✦ Riparto Completamenti per Attributo</h3>
+        <div id="stat-completions-grid" class="stat-breakdown-grid"></div>
+      </div>
 
-        <!-- SCHEDA STORICO & GRAFICO -->
-        <section id="tab-history" class="tab-content card hidden">
-          <div class="section-header">
-            <div>
-              <h2 data-i18n="title_history_tab">Storico & Grafico Missioni</h2>
-              <p class="subtitle" id="history-tab-subtitle">Totale missioni completate registrate: 0</p>
-            </div>
-          </div>
+      <div class="card">
+        <h3 data-i18n="completed_log_title">🗂️ Registro Missioni Completate</h3>
+        <ul id="completed-quests-log" class="history-list"></ul>
+      </div>
+    </section>
 
-          <div class="chart-box">
-            <div class="chart-header">
-              <strong data-i18n="chart_title">📈 Missioni Completate (Ultimi 7 Giorni)</strong>
-              <span class="badge" id="chart-summary-pill">0 negli ultimi 7g</span>
-            </div>
-            <div id="quests-chart-container" class="chart-canvas-wrap"></div>
-          </div>
+    <!-- TAB 4: QUIZ GIORNALIERO -->
+    <section id="tab-quiz" class="tab-content hidden">
+      <div class="section-header">
+        <div>
+          <h2 data-i18n="title_quiz">Quiz Giornaliero</h2>
+          <small id="quiz-subtitle" class="meta-text"></small>
+        </div>
+        <span class="badge quiz-reward-badge">+20 XP</span>
+      </div>
 
-          <div class="chart-box" style="margin-top: 14px;">
-            <div class="chart-header">
-              <strong data-i18n="cartesian_title">📐 Piano Cartesiano (Andamento a Segmenti — Ultimi 7 Giorni)</strong>
-              <span class="badge" id="cartesian-summary-pill">Max: 4 • Totale: 0</span>
-            </div>
-            <div id="cartesian-chart-container" class="chart-canvas-wrap"></div>
-          </div>
+      <div class="card quiz-card">
+        <div id="quiz-category-tag" class="quiz-cat-pill">🩺 Salute & Abitudini</div>
+        <h3 id="quiz-question-text" class="quiz-question"></h3>
+        <div id="quiz-options" class="quiz-options"></div>
+        <div id="quiz-feedback" class="quiz-feedback hidden"></div>
+      </div>
+    </section>
 
-          <h3 class="quest-group-title" style="margin-top: 20px;" data-i18n="stat_breakdown_title">✦ Riparto Completamenti per Attributo</h3>
-          <div id="stat-completions-grid" class="stat-breakdown-grid"></div>
+    <!-- TAB 5: ARMERIA ACCESSORI & GADGET -->
+    <section id="tab-shop" class="tab-content hidden">
+      <div class="section-header">
+        <div>
+          <h2 data-i18n="title_shop">Armeria Accessori & Gadget</h2>
+          <small id="shop-equipped-summary" class="meta-text"></small>
+        </div>
+        <span id="shop-coins-pill" class="badge">🪙 0</span>
+      </div>
 
-          <h3 class="quest-group-title" style="margin-top: 20px;" data-i18n="completed_log_title">🗂️ Registro Missioni Completate</h3>
-          <ul id="completed-quests-log" class="history-list"></ul>
-        </section>
+      <div id="shop-list" class="shop-grid"></div>
 
-        <!-- SCHEDA QUIZ GIORNALIERO -->
-        <section id="tab-quiz" class="tab-content card hidden">
-          <div class="section-header">
-            <div>
-              <h2 data-i18n="title_quiz">Quiz Giornaliero</h2>
-              <p class="subtitle" id="quiz-subtitle">Una domanda diversa ogni giorno — risposta esatta: +20 XP</p>
-            </div>
-            <span class="badge">+20 XP</span>
-          </div>
+      <div class="card history-card">
+        <h3 data-i18n="title_shop_history">📜 Registro Acquisti & Equipaggiamenti</h3>
+        <ul id="redeem-history" class="history-list"></ul>
+      </div>
+    </section>
 
-          <div class="quiz-card">
-            <div class="quiz-category" id="quiz-category-tag">🩺 Salute & Abitudini</div>
-            <h3 class="quiz-question" id="quiz-question-text">Caricamento domanda...</h3>
-            <div id="quiz-options" class="quiz-options"></div>
-            <div id="quiz-feedback" class="quiz-feedback hidden"></div>
-          </div>
-        </section>
+    <!-- TAB 6: IMPOSTAZIONI COMPLETAMENTE MODIFICABILI -->
+    <section id="tab-settings" class="tab-content hidden">
+      <div class="card">
+        <h2 data-i18n="settings_profile_title">Preferenze, Lingua e Fuso Orario</h2>
+        <p class="meta-text settings-desc" data-i18n="settings_profile_desc">Modifica l'identità del tuo eroe (maschio o femmina), la classe, la lingua dell'app o il paese per l'orologio e il reset automatico.</p>
 
-        <!-- SCHEDA ARMERIA ACCESSORI & GADGET -->
-        <section id="tab-shop" class="tab-content card hidden">
-          <div class="section-header">
-            <div>
-              <h2 data-i18n="title_shop">Armeria Accessori & Gadget</h2>
-              <p class="subtitle" id="shop-equipped-summary">Equipaggiati sul personaggio: 0 / 8</p>
-            </div>
-            <span class="badge" id="shop-coins-pill">🪙 0 monete</span>
-          </div>
-
-          <div id="shop-list" class="gear-grid"></div>
-
-          <h3 class="quest-group-title" style="margin-top: 24px;" data-i18n="title_shop_history">📜 Registro Acquisti & Equipaggiamenti</h3>
-          <ul id="redeem-history" class="history-list"></ul>
-        </section>
-
-        <!-- SCHEDA IMPOSTAZIONI -->
-        <section id="tab-settings" class="tab-content card hidden">
-          <h2 data-i18n="settings_profile_title">Preferenze, Lingua e Fuso Orario</h2>
-          <p class="subtitle" data-i18n="settings_profile_desc">Modifica l'identità del tuo eroe (maschio o femmina), la classe, la lingua o il fuso orario.</p>
-
-          <form id="settings-form" class="settings-form">
-            <div class="form-grid-2">
-              <div class="form-group">
-                <label for="set-lang" data-i18n="lbl_lang">Lingua / Language</label>
-                <select id="set-lang">
-                  <option value="it">🇮🇹 Italiano</option>
-                  <option value="en">🇬🇧 English</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="set-tz" data-i18n="lbl_country">Paese / Fuso Orario</label>
-                <select id="set-tz"></select>
-              </div>
-            </div>
-
-            <div class="form-grid-2">
-              <div class="form-group">
-                <label for="set-name" data-i18n="lbl_name_short">Nome Personaggio</label>
-                <input type="text" id="set-name" required maxlength="24" />
-              </div>
-              <div class="form-group">
-                <label for="set-gender" data-i18n="lbl_gender_short">Eroe (Maschio / Femmina)</label>
-                <select id="set-gender">
-                  <option value="male">♂️ Maschio / Male</option>
-                  <option value="female">♀️ Femmina / Female</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-grid-2">
-              <div class="form-group">
-                <label for="set-class" data-i18n="lbl_class_short">Classe</label>
-                <select id="set-class">
-                  <option value="Guerriero">Guerriero / Warrior</option>
-                  <option value="Mago">Mago / Mage</option>
-                  <option value="Assassino">Assassino / Assassin</option>
-                  <option value="Paladino">Paladino / Paladin</option>
-                  <option value="Avventuriero">Avventuriero / Adventurer</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="set-difficulty" data-i18n="lbl_diff_short">Difficoltà</label>
-                <select id="set-difficulty">
-                  <option value="Facile">Facile / Easy (80 XP)</option>
-                  <option value="Normale">Normale / Normal (100 XP)</option>
-                  <option value="Difficile">Difficile / Hard (130 XP)</option>
-                </select>
-              </div>
-            </div>
-
+        <form id="settings-form">
+          <div class="form-row-2">
             <div class="form-group">
-              <label for="set-goal" data-i18n="lbl_goal_short">Obiettivo Principale</label>
-              <select id="set-goal">
-                <option value="goal_strong" data-i18n="goal_strong">💪 Diventare più forte e disciplinato</option>
-                <option value="goal_all" data-i18n="goal_all">🌍 Migliorare in tutto</option>
-                <option value="goal_best" data-i18n="goal_best">👑 Diventare la versione migliore di me stesso</option>
+              <label for="set-lang" data-i18n="lbl_lang">Lingua / Language</label>
+              <select id="set-lang">
+                <option value="it">🇮🇹 Italiano</option>
+                <option value="en">🇬🇧 English</option>
               </select>
             </div>
-
-            <button type="submit" class="btn btn-primary" data-i18n="btn_save_settings">💾 Salva Modifiche</button>
-          </form>
-
-          <hr class="divider" />
-
-          <h3 data-i18n="settings_backup_title">Gestione Salvataggi e Backup</h3>
-          <p class="subtitle" data-i18n="settings_backup_desc">I dati vengono salvati automaticamente e migrano tra le versioni senza perdere progressi.</p>
-
-          <div class="settings-actions">
-            <button type="button" class="btn btn-secondary" id="btn-export" data-i18n="btn_export">⬇️ Esporta Salvataggio (.json)</button>
-            <label class="btn btn-secondary file-label">
-              <span data-i18n="btn_import">⬆️ Importa Salvataggio (.json)</span>
-              <input type="file" id="import-file" accept=".json" hidden />
-            </label>
-            <button type="button" class="btn btn-secondary" id="btn-force-reset-day" data-i18n="btn_force_day">🌅 Forza Reset Giornaliero</button>
-            <button type="button" class="btn btn-danger" id="btn-reset" data-i18n="btn_reset">🗑️ Ricomincia da Zero</button>
+            <div class="form-group">
+              <label for="set-tz" data-i18n="lbl_country">Paese / Fuso Orario</label>
+              <select id="set-tz"></select>
+            </div>
           </div>
 
-          <div class="ethics-box">
-            <p id="ethics-text">🏆 <strong>Regole dell'Avventuriero:</strong> Non perdi mai XP se salti una giornata. Il riposo fa parte dell'allenamento. Non si guadagnano punti saltando i pasti. La missione finale non è raggiungere il livello 100, ma diventare una persona di cui essere orgoglioso.</p>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="set-name" data-i18n="lbl_name_short">Nome Personaggio</label>
+              <input type="text" id="set-name" required maxlength="25">
+            </div>
+            <div class="form-group">
+              <label for="set-gender" data-i18n="lbl_gender_short">Eroe (Maschio / Femmina)</label>
+              <select id="set-gender">
+                <option value="male" data-i18n="gender_male">♂️ Maschio</option>
+                <option value="female" data-i18n="gender_female">♀️ Femmina</option>
+              </select>
+            </div>
           </div>
-        </section>
-      </main>
-    </div>
-  </div>
 
-  <!-- MODAL TRAGUARDO SERIE / SOPRANNOME -->
-  <div id="milestone-modal" class="modal-backdrop hidden">
-    <div class="milestone-card">
-      <div class="milestone-emblem" id="milestone-emblem">🔥</div>
-      <span class="milestone-badge" id="milestone-days">SERIE DI 3 GIORNI</span>
-      <h2 id="milestone-heading">Traguardo di Serie Sbloccato!</h2>
-      <p id="milestone-desc">Hai mantenuto la tua fiamma accesa! Ecco il tuo nuovo soprannome:</p>
-      <div class="milestone-honor-box" id="milestone-honor-name">🔥 «Il Costante»</div>
-      <button type="button" class="btn btn-primary btn-full" id="btn-close-milestone">✨ Fantastico!</button>
-    </div>
-  </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="set-class" data-i18n="lbl_class_short">Classe</label>
+              <select id="set-class">
+                <option value="Guerriero" data-i18n="class_warrior">Guerriero</option>
+                <option value="Mago" data-i18n="class_mage">Mago</option>
+                <option value="Assassino" data-i18n="class_assassin">Assassino</option>
+                <option value="Paladino" data-i18n="class_paladin">Paladino</option>
+                <option value="Avventuriero" data-i18n="class_adventurer">Avventuriero</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="set-difficulty" data-i18n="lbl_diff_short">Difficoltà</label>
+              <select id="set-difficulty">
+                <option value="Facile" data-i18n="diff_easy">🟢 Facile — Progressione fluida (80 XP / livello)</option>
+                <option value="Normale" data-i18n="diff_normal">🟡 Normale — Equilibrata (100 XP / livello)</option>
+                <option value="Difficile" data-i18n="diff_hard">🔴 Difficile — Sfida intensa (130 XP / livello)</option>
+              </select>
+            </div>
+          </div>
 
-  <!-- MODAL TUTORIAL GUIDATO -->
-  <div id="tutorial-modal" class="modal-backdrop hidden">
-    <div class="tutorial-card">
-      <div id="tutorial-slide-view">
-        <div class="tutorial-top">
-          <span class="tutorial-step" id="tutorial-step-badge">PASSO 1 / 7</span>
-          <button type="button" class="tutorial-close-x" id="btn-close-tutorial" aria-label="Chiudi guida">✕</button>
+          <div class="form-group">
+            <label for="set-goal" data-i18n="lbl_goal_short">Obiettivo Principale</label>
+            <select id="set-goal">
+              <option value="goal_strong" data-i18n="goal_strong">💪 Diventare più forte e disciplinato</option>
+              <option value="goal_all" data-i18n="goal_all">🌍 Migliorare in tutto</option>
+              <option value="goal_best" data-i18n="goal_best">👑 Diventare la versione migliore di me stesso</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-primary" data-i18n="btn_save_settings">💾 Salva Modifiche</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="settings_backup_title">Gestione Salvataggi e Backup</h2>
+        <p class="meta-text" data-i18n="settings_backup_desc">I dati vengono salvati automaticamente nel tuo browser e migrano tra le versioni senza perdere missioni completate o progressi. Puoi anche esportare un file di backup (.json).</p>
+        <div class="settings-actions">
+          <button id="btn-export" class="btn btn-primary" data-i18n="btn_export">⬇️ Esporta Salvataggio (.json)</button>
+          <label class="btn btn-secondary file-label">
+            <span data-i18n="btn_import">⬆️ Importa Salvataggio (.json)</span>
+            <input type="file" id="import-file" accept=".json" hidden>
+          </label>
+          <button id="btn-force-reset-day" class="btn btn-secondary" data-i18n="btn_force_day">🌅 Forza Reset Giornaliero</button>
+          <button id="btn-reset" class="btn btn-danger" data-i18n="btn_reset">🗑️ Ricomincia da Zero</button>
         </div>
-        <div class="tutorial-icon" id="tutorial-icon">🛡️</div>
-        <h2 id="tutorial-title">Titolo Tutorial</h2>
-        <p id="tutorial-body">Descrizione passaggio tutorial.</p>
-        <div class="tutorial-dots" id="tutorial-dots"></div>
-        <div class="tutorial-footer">
-          <button type="button" class="btn btn-secondary" id="btn-tutorial-prev">← Indietro</button>
-          <button type="button" class="btn btn-primary" id="btn-tutorial-next">Avanti →</button>
+      </div>
+    </section>
+
+    <!-- BOX ETICO FISSO -->
+    <footer class="card ethics-box">
+      <p id="ethics-text"></p>
+    </footer>
+
+  </div>
+
+  <!-- MODALE TUTORIAL INIZIALE -->
+  <div id="tutorial-modal" class="tutorial-overlay hidden">
+    <div class="tutorial-card">
+      <div class="tutorial-top">
+        <span id="tutorial-step-badge" class="badge">PASSO 1 / 7</span>
+        <button id="btn-close-tutorial" type="button" class="btn-icon-del" aria-label="Chiudi">✕</button>
+      </div>
+
+      <div id="tutorial-slide-view">
+        <div id="tutorial-icon" class="tutorial-icon">🛡️</div>
+        <h2 id="tutorial-title">Il tuo Eroe & Attributi (0–100)</h2>
+        <p id="tutorial-body" class="tutorial-body"></p>
+
+        <div id="tutorial-dots" class="tutorial-dots"></div>
+
+        <div class="tutorial-actions">
+          <button id="btn-tutorial-prev" type="button" class="btn btn-secondary" data-i18n="tut_prev">← Indietro</button>
+          <button id="btn-tutorial-next" type="button" class="btn btn-primary" data-i18n="tut_next">Avanti →</button>
         </div>
       </div>
 
-      <div id="tutorial-confirm-view" class="tutorial-confirm-box hidden">
+      <div id="tutorial-confirm-view" class="tutorial-confirm hidden">
+        <div class="tutorial-icon">🤔</div>
         <h2 id="tut-confirm-title">Sei sicuro?</h2>
-        <p id="tut-confirm-desc">Vuoi chiudere la guida ora? Potrai sempre riaprirla dal pulsante ❓ Guida.</p>
-        <label class="tutorial-checkbox-row">
-          <input type="checkbox" id="chk-dont-show-tutorial" />
+        <p id="tut-confirm-desc" class="tutorial-body tutorial-confirm-desc">
+          Vuoi chiudere la guida ora? Potrai sempre riaprirla dal pulsante ❓ Guida.
+        </p>
+
+        <label class="dont-show-box">
+          <input type="checkbox" id="chk-dont-show-tutorial">
           <span id="tut-dont-show-label">Non far comparire più</span>
         </label>
-        <div class="tutorial-confirm-actions">
-          <button type="button" class="btn btn-secondary" id="btn-tut-back-to-guide">Torna alla guida</button>
-          <button type="button" class="btn btn-primary" id="btn-tut-confirm-close">Conferma</button>
+
+        <div class="tutorial-actions tutorial-confirm-actions">
+          <button id="btn-tut-back-to-guide" type="button" class="btn btn-secondary" data-i18n="tut_back_guide">Torna alla guida</button>
+          <button id="btn-tut-confirm-close" type="button" class="btn btn-primary" data-i18n="tut_confirm_yes">Conferma</button>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- MODALE ANIMAZIONE TRAGUARDO SERIE -->
+  <div id="milestone-modal" class="milestone-overlay hidden">
+    <div class="milestone-modal">
+      <div id="milestone-emblem" class="milestone-emblem">🏅</div>
+      <div id="milestone-days" class="milestone-days">SERIE DI 3 GIORNI</div>
+      <h2 id="milestone-heading">Nuovo Traguardo!</h2>
+      <p id="milestone-desc" class="meta-text milestone-desc"></p>
+      <div id="milestone-honor-name" class="milestone-title-badge">«Il Costante»</div>
+      <button id="btn-close-milestone" class="btn btn-primary btn-full">✨ Fantastico!</button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICHE -->
   <div id="toast" class="toast hidden"></div>
 
   <script src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
