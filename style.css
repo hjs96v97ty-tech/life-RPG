@@ -359,6 +359,21 @@ select:focus {
   min-width: 86px;
 }
 
+.level-box.has-points {
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.28);
+}
+
+.level-box.level-up-flash {
+  animation: levelPulse 0.9s ease;
+}
+
+@keyframes levelPulse {
+  0% { transform: scale(1); box-shadow: 0 0 0 rgba(251, 191, 36, 0); }
+  45% { transform: scale(1.08); box-shadow: 0 0 24px rgba(251, 191, 36, 0.75); }
+  100% { transform: scale(1); box-shadow: 0 0 16px rgba(245, 158, 11, 0.28); }
+}
+
 .level-box .label, .coins-box .label {
   display: block;
   font-size: 0.68rem;
@@ -604,6 +619,7 @@ select:focus {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   margin-bottom: 12px;
   padding-bottom: 8px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
@@ -632,6 +648,7 @@ select:focus {
 
 .stat-bar-row.can-upgrade {
   border-color: var(--gold-bright);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.14);
 }
 
 .stat-bar-top {
@@ -1032,6 +1049,23 @@ select:focus {
 }
 
 /* Armeria Accessori & Gadget */
+.shop-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.shop-filter-group {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.shop-filter-btn {
+  padding: 6px 11px;
+  font-size: 0.8rem;
+}
+
 .shop-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));

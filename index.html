@@ -132,7 +132,7 @@
         </div>
 
         <div class="hero-resources">
-          <div class="level-box">
+          <div id="level-box" class="level-box">
             <span class="label" data-i18n="lbl_level">LIVELLO</span>
             <span id="display-level" class="big-num">1</span>
           </div>
@@ -181,6 +181,7 @@
         <div class="rpg-attributes-panel">
           <div class="panel-header-row">
             <span class="panel-title" data-i18n="panel_attributes">✦ ATTRIBUTI (0 – 100)</span>
+            <span id="unspent-points-pill" class="badge hidden"></span>
           </div>
           <div class="stats-bars-list" id="stats-container"></div>
         </div>
@@ -285,7 +286,13 @@
           <h2 data-i18n="title_shop">Armeria Accessori & Gadget</h2>
           <small id="shop-equipped-summary" class="meta-text"></small>
         </div>
-        <span id="shop-coins-pill" class="badge">🪙 0</span>
+        <div class="shop-header-controls">
+          <div class="shop-filter-group">
+            <button type="button" id="btn-shop-filter-all" class="btn btn-primary shop-filter-btn active" data-filter="all" data-i18n="shop_filter_all">Tutti</button>
+            <button type="button" id="btn-shop-filter-equipped" class="btn btn-secondary shop-filter-btn" data-filter="equipped" data-i18n="shop_filter_equipped">Equipaggiati</button>
+          </div>
+          <span id="shop-coins-pill" class="badge">🪙 0</span>
+        </div>
       </div>
 
       <div id="shop-list" class="shop-grid"></div>

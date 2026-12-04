@@ -1,6 +1,7 @@
-const STORAGE_KEY = "life_rpg_save_v17";
+const STORAGE_KEY = "life_rpg_save_v2.0";
 const LATEST_MIRROR_KEY = "life_rpg_save_latest";
 const LEGACY_KEYS = [
+  "life_rpg_save_v17",
   "life_rpg_save_v7",
   "life_rpg_save_v6",
   "life_rpg_save_v5",
@@ -488,6 +489,7 @@ const I18N = {
     lbl_xp: "Esperienza (XP)",
     total_power: "Potenza Totale",
     panel_attributes: "✦ ATTRIBUTI (0 – 100)",
+    unspent_pill: "{count} pt da assegnare",
     gear_ranks: ["Grado I • Recluta", "Grado II • Forgiato", "Grado III • Veterano", "Grado IV • Campione", "Grado V • Mitico"],
     tab_quests: "📜 Missioni",
     tab_bosses: "🐉 Sfide (Settimanali & Mensili)",
@@ -496,7 +498,7 @@ const I18N = {
     tab_shop: "🛒 Armeria & Gadget",
     tab_settings: "⚙️ Impostazioni",
     title_daily: "Missioni Quotidiane",
-    auto_reset_note: "Si resettano automaticamente a mezzanotte (ora locale) • Le missioni fatte restano salvate tra le versioni",
+    auto_reset_note: "Si resettano automaticamente a mezzanotte (ora locale) • Le missioni fatte restano salvate nello storico",
     main_quests_title: "⚔️ Missioni Principali",
     side_quests_title: "🧭 Missioni Secondarie (2 a scelta dal menu a tendina)",
     hard_quest_title: "🔥 Missione Difficile (1 a scelta dal menu a tendina)",
@@ -524,7 +526,10 @@ const I18N = {
     quiz_correct_msg: "✅ Risposta esatta! Hai guadagnato +20 XP! ",
     quiz_wrong_msg: "❌ Risposta non corretta per oggi. ",
     title_shop: "Armeria Accessori & Gadget",
+    shop_filter_all: "Tutti",
+    shop_filter_equipped: "Equipaggiati",
     shop_equipped_count: "Equipaggiati sul personaggio: {equipped} / {total} (Posseduti: {owned})",
+    no_equipped_items: "Nessun accessorio equipaggiato al momento. Seleziona «Tutti» per acquistarli o indossarli.",
     shop_coins_word: "monete",
     shop_buy: "Acquista",
     shop_equip: "Equipaggia",
@@ -579,7 +584,7 @@ const I18N = {
       {
         icon: "📜",
         title: "Missioni Principali, Secondarie & Difficili",
-        body: "Ogni giorno hai le Missioni Principali, 2 Secondarie a scelta dal menu a tendina e 1 Missione Difficile a scelta dal menu a tendina. Le missioni fatte restano salvate tra le versioni."
+        body: "Ogni giorno hai le Missioni Principali, 2 Secondarie a scelta dal menu a tendina e 1 Missione Difficile a scelta dal menu a tendina. Le missioni fatte restano salvate nello storico."
       },
       {
         icon: "🐉",
@@ -648,6 +653,7 @@ const I18N = {
     lbl_xp: "Experience (XP)",
     total_power: "Total Power",
     panel_attributes: "✦ ATTRIBUTES (0 – 100)",
+    unspent_pill: "{count} pt to spend",
     gear_ranks: ["Rank I • Recruit", "Rank II • Forged", "Rank III • Veteran", "Rank IV • Champion", "Rank V • Mythic"],
     tab_quests: "📜 Quests",
     tab_bosses: "🐉 Challenges (Weekly & Monthly)",
@@ -656,7 +662,7 @@ const I18N = {
     tab_shop: "🛒 Armory & Gadgets",
     tab_settings: "⚙️ Settings",
     title_daily: "Daily Quests",
-    auto_reset_note: "Automatically resets at midnight (local time) • Completed quests stay saved across versions",
+    auto_reset_note: "Automatically resets at midnight (local time) • Completed quests stay saved in your history",
     main_quests_title: "⚔️ Main Quests",
     side_quests_title: "🧭 Side Quests (2 chosen from dropdown)",
     hard_quest_title: "🔥 Hard Quest (1 chosen from dropdown)",
@@ -684,7 +690,10 @@ const I18N = {
     quiz_correct_msg: "✅ Spot on! You earned +20 XP! ",
     quiz_wrong_msg: "❌ Not quite right for today. ",
     title_shop: "Armory Accessories & Gadgets",
+    shop_filter_all: "All",
+    shop_filter_equipped: "Equipped",
     shop_equipped_count: "Equipped on hero: {equipped} / {total} (Owned: {owned})",
+    no_equipped_items: "No accessories equipped right now. Select «All» to buy or equip gear.",
     shop_coins_word: "coins",
     shop_buy: "Buy",
     shop_equip: "Equip",
@@ -739,7 +748,7 @@ const I18N = {
       {
         icon: "📜",
         title: "Main, Side & Hard Daily Quests",
-        body: "Every day features Main Quests, 2 Side Quests chosen from a dropdown, and 1 Hard Quest chosen from a dropdown. Completed quests stay saved across versions."
+        body: "Every day features Main Quests, 2 Side Quests chosen from a dropdown, and 1 Hard Quest chosen from a dropdown. Completed quests stay saved in your history."
       },
       {
         icon: "🐉",
@@ -811,6 +820,8 @@ let state = null;
 let clockInterval = null;
 let pendingMilestones = [];
 let currentTutorialIndex = 0;
+let shopFilterMode = "all";
+let triggerLevelFlash = false;
 
 function clampStat(val) {
   return Math.max(0, Math.min(MAX_STAT_VALUE, Number(val) || 0));
@@ -907,7 +918,6 @@ function mergeTwoStates(base, incoming) {
     out.character.xp = bXp;
   }
 
-  // Non sommare né gonfiare monete tra versioni diverse: usa il saldo del salvataggio attivo/più recente
   const bCoins = Number(out.character.coins) || 0;
   const iCoins = Number(incoming.character?.coins) || 0;
   const bDate = out.lastActiveDate || "";
@@ -955,6 +965,7 @@ function mergeTwoStates(base, incoming) {
     };
   });
 
+  const activeDate = bDate || iDate || getLocalDateKey(out.character.timezone);
   const baseQuests = Array.isArray(out.quests) ? out.quests : [];
   const incQuests = Array.isArray(incoming.quests) ? incoming.quests : [];
   const questById = new Map();
@@ -972,18 +983,22 @@ function mergeTwoStates(base, incoming) {
     });
   });
   if (questById.size > 0) {
-    out.quests = Array.from(questById.values());
+    out.quests = Array.from(questById.values()).map((q) => ({
+      ...q,
+      completed: Boolean(out.completedTodayMap?.[activeDate]?.[`main_${q.id}`] ?? q.completed)
+    }));
   }
 
   const bDs = out.dailySlots || {};
   const iDs = incoming.dailySlots || {};
+  const activeDayMap = out.completedTodayMap?.[activeDate] || {};
   out.dailySlots = {
     side1Id: bDs.side1Id || iDs.side1Id || SECONDARY_QUEST_OPTIONS[0].id,
-    side1Completed: Boolean(bDs.side1Completed || iDs.side1Completed),
+    side1Completed: Boolean(activeDayMap.side1 ?? (bDs.side1Completed || iDs.side1Completed)),
     side2Id: bDs.side2Id || iDs.side2Id || SECONDARY_QUEST_OPTIONS[1].id,
-    side2Completed: Boolean(bDs.side2Completed || iDs.side2Completed),
+    side2Completed: Boolean(activeDayMap.side2 ?? (bDs.side2Completed || iDs.side2Completed)),
     hardId: bDs.hardId || iDs.hardId || HARD_QUEST_OPTIONS[0].id,
-    hardCompleted: Boolean(bDs.hardCompleted || iDs.hardCompleted)
+    hardCompleted: Boolean(activeDayMap.hard1 ?? (bDs.hardCompleted || iDs.hardCompleted))
   };
 
   const logMap = new Map();
@@ -998,7 +1013,7 @@ function mergeTwoStates(base, incoming) {
 
   out.ownedGear = Array.from(new Set([...(incoming.ownedGear || []), ...(out.ownedGear || [])]));
   out.equippedGear = Array.from(new Set([...(incoming.equippedGear || []), ...(out.equippedGear || [])]));
-  out.history = Array.from(new Set([...(out.history || []), ...(incoming.history || [])]));
+  out.history = Array.from(new Set([...(incoming.history || []), ...(out.history || [])]));
 
   if (incoming.challengeTracker || out.challengeTracker) {
     const bCt = out.challengeTracker || {};
@@ -1059,21 +1074,22 @@ function ensureStateStructure() {
 
   const lang = state.character.lang || "it";
   const tz = state?.character?.timezone || "Europe/Rome";
-  const todayKey = state.lastActiveDate || getLocalDateKey(tz);
-  const weekKey = getWeekKey(todayKey);
-  const monthKey = getMonthKey(todayKey);
+  const realTodayKey = getLocalDateKey(tz);
+  const isNewDay = Boolean(state.lastActiveDate && state.lastActiveDate !== realTodayKey);
+  const weekKey = getWeekKey(realTodayKey);
+  const monthKey = getMonthKey(realTodayKey);
 
   if (!state.lastDailyBonusDate) {
-    state.lastDailyBonusDate = todayKey;
+    state.lastDailyBonusDate = realTodayKey;
   }
 
   if (!state.completedTodayMap || typeof state.completedTodayMap !== "object") {
     state.completedTodayMap = {};
   }
-  if (!state.completedTodayMap[todayKey] || typeof state.completedTodayMap[todayKey] !== "object") {
-    state.completedTodayMap[todayKey] = {};
+  if (isNewDay || !state.completedTodayMap[realTodayKey] || typeof state.completedTodayMap[realTodayKey] !== "object") {
+    state.completedTodayMap[realTodayKey] = {};
   }
-  const dayMap = state.completedTodayMap[todayKey];
+  const dayMap = state.completedTodayMap[realTodayKey];
 
   const defaultMains = getDefaultMainQuests(lang);
   if (!Array.isArray(state.quests) || state.quests.length === 0) {
@@ -1082,33 +1098,29 @@ function ensureStateStructure() {
 
   state.quests = state.quests.map((q) => {
     const key = `main_${q.id}`;
-    const isDone = Boolean(q.completed || dayMap[key]);
-    if (isDone) {
-      q.completed = true;
-      dayMap[key] = true;
-    } else {
-      q.completed = false;
-    }
+    const isDone = isNewDay ? false : Boolean(dayMap[key]);
+    q.completed = isDone;
+    if (isDone) dayMap[key] = true;
     return q;
   });
 
   if (!state.dailySlots) {
     state.dailySlots = {
       side1Id: SECONDARY_QUEST_OPTIONS[0].id,
-      side1Completed: Boolean(dayMap.side1),
+      side1Completed: false,
       side2Id: SECONDARY_QUEST_OPTIONS[1].id,
-      side2Completed: Boolean(dayMap.side2),
+      side2Completed: false,
       hardId: HARD_QUEST_OPTIONS[0].id,
-      hardCompleted: Boolean(dayMap.hard1)
+      hardCompleted: false
     };
   } else {
     state.dailySlots.side1Id = state.dailySlots.side1Id || SECONDARY_QUEST_OPTIONS[0].id;
     state.dailySlots.side2Id = state.dailySlots.side2Id || SECONDARY_QUEST_OPTIONS[1].id;
     state.dailySlots.hardId = state.dailySlots.hardId || HARD_QUEST_OPTIONS[0].id;
 
-    state.dailySlots.side1Completed = Boolean(state.dailySlots.side1Completed || dayMap.side1);
-    state.dailySlots.side2Completed = Boolean(state.dailySlots.side2Completed || dayMap.side2);
-    state.dailySlots.hardCompleted = Boolean(state.dailySlots.hardCompleted || dayMap.hard1);
+    state.dailySlots.side1Completed = isNewDay ? false : Boolean(dayMap.side1);
+    state.dailySlots.side2Completed = isNewDay ? false : Boolean(dayMap.side2);
+    state.dailySlots.hardCompleted = isNewDay ? false : Boolean(dayMap.hard1);
 
     if (state.dailySlots.side1Completed) dayMap.side1 = true;
     if (state.dailySlots.side2Completed) dayMap.side2 = true;
@@ -1195,6 +1207,30 @@ function unlogQuestCompletion(slotKey) {
   if (idx !== -1) {
     state.completedQuestLog.splice(idx, 1);
   }
+}
+
+function revertQuestReward(xpAmount, coinsAmount) {
+  const xpPerLevel = getXpNeeded(state.character.difficulty);
+  let remainingXpToRemove = Number(xpAmount) || 0;
+
+  while (remainingXpToRemove > 0) {
+    if (state.character.xp >= remainingXpToRemove) {
+      state.character.xp -= remainingXpToRemove;
+      remainingXpToRemove = 0;
+    } else {
+      remainingXpToRemove -= (state.character.xp + 1);
+      if (state.character.level > 1) {
+        state.character.level -= 1;
+        state.character.unspentStatPoints = Math.max(0, (state.character.unspentStatPoints || 0) - 1);
+        state.character.xp = xpPerLevel - 1;
+      } else {
+        state.character.xp = 0;
+        remainingXpToRemove = 0;
+      }
+    }
+  }
+
+  state.character.coins = Math.max(0, (state.character.coins || 0) - (Number(coinsAmount) || 0));
 }
 
 function syncChallengePeriods(todayKey) {
@@ -1394,17 +1430,17 @@ function checkAutomaticDayRollover(notify = true) {
 
   const tz = state.character.timezone || "Europe/Rome";
   const todayKey = getLocalDateKey(tz);
-  syncChallengePeriods(todayKey);
 
   if (!state.lastActiveDate) {
     state.lastActiveDate = todayKey;
     state.lastDailyBonusDate = todayKey;
+    syncChallengePeriods(todayKey);
     saveState();
     return;
   }
 
   if (state.lastActiveDate !== todayKey) {
-    const dayGap = diffDaysBetweenKeys(state.lastActiveDate, todayKey);
+    const dayGap = Math.max(1, diffDaysBetweenKeys(state.lastActiveDate, todayKey));
     const prevStreak = state.streak.count || 0;
 
     if (dayGap === 1) {
@@ -1413,9 +1449,11 @@ function checkAutomaticDayRollover(notify = true) {
       state.streak.count = 1;
     }
 
+    state.lastActiveDate = todayKey;
     syncChallengePeriods(todayKey);
-    state.challengeTracker.weeklyActiveDays += 1;
-    state.challengeTracker.monthlyActiveDays += 1;
+
+    state.challengeTracker.weeklyActiveDays = Math.min(7, (state.challengeTracker.weeklyActiveDays || 1) + Math.min(7, dayGap));
+    state.challengeTracker.monthlyActiveDays = Math.min(31, (state.challengeTracker.monthlyActiveDays || 1) + Math.min(31, dayGap));
 
     state.completedTodayMap[todayKey] = {};
     state.quests.forEach((q) => (q.completed = false));
@@ -1423,7 +1461,6 @@ function checkAutomaticDayRollover(notify = true) {
     state.dailySlots.side2Completed = false;
     state.dailySlots.hardCompleted = false;
     resetDailyQuizState(todayKey);
-    state.lastActiveDate = todayKey;
 
     if (state.lastDailyBonusDate !== todayKey) {
       state.lastDailyBonusDate = todayKey;
@@ -2009,11 +2046,22 @@ function renderHistoryAndChart() {
 }
 
 // --- ARMERIA ACCESSORI & GADGET ---
+function updateShopFilterButtons() {
+  document.querySelectorAll(".shop-filter-btn").forEach((btn) => {
+    const active = btn.dataset.filter === shopFilterMode;
+    btn.classList.toggle("active", active);
+    btn.classList.toggle("btn-primary", active);
+    btn.classList.toggle("btn-secondary", !active);
+  });
+}
+
 function renderShop() {
   const grid = document.getElementById("shop-list");
   if (!grid || !state) return;
 
   ensureStateStructure();
+  updateShopFilterButtons();
+
   const lang = state.character.lang || "it";
   const dict = I18N[lang] || I18N.it;
   const coins = state.character.coins || 0;
@@ -2026,7 +2074,15 @@ function renderShop() {
 
   grid.innerHTML = "";
 
-  HERO_GEAR_CATALOG.forEach((item) => {
+  const visibleItems = shopFilterMode === "equipped"
+    ? HERO_GEAR_CATALOG.filter((item) => state.equippedGear.includes(item.id))
+    : HERO_GEAR_CATALOG;
+
+  if (!visibleItems.length) {
+    grid.innerHTML = `<div class="card"><p class="meta-text">${dict.no_equipped_items}</p></div>`;
+  }
+
+  visibleItems.forEach((item) => {
     const info = item[lang] || item.it;
     const isOwned = state.ownedGear.includes(item.id);
     const isEquipped = state.equippedGear.includes(item.id);
@@ -2401,6 +2457,10 @@ function addXpAndCoins(xpAmount, statKey = null, emitToast = true) {
     leveledUp = true;
   }
 
+  if (leveledUp) {
+    triggerLevelFlash = true;
+  }
+
   if (emitToast) {
     if (leveledUp) {
       showToast(`🎉 LEVEL UP! Lv ${state.character.level} (${getTitleForLevel(state.character.level, lang)})!`);
@@ -2456,6 +2516,27 @@ function renderHero() {
   document.getElementById("display-level").textContent = c.level;
   document.getElementById("display-coins").textContent = `🪙 ${c.coins}`;
   document.getElementById("display-xp-text").textContent = `${c.xp} / ${xpNeeded} XP`;
+
+  const levelBox = document.getElementById("level-box");
+  if (levelBox) {
+    levelBox.classList.toggle("has-points", c.unspentStatPoints > 0);
+    if (triggerLevelFlash) {
+      levelBox.classList.remove("level-up-flash");
+      void levelBox.offsetWidth;
+      levelBox.classList.add("level-up-flash");
+      triggerLevelFlash = false;
+    }
+  }
+
+  const unspentPill = document.getElementById("unspent-points-pill");
+  if (unspentPill) {
+    if (c.unspentStatPoints > 0) {
+      unspentPill.textContent = dict.unspent_pill.replace("{count}", c.unspentStatPoints);
+      unspentPill.classList.remove("hidden");
+    } else {
+      unspentPill.classList.add("hidden");
+    }
+  }
 
   const pct = Math.min(100, Math.round((c.xp / xpNeeded) * 100));
   document.getElementById("xp-bar-fill").style.width = `${pct}%`;
@@ -2586,9 +2667,8 @@ function renderQuests() {
   mainList.innerHTML = "";
   state.quests.forEach((q) => {
     const slotKey = `main_${q.id}`;
-    const isDone = Boolean(q.completed || dayMap[slotKey]);
+    const isDone = Boolean(dayMap[slotKey]);
     q.completed = isDone;
-    if (isDone) dayMap[slotKey] = true;
 
     const icon = STAT_ICONS[q.stat] || "⭐";
     const label = dict["stat_" + q.stat] || "";
@@ -2627,8 +2707,7 @@ function renderQuests() {
         delete dayMap[slotKey];
         unlogQuestCompletion(slotKey);
         recordQuestProgressChange(-1);
-        state.character.xp = Math.max(0, state.character.xp - quest.xp);
-        state.character.coins = Math.max(0, state.character.coins - coinsReward);
+        revertQuestReward(quest.xp, coinsReward);
         saveState();
         renderAll();
       }
@@ -2693,8 +2772,7 @@ function renderQuests() {
           delete dayMap.side1;
           unlogQuestCompletion("side1");
           recordQuestProgressChange(-1);
-          state.character.xp = Math.max(0, state.character.xp - prev.xp);
-          state.character.coins = Math.max(0, state.character.coins - calculateCoinsForXp(prev.xp));
+          revertQuestReward(prev.xp, calculateCoinsForXp(prev.xp));
           ds.side1Completed = false;
         }
         ds.side1Id = newId;
@@ -2704,8 +2782,7 @@ function renderQuests() {
           delete dayMap.side2;
           unlogQuestCompletion("side2");
           recordQuestProgressChange(-1);
-          state.character.xp = Math.max(0, state.character.xp - prev.xp);
-          state.character.coins = Math.max(0, state.character.coins - calculateCoinsForXp(prev.xp));
+          revertQuestReward(prev.xp, calculateCoinsForXp(prev.xp));
           ds.side2Completed = false;
         }
         ds.side2Id = newId;
@@ -2738,8 +2815,7 @@ function renderQuests() {
         delete dayMap[slotKey];
         unlogQuestCompletion(slotKey);
         recordQuestProgressChange(-1);
-        state.character.xp = Math.max(0, state.character.xp - chosen.xp);
-        state.character.coins = Math.max(0, state.character.coins - coinsReward);
+        revertQuestReward(chosen.xp, coinsReward);
         saveState();
         renderAll();
       }
@@ -2783,8 +2859,7 @@ function renderQuests() {
       delete dayMap.hard1;
       unlogQuestCompletion("hard1");
       recordQuestProgressChange(-1);
-      state.character.xp = Math.max(0, state.character.xp - prev.xp);
-      state.character.coins = Math.max(0, state.character.coins - calculateCoinsForXp(prev.xp));
+      revertQuestReward(prev.xp, calculateCoinsForXp(prev.xp));
       ds.hardCompleted = false;
     }
     ds.hardId = e.target.value;
@@ -2806,8 +2881,7 @@ function renderQuests() {
       delete dayMap.hard1;
       unlogQuestCompletion("hard1");
       recordQuestProgressChange(-1);
-      state.character.xp = Math.max(0, state.character.xp - chosen.xp);
-      state.character.coins = Math.max(0, state.character.coins - calculateCoinsForXp(chosen.xp));
+      revertQuestReward(chosen.xp, calculateCoinsForXp(chosen.xp));
       saveState();
       renderAll();
     }
@@ -2900,6 +2974,13 @@ function bindEvents() {
     } else {
       askCloseTutorial();
     }
+  });
+
+  document.querySelectorAll(".shop-filter-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      shopFilterMode = btn.dataset.filter || "all";
+      renderShop();
+    });
   });
 
   document.getElementById("btn-close-milestone").addEventListener("click", () => {
@@ -3006,6 +3087,7 @@ function bindEvents() {
     state.character.goal = document.getElementById("set-goal").value;
 
     saveState();
+    checkAutomaticDayRollover(true);
     renderAll();
     startLiveClock();
     showToast(I18N[newLang].toast_settings_saved);
@@ -3026,16 +3108,16 @@ function bindEvents() {
     const prevStreak = state.streak.count || 0;
     const todayKey = getLocalDateKey(tz);
     state.streak.count = prevStreak + 1;
+    state.lastActiveDate = todayKey;
     syncChallengePeriods(todayKey);
-    state.challengeTracker.weeklyActiveDays += 1;
-    state.challengeTracker.monthlyActiveDays += 1;
+    state.challengeTracker.weeklyActiveDays = Math.min(7, (state.challengeTracker.weeklyActiveDays || 1) + 1);
+    state.challengeTracker.monthlyActiveDays = Math.min(31, (state.challengeTracker.monthlyActiveDays || 1) + 1);
     state.completedTodayMap[todayKey] = {};
     state.quests.forEach((q) => (q.completed = false));
     state.dailySlots.side1Completed = false;
     state.dailySlots.side2Completed = false;
     state.dailySlots.hardCompleted = false;
     resetDailyQuizState(todayKey);
-    state.lastActiveDate = todayKey;
     state.lastDailyBonusDate = todayKey;
     addXpAndCoins(DAILY_LOGIN_XP, "disciplina", false);
     checkNewMilestones(prevStreak, state.streak.count);
