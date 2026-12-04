@@ -1,4 +1,4 @@
-const CACHE_NAME = "life-rpg-v2.0";
+const CACHE_NAME = "life-rpg-v2.1";
 const ASSETS = [
   "./",
   "./index.html",
@@ -20,7 +20,7 @@ self.addEventListener("activate", (event) => {
       Promise.all(
         keys
           .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
+          .map((oldKey) => caches.delete(oldKey))
       )
     ).then(() => self.clients.claim())
   );
@@ -28,13 +28,12 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
-
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
         if (networkResponse && networkResponse.status === 200) {
-          const copy = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          const clone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
         return networkResponse;
       })

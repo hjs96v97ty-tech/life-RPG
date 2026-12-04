@@ -110,7 +110,11 @@
     <header class="card hero-card rpg-showcase-card">
       <div class="clock-bar">
         <span id="live-date">📅 --/--/----</span>
-        <span id="live-time" class="clock-time">🕒 --:--:--</span>
+        <div class="clock-right-controls">
+          <button id="btn-toggle-sound" type="button" class="btn-mini-pill" title="Audio">🔊</button>
+          <button id="btn-open-share" type="button" class="btn-mini-pill share-pill-btn" data-i18n="btn_share_card">📸 Card</button>
+          <span id="live-time" class="clock-time">🕒 --:--:--</span>
+        </div>
       </div>
 
       <div class="hero-top">
@@ -121,6 +125,9 @@
               <span id="streak-flame" class="streak-flame">🔥</span>
               <span id="streak-count">1</span>
               <span id="streak-label">giorno</span>
+            </span>
+            <span id="freeze-shield-pill" class="freeze-pill" title="Scudo della Fiamma">
+              ❄️ <span id="freeze-count">0</span>
             </span>
             <button id="btn-open-tutorial" type="button" class="btn-help" data-i18n="btn_tutorial">❓ Guida</button>
           </div>
@@ -207,6 +214,15 @@
         </div>
       </div>
 
+      <!-- MINI-SFIDE GIORNALIERE ABITUDINI -->
+      <div class="card quick-habits-card">
+        <div class="quick-habits-header">
+          <h3 data-i18n="quick_habits_title">⚡ Check-in Rapido Abitudini (+5 XP ciascuna)</h3>
+          <span id="quick-habits-pill" class="badge">0 / 3</span>
+        </div>
+        <div id="quick-habits-list" class="quick-habits-grid"></div>
+      </div>
+
       <h3 class="quest-group-title" data-i18n="main_quests_title">⚔️ Missioni Principali</h3>
       <div id="main-quests-list" class="list-stack quest-section-block"></div>
 
@@ -268,7 +284,10 @@
           <h2 data-i18n="title_quiz">Quiz Giornaliero</h2>
           <small id="quiz-subtitle" class="meta-text"></small>
         </div>
-        <span class="badge quiz-reward-badge">+20 XP</span>
+        <div class="quiz-badges-right">
+          <span id="quiz-difficulty-pill" class="badge">Livello 1</span>
+          <span class="badge quiz-reward-badge">+20 XP</span>
+        </div>
       </div>
 
       <div class="card quiz-card">
@@ -295,6 +314,21 @@
         </div>
       </div>
 
+      <!-- CONSUMABILE SPECIALE: SCUDO DELLA FIAMMA -->
+      <div class="card freeze-shop-card">
+        <div class="freeze-shop-info">
+          <div class="gear-icon-box">❄️</div>
+          <div>
+            <div class="gear-title-row">
+              <strong data-i18n="freeze_item_title">Scudo della Fiamma (Streak Freeze)</strong>
+              <span id="freeze-owned-pill" class="badge">0 / 2</span>
+            </div>
+            <p class="gear-desc" data-i18n="freeze_item_desc">Salva automaticamente la tua serie se per un giorno non riesci ad aprire l'app. Ottenibile anche raggiungendo i traguardi della serie!</p>
+          </div>
+        </div>
+        <button type="button" id="btn-buy-freeze" class="btn btn-gold">🪙 90</button>
+      </div>
+
       <div id="shop-list" class="shop-grid"></div>
 
       <div class="card history-card">
@@ -305,6 +339,13 @@
 
     <!-- TAB 6: IMPOSTAZIONI COMPLETAMENTE MODIFICABILI -->
     <section id="tab-settings" class="tab-content hidden">
+      <!-- TEMI VISIVI SBLOCCABILI -->
+      <div class="card">
+        <h2 data-i18n="themes_title">🎨 Temi Visivi Sbloccabili</h2>
+        <p class="meta-text settings-desc" data-i18n="themes_desc">Sblocca nuove palette cromatiche salendo di livello o aumentando la tua serie giornaliera.</p>
+        <div id="themes-grid" class="themes-grid"></div>
+      </div>
+
       <div class="card">
         <h2 data-i18n="settings_profile_title">Preferenze, Lingua e Fuso Orario</h2>
         <p class="meta-text settings-desc" data-i18n="settings_profile_desc">Modifica l'identità del tuo eroe (maschio o femmina), la classe, la lingua dell'app o il paese per l'orologio e il reset automatico.</p>
@@ -392,6 +433,54 @@
       <p id="ethics-text"></p>
     </footer>
 
+  </div>
+
+  <!-- MODALE CARD CONDIVISIONE TRAGUARDO -->
+  <div id="share-modal" class="tutorial-overlay hidden">
+    <div class="tutorial-card share-modal-card">
+      <div class="tutorial-top">
+        <span class="badge" data-i18n="share_kicker">✦ CHRONICLE CARD</span>
+        <button id="btn-close-share" type="button" class="btn-icon-del" aria-label="Chiudi">✕</button>
+      </div>
+
+      <div id="share-summary-preview" class="share-summary-box">
+        <div class="share-top-row">
+          <span id="share-rank-pill" class="badge">Principiante</span>
+          <span id="share-streak-pill" class="streak-pill">🔥 1g</span>
+        </div>
+        <h2 id="share-hero-name" class="share-hero-title">Avventuriero</h2>
+        <p id="share-hero-sub" class="meta-text"></p>
+
+        <div class="share-stats-grid">
+          <div class="share-stat-cell">
+            <span class="label" data-i18n="lbl_level">LIVELLO</span>
+            <strong id="share-val-level">1</strong>
+          </div>
+          <div class="share-stat-cell">
+            <span class="label">XP</span>
+            <strong id="share-val-xp">0</strong>
+          </div>
+          <div class="share-stat-cell">
+            <span class="label" data-i18n="share_challenges_lbl">SFIDE</span>
+            <strong id="share-val-challenges">0</strong>
+          </div>
+          <div class="share-stat-cell">
+            <span class="label" data-i18n="share_quests_lbl">MISSIONI</span>
+            <strong id="share-val-quests">0</strong>
+          </div>
+        </div>
+
+        <div class="share-footer-line">
+          <span data-i18n="total_power">Potenza Totale</span>
+          <strong id="share-val-power" class="gold">5 / 500</strong>
+        </div>
+      </div>
+
+      <div class="tutorial-actions share-actions">
+        <button id="btn-copy-share" type="button" class="btn btn-secondary" data-i18n="btn_copy_summary">📋 Copia Testo</button>
+        <button id="btn-download-share" type="button" class="btn btn-gold" data-i18n="btn_download_png">🖼️ Scarica Card PNG</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODALE TUTORIAL INIZIALE -->

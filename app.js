@@ -1,4 +1,4 @@
-const STORAGE_KEY = "life_rpg_save_v2.0";
+const STORAGE_KEY = "life_rpg_save_v2.1";
 const LATEST_MIRROR_KEY = "life_rpg_save_latest";
 const LEGACY_KEYS = [
   "life_rpg_save_v17",
@@ -13,6 +13,9 @@ const LEGACY_KEYS = [
 
 const DAILY_LOGIN_XP = 10;
 const DAILY_QUIZ_XP = 20;
+const QUICK_HABIT_XP = 5;
+const FREEZE_SHIELD_COST = 90;
+const MAX_FREEZE_SHIELDS = 2;
 const MAX_STAT_VALUE = 100;
 
 function calculateCoinsForXp(xpAmount) {
@@ -25,6 +28,59 @@ function calculateCoinsForXp(xpAmount) {
   return 2;
 }
 
+// --- WEB AUDIO API SYNTHESIZER ---
+let audioCtx = null;
+function playSfx(type) {
+  if (!state?.preferences?.soundEnabled) return;
+  try {
+    if (!audioCtx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      audioCtx = new AudioContextClass();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    const now = audioCtx.currentTime;
+    const playTone = (freq, duration, wave = "sine", delay = 0, vol = 0.08) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(freq, now + delay);
+      gain.gain.setValueAtTime(vol, now + delay);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + delay);
+      osc.stop(now + delay + duration);
+    };
+
+    if (type === "check") {
+      playTone(587.33, 0.11, "triangle", 0, 0.07);
+      playTone(880, 0.16, "triangle", 0.07, 0.07);
+    } else if (type === "levelup") {
+      playTone(523.25, 0.14, "triangle", 0, 0.09);
+      playTone(659.25, 0.14, "triangle", 0.1, 0.09);
+      playTone(783.99, 0.14, "triangle", 0.2, 0.09);
+      playTone(1046.5, 0.32, "triangle", 0.3, 0.11);
+    } else if (type === "victory") {
+      playTone(440, 0.12, "sine", 0, 0.08);
+      playTone(554.37, 0.12, "sine", 0.09, 0.08);
+      playTone(659.25, 0.24, "sine", 0.18, 0.09);
+    } else if (type === "error") {
+      playTone(220, 0.16, "sawtooth", 0, 0.05);
+      playTone(175, 0.22, "sawtooth", 0.12, 0.05);
+    } else if (type === "buy") {
+      playTone(987.77, 0.09, "sine", 0, 0.07);
+      playTone(1318.51, 0.18, "sine", 0.07, 0.08);
+    } else {
+      playTone(520, 0.06, "sine", 0, 0.04);
+    }
+  } catch {
+    // Ignora blocchi autoplay audio del browser
+  }
+}
+
 const STREAK_MILESTONES = [
   { days: 3, emblem: "🔥", it: "Il Costante", en: "The Steady" },
   { days: 10, emblem: "⚡", it: "L'Inarrestabile", en: "The Unstoppable" },
@@ -32,6 +88,65 @@ const STREAK_MILESTONES = [
   { days: 100, emblem: "⏳", it: "Guardiano del Tempo", en: "Timekeeper" },
   { days: 200, emblem: "🏛️", it: "Titano della Disciplina", en: "Discipline Titan" },
   { days: 300, emblem: "👑", it: "Leggenda Vivente", en: "Living Legend" }
+];
+
+const UNLOCKABLE_THEMES = [
+  {
+    id: "default",
+    minLevel: 1,
+    minStreak: 1,
+    swatches: ["#07090e", "#6366f1", "#f59e0b"],
+    it: { name: "Gold & Indigo", req: "Predefinito" },
+    en: { name: "Gold & Indigo", req: "Default" }
+  },
+  {
+    id: "cyberpunk",
+    minLevel: 3,
+    minStreak: 3,
+    swatches: ["#050510", "#ec4899", "#22d3ee"],
+    it: { name: "Neon Cyberpunk", req: "Livello 3 o Serie 3g" },
+    en: { name: "Neon Cyberpunk", req: "Level 3 or 3d Streak" }
+  },
+  {
+    id: "dragonfire",
+    minLevel: 6,
+    minStreak: 10,
+    swatches: ["#060b08", "#10b981", "#f97316"],
+    it: { name: "Forest Dragonfire", req: "Livello 6 o Serie 10g" },
+    en: { name: "Forest Dragonfire", req: "Level 6 or 10d Streak" }
+  },
+  {
+    id: "monochrome",
+    minLevel: 10,
+    minStreak: 30,
+    swatches: ["#080808", "#737373", "#ffffff"],
+    it: { name: "Minimal Monochrome", req: "Livello 10 o Serie 30g" },
+    en: { name: "Minimal Monochrome", req: "Level 10 or 30d Streak" }
+  }
+];
+
+const QUICK_HABITS = [
+  {
+    id: "qh_move",
+    stat: "energia",
+    icon: "🏃",
+    it: "Hai fatto movimento oggi?",
+    en: "Did you move your body today?"
+  },
+  {
+    id: "qh_sleep",
+    stat: "salute",
+    icon: "😴",
+    it: "Hai dormito bene stanotte?",
+    en: "Did you sleep well last night?"
+  },
+  {
+    id: "qh_water",
+    stat: "salute",
+    icon: "💧",
+    it: "Hai bevuto acqua a sufficienza?",
+    en: "Did you drink enough water?"
+  }
 ];
 
 const HERO_GEAR_CATALOG = [
@@ -233,33 +348,24 @@ const HARD_QUEST_OPTIONS = [
   }
 ];
 
+// Quiz organizzati per fascia di difficoltà progressiva (tier 1 -> 3)
 const DAILY_QUIZZES = {
   it: [
     {
+      tier: 1,
       cat: "🩺 Salute & Sonno",
       stat: "salute",
-      q: "Perché dormire abbastanza la sera aiuta sia il recupero fisico sia la memoria?",
+      q: "Perché dormire 8–9 ore la sera aiuta sia il recupero fisico sia la memoria?",
       options: [
         "Perché durante il sonno profondo il corpo ripara i tessuti e il cervello consolida ciò che hai studiato",
         "Perché dormire poco accelera il metabolismo in modo sano",
         "Perché il cervello smette di consumare energia solo se dormi meno di 5 ore"
       ],
       correct: 0,
-      explain: "Il sonno regolare favorisce il recupero muscolare, l'equilibrio ormonale e il consolidamento della memoria."
+      explain: "Durante il sonno profondo aumenta la secrezione dell'ormone della crescita (GH) per riparare i muscoli e l'ippocampo trasferisce le nozioni nella memoria a lungo termine."
     },
     {
-      cat: "⚔️ Essenza di LIFE RPG",
-      stat: "disciplina",
-      q: "Secondo le regole di LIFE RPG, cosa succede se salti un giorno di allenamento o missioni?",
-      options: [
-        "Perdi tutti gli XP accumulati finora",
-        "Non perdi mai gli XP guadagnati: il riposo fa parte del percorso e riparti con calma",
-        "Il tuo livello scende automaticamente a 1"
-      ],
-      correct: 1,
-      explain: "La costanza nel lungo periodo batte la perfezione di un singolo giorno: non perdi mai gli XP già conquistati."
-    },
-    {
+      tier: 1,
       cat: "💧 Idratazione & Energia",
       stat: "energia",
       q: "Qual è un segnale comune di lieve disidratazione durante la giornata?",
@@ -269,21 +375,10 @@ const DAILY_QUIZZES = {
         "Riduzione della frequenza cardiaca a riposo"
       ],
       correct: 1,
-      explain: "Anche una lieve disidratazione può far calare attenzione ed energia mentale: bere regolarmente aiuta."
+      explain: "Anche una perdita dell'1–2% di liquidi riduce il volume plasmatico e l'ossigenazione cerebrale, causando cali di attenzione e affaticamento precoce."
     },
     {
-      cat: "💪 Forza & Costanza",
-      stat: "forza",
-      q: "Cosa rende davvero efficace un obiettivo a tappe come una sfida settimanale o mensile?",
-      options: [
-        "Provare a fare tutto in un solo pomeriggio fino allo sfinimento",
-        "Svolgere le missioni giornaliere con costanza giorno dopo giorno",
-        "Cambiare obiettivo ogni due giorni"
-      ],
-      correct: 1,
-      explain: "La costanza quotidiana sulle missioni fa avanzare in modo reale e automatico le sfide."
-    },
-    {
+      tier: 1,
       cat: "🥗 Nutrizione & Salute",
       stat: "salute",
       q: "Qual è una scelta equilibrata per sostenere energia e salute quotidiana?",
@@ -293,71 +388,90 @@ const DAILY_QUIZZES = {
         "Vivere solo di snack dolci e bevande zuccherate"
       ],
       correct: 1,
-      explain: "Un'alimentazione equilibrata e regolare sostiene energia stabile, recupero e salute."
+      explain: "Carboidrati complessi e fibre rallentano l'assorbimento del glucosio evitando picchi e crolli glicemici, mentre le proteine forniscono amminoacidi essenziali."
     },
     {
-      cat: "🧠 Mente & Studio",
+      tier: 2,
+      cat: "💪 Fisiologia & Allenamento",
+      stat: "forza",
+      q: "Perché i tendini e le articolazioni richiedono progressioni graduali rispetto ai muscoli?",
+      options: [
+        "Perché i tendini hanno una vascolarizzazione minore rispetto al tessuto muscolare e si adattano più lentamente",
+        "Perché i tendini non possono mai rinforzarsi con l'esercizio",
+        "Perché i muscoli si rigenerano solo una volta al mese"
+      ],
+      correct: 0,
+      explain: "Il tessuto muscolare è molto vascolarizzato e recupera in 48–72 ore, mentre il collagene tendineo ha un ricambio metabolico più lento e necessita di carichi progressivi."
+    },
+    {
+      tier: 2,
+      cat: "🧠 Neuroscienze & Studio",
       stat: "intelligenza",
-      q: "Quale abitudine rende lo studio o l'apprendimento di una nuova abilità più efficace?",
+      q: "Perché il 'richiamo attivo' (chiudere il libro e ripetere o fare esercizi) batte la semplice rilettura?",
       options: [
-        "Sessioni focalizzate con pause brevi e ripasso attivo",
-        "Tenere aperte notifiche, video e chat mentre provi a concentrarti",
-        "Leggere una pagina a memoria senza fermarti a capire"
+        "Perché rileggere attiva solo il riconoscimento passivo, mentre il richiamo rafforza le sinapsi di recupero",
+        "Perché rileggere consuma troppi carboidrati",
+        "Perché studiare senza pause elimina la necessità di dormire"
       ],
       correct: 0,
-      explain: "L'attenzione focalizzata senza distrazioni e il richiamo attivo aiutano a fissare i concetti."
+      explain: "La rilettura crea un'illusione di familiarità; sforzarsi di estrarre l'informazione dalla memoria consolida i circuiti neurali legati a quel concetto."
     },
     {
-      cat: "🛡️ Disciplina & Identità",
-      stat: "disciplina",
-      q: "Qual è il vero traguardo finale in LIFE RPG?",
-      options: [
-        "Diventare ogni giorno una persona più coerente e di cui essere orgoglioso",
-        "Accumulare monete senza mai godersi una ricompensa meritata",
-        "Confrontarsi continuamente con gli altri per sentirsi superiore"
-      ],
-      correct: 0,
-      explain: "I numeri, i livelli e i soprannomi sono uno specchio del tuo impegno: il vero premio è chi diventi."
-    },
-    {
-      cat: "🏃 Movimento Quotidiano",
+      tier: 2,
+      cat: "☀️ Ritmo Circadiano",
       stat: "energia",
-      q: "Perché anche una camminata all'aperto o un po' di mobilità fanno bene nei giorni più leggeri?",
+      q: "Come influisce la luce naturale al mattino sulla qualità del sonno la sera seguente?",
       options: [
-        "Attivano la circolazione, schiariscono la mente e mantengono attiva la routine",
-        "Sostituiscono completamente il sonno notturno",
-        "Fanno salire il livello senza alcun impegno"
+        "Non ha alcun effetto sull'orologio biologico",
+        "Blocca la melatonina mattutina e avvia il timer biologico che la rilascerà circa 14–16 ore dopo",
+        "Riduce permanentemente il bisogno di dormire"
+      ],
+      correct: 1,
+      explain: "I fotorecettori retinici comunicano con il nucleo soprachiasmatico: la luce mattutina sincronizza cortisolo diurno e picco serale di melatonina."
+    },
+    {
+      tier: 3,
+      cat: "🧬 Metabolismo & Recupero",
+      stat: "salute",
+      q: "Cosa succede se si mantiene un deficit calorico eccessivo e prolungato mentre ci si allena intensamente?",
+      options: [
+        "Aumentano i livelli di cortisolo, cala il recupero neuromuscolare e diminuisce la sintesi proteica",
+        "Il corpo costruisce massa muscolare più velocemente",
+        "Il sistema immunitario diventa immune alla stanchezza"
       ],
       correct: 0,
-      explain: "Il movimento leggero all'aperto migliora il tono dell'umore e aiuta a restare in movimento senza sovraccaricarti."
+      explain: "Una scarsa disponibilità energetica (LEA) inibisce i processi anabolici, alza lo stress cortisolemico e compromette il recupero tendineo e immunitario."
+    },
+    {
+      tier: 3,
+      cat: "🛡️ Psicologia delle Abitudini",
+      stat: "disciplina",
+      q: "Perché la regola 'mai saltare due giorni di fila' funziona meglio della ricerca della perfezione assoluta?",
+      options: [
+        "Perché evita che un singolo imprevisto si trasformi in una nuova abitudine di abbandono",
+        "Perché saltare un giorno cancella tutti i progressi fisiologici",
+        "Perché la disciplina dipende solo dalla motivazione momentanea"
+      ],
+      correct: 0,
+      explain: "Un singolo giorno di pausa non intacca gli adattamenti acquisiti, ma riprendere subito il giorno dopo preserva l'identità e l'automatismo dell'abitudine."
     }
   ],
   en: [
     {
+      tier: 1,
       cat: "🩺 Health & Sleep",
       stat: "salute",
-      q: "Why does getting enough sleep matter for both physical recovery and learning?",
+      q: "Why does getting 8–9 hours of sleep matter for both physical recovery and memory?",
       options: [
-        "Deep sleep supports tissue recovery and helps your brain consolidate what you learned",
+        "Deep sleep supports tissue repair and helps your brain consolidate what you learned",
         "Sleeping very little speeds up healthy metabolism",
         "Your brain only saves energy if you sleep under 5 hours"
       ],
       correct: 0,
-      explain: "Consistent sleep supports physical recovery, hormonal balance, and memory consolidation."
+      explain: "Deep sleep boosts growth hormone release for muscle repair while the hippocampus transfers daily learning into long-term memory."
     },
     {
-      cat: "⚔️ LIFE RPG Essence",
-      stat: "disciplina",
-      q: "According to LIFE RPG rules, what happens if you miss a day of quests or training?",
-      options: [
-        "You lose all XP earned so far",
-        "You never lose earned XP: rest is part of the journey and you keep going",
-        "Your level drops back to 1 automatically"
-      ],
-      correct: 1,
-      explain: "Long-term consistency beats single-day perfection—your earned XP stays yours."
-    },
-    {
+      tier: 1,
       cat: "💧 Hydration & Energy",
       stat: "energia",
       q: "What is a common sign of mild dehydration during the day?",
@@ -367,21 +481,10 @@ const DAILY_QUIZZES = {
         "A drop in resting heart rate"
       ],
       correct: 1,
-      explain: "Even mild dehydration can dip mental focus and energy; drinking water steadily helps."
+      explain: "Even a 1–2% fluid loss lowers blood volume and brain oxygenation, leading to reduced concentration and early fatigue."
     },
     {
-      cat: "💪 Strength & Consistency",
-      stat: "forza",
-      q: "What makes weekly and monthly challenges advance reliably?",
-      options: [
-        "Trying to do everything in one exhausting afternoon",
-        "Completing daily quests consistently day after day",
-        "Changing your goal every two days"
-      ],
-      correct: 1,
-      explain: "Consistent daily quest completion drives your weekly and monthly challenge progress automatically."
-    },
-    {
+      tier: 1,
       cat: "🥗 Nutrition & Health",
       stat: "salute",
       q: "Which habit best supports steady daily energy and health?",
@@ -391,43 +494,72 @@ const DAILY_QUIZZES = {
         "Living off sugary snacks and sweet drinks"
       ],
       correct: 1,
-      explain: "Balanced, regular meals support steady energy, recovery, and overall health."
+      explain: "Complex carbs and fiber slow glucose absorption to prevent energy crashes, while protein supplies essential amino acids."
     },
     {
-      cat: "🧠 Mind & Study",
+      tier: 2,
+      cat: "💪 Physiology & Training",
+      stat: "forza",
+      q: "Why do tendons and joints need slower progression than muscles?",
+      options: [
+        "Tendons have lower blood supply than muscle tissue and adapt at a slower metabolic pace",
+        "Tendons can never adapt to mechanical load",
+        "Muscles only recover once per month"
+      ],
+      correct: 0,
+      explain: "Skeletal muscle is richly vascularized and recovers within 48–72 hours, whereas tendon collagen remodels more slowly and requires gradual loading."
+    },
+    {
+      tier: 2,
+      cat: "🧠 Neuroscience & Study",
       stat: "intelligenza",
-      q: "Which habit improves studying or learning a new skill?",
+      q: "Why does active recall (testing yourself without looking) beat passive re-reading?",
       options: [
-        "Focused blocks with short breaks and active recall",
-        "Keeping pings, videos, and chats open while trying to focus",
-        "Skimming pages without checking if you understood"
+        "Re-reading creates familiarity, while retrieving strengthens neural recall pathways",
+        "Re-reading burns too many carbohydrates",
+        "Studying without breaks removes the need for sleep"
       ],
       correct: 0,
-      explain: "Focused attention with fewer distractions and active recall build lasting understanding."
+      explain: "Passive review triggers recognition illusions; effortful retrieval strengthens synaptic connections for long-term retention."
     },
     {
-      cat: "🛡️ Discipline & Identity",
-      stat: "disciplina",
-      q: "What is the real ultimate goal of LIFE RPG?",
-      options: [
-        "Becoming someone consistent and proud of your own growth",
-        "Hoarding coins and never enjoying a deserved reward",
-        "Constantly comparing yourself to others to feel superior"
-      ],
-      correct: 0,
-      explain: "Levels, XP, and honorifics are tools to reflect your effort—your real growth is what matters."
-    },
-    {
-      cat: "🏃 Daily Movement",
+      tier: 2,
+      cat: "☀️ Circadian Rhythm",
       stat: "energia",
-      q: "Why is a walk outdoors or light movement helpful on lighter days?",
+      q: "How does morning sunlight affect sleep quality the following night?",
       options: [
-        "It boosts circulation, clears your head, and keeps momentum alive",
-        "It completely replaces nighttime sleep",
-        "It raises your level with zero effort"
+        "It has zero effect on your internal clock",
+        "It suppresses morning melatonin and sets the biological timer for melatonin release 14–16 hours later",
+        "It permanently removes the need for sleep"
+      ],
+      correct: 1,
+      explain: "Retinal photoreceptors signal the suprachiasmatic nucleus, anchoring daytime alertness and nighttime melatonin timing."
+    },
+    {
+      tier: 3,
+      cat: "🧬 Metabolism & Recovery",
+      stat: "salute",
+      q: "What happens during a steep, prolonged calorie deficit paired with intense training?",
+      options: [
+        "Cortisol rises, neuromuscular recovery drops, and muscle protein synthesis slows down",
+        "The body builds muscle tissue faster",
+        "Immune function becomes completely immune to fatigue"
       ],
       correct: 0,
-      explain: "Light outdoor movement refreshes your mind and keeps your routine moving smoothly."
+      explain: "Low energy availability blunts anabolic signaling, elevates stress hormones, and impairs tissue and immune recovery."
+    },
+    {
+      tier: 3,
+      cat: "🛡️ Habit Psychology",
+      stat: "disciplina",
+      q: "Why does the 'never miss twice' rule outperform chasing perfection?",
+      options: [
+        "It prevents a single off-day from turning into a new habit of quitting",
+        "Missing one day erases all physiological adaptations",
+        "Discipline relies purely on fleeting motivation"
+      ],
+      correct: 0,
+      explain: "One rest day does not erase fitness or knowledge, and resuming immediately protects habit identity and automaticity."
     }
   ]
 };
@@ -484,6 +616,7 @@ const I18N = {
     goal_all: "🌍 Migliorare in tutto",
     goal_best: "👑 Diventare la versione migliore di me stesso",
     btn_start: "⚔️ INIZIA LA PARTITA",
+    btn_share_card: "📸 Card",
     lbl_level: "LIVELLO",
     lbl_coins: "MONETE",
     lbl_xp: "Esperienza (XP)",
@@ -499,6 +632,7 @@ const I18N = {
     tab_settings: "⚙️ Impostazioni",
     title_daily: "Missioni Quotidiane",
     auto_reset_note: "Si resettano automaticamente a mezzanotte (ora locale) • Le missioni fatte restano salvate nello storico",
+    quick_habits_title: "⚡ Check-in Rapido Abitudini (+5 XP ciascuna)",
     main_quests_title: "⚔️ Missioni Principali",
     side_quests_title: "🧭 Missioni Secondarie (2 a scelta dal menu a tendina)",
     hard_quest_title: "🔥 Missione Difficile (1 a scelta dal menu a tendina)",
@@ -521,15 +655,20 @@ const I18N = {
     completed_log_title: "🗂️ Registro Missioni Completate",
     no_completed_log: "Nessuna missione completata registrata finora. Spunta una missione nella scheda Missioni!",
     title_quiz: "Quiz Giornaliero",
-    quiz_sub_ready: "Una domanda diversa ogni giorno — risposta esatta: +20 XP",
+    quiz_sub_ready: "Difficoltà progressiva con la serie — risposta esatta: +20 XP",
     quiz_sub_done: "Quiz completato per oggi ({date}). Torna domani per una nuova domanda!",
-    quiz_correct_msg: "✅ Risposta esatta! Hai guadagnato +20 XP! ",
-    quiz_wrong_msg: "❌ Risposta non corretta per oggi. ",
+    quiz_tier_label: "Difficoltà {tier}/3",
+    quiz_correct_msg: "✅ Risposta esatta! (+20 XP) — Perché è così: ",
+    quiz_wrong_msg: "❌ Risposta non corretta per oggi — Perché è così: ",
     title_shop: "Armeria Accessori & Gadget",
     shop_filter_all: "Tutti",
     shop_filter_equipped: "Equipaggiati",
     shop_equipped_count: "Equipaggiati sul personaggio: {equipped} / {total} (Posseduti: {owned})",
     no_equipped_items: "Nessun accessorio equipaggiato al momento. Seleziona «Tutti» per acquistarli o indossarli.",
+    freeze_item_title: "Scudo della Fiamma (Streak Freeze)",
+    freeze_item_desc: "Salva automaticamente la tua serie se per un giorno non riesci ad aprire l'app (max 2 scudi). Si ottiene anche ai traguardi della serie!",
+    toast_freeze_bought: "❄️ Scudo della Fiamma acquistato!",
+    toast_freeze_saved: "❄️ Scudo della Fiamma attivato! La tua serie di {streak} giorni è salva!",
     shop_coins_word: "monete",
     shop_buy: "Acquista",
     shop_equip: "Equipaggia",
@@ -540,6 +679,17 @@ const I18N = {
     toast_gear_unequipped: "📦 Rimosso: {name}",
     title_shop_history: "📜 Registro Acquisti & Equipaggiamenti",
     no_history: "Nessun accessorio acquistato finora.",
+    themes_title: "🎨 Temi Visivi Sbloccabili",
+    themes_desc: "Sblocca nuove palette cromatiche salendo di livello o aumentando la tua serie giornaliera.",
+    theme_active: "Attivo",
+    theme_select: "Seleziona",
+    toast_theme_changed: "🎨 Tema attivato: {name}",
+    share_kicker: "✦ SCHEDA TRAGUARDO",
+    share_challenges_lbl: "SFIDE",
+    share_quests_lbl: "MISSIONI",
+    btn_copy_summary: "📋 Copia Testo",
+    btn_download_png: "🖼️ Scarica Card PNG",
+    toast_copied: "📋 Riepilogo copiato negli appunti!",
     settings_profile_title: "Preferenze, Lingua e Fuso Orario",
     settings_profile_desc: "Modifica l'identità del tuo eroe (maschio o femmina), la classe, la lingua dell'app o il paese per l'orologio e il reset automatico.",
     btn_save_settings: "💾 Salva Modifiche",
@@ -560,7 +710,7 @@ const I18N = {
     streak_day_many: "giorni",
     honors_label: "Onorificenze:",
     milestone_heading: "Traguardo di Serie Sbloccato!",
-    milestone_desc: "Hai mantenuto la tua fiamma accesa! Ecco il tuo nuovo soprannome d'onorificenza:",
+    milestone_desc: "Hai mantenuto la tua fiamma accesa! Hai sbloccato +1 ❄️ Scudo della Fiamma e questo soprannome:",
     milestone_btn: "✨ Fantastico!",
     toast_daily_bonus: "🔥 Nuovo giorno! +{xp} XP bonus accesso (Serie: {streak})",
     toast_settings_saved: "✅ Impostazioni aggiornate!",
@@ -583,8 +733,13 @@ const I18N = {
       },
       {
         icon: "📜",
-        title: "Missioni Principali, Secondarie & Difficili",
-        body: "Ogni giorno hai le Missioni Principali, 2 Secondarie a scelta dal menu a tendina e 1 Missione Difficile a scelta dal menu a tendina. Le missioni fatte restano salvate nello storico."
+        title: "Check-in Rapido & Missioni Quotidiane",
+        body: "Spunta le 3 mini-abitudini rapide (+5 XP), le Missioni Principali, 2 Secondarie e 1 Difficile. Le missioni fatte restano salvate nello storico."
+      },
+      {
+        icon: "❄️",
+        title: "Scudo della Fiamma & Serie 🔥",
+        body: "La fiamma della serie sblocca soprannomi e Scudi della Fiamma (❄️) che proteggono automaticamente la tua serie se per un giorno non riesci ad aprire l'app."
       },
       {
         icon: "🐉",
@@ -592,24 +747,19 @@ const I18N = {
         body: "Avanzano in automatico in base alle missioni giornaliere completate e ai giorni attivi, assegnando XP e monete al raggiungimento del traguardo."
       },
       {
-        icon: "📊",
-        title: "Storico & Grafico Missioni",
-        body: "Nella scheda Storico & Grafico trovi il grafico degli ultimi 7 giorni, il riparto per attributo e l'elenco cronologico di tutte le missioni completate."
-      },
-      {
         icon: "🛒",
-        title: "Armeria Accessori & Gadget",
-        body: "Spendi le tue monete (🪙) per acquistare e indossare Visore Runico, Amuleto, Guanti d'Acciaio, Cappuccio, Mantello, Lama Solare, Scudo Egida e Corona."
+        title: "Armeria & Temi Visivi Sbloccabili",
+        body: "Spendi le monete (🪙) per equipaggiare armi e gadget sull'eroe, e sblocca nuove palette cromatiche nelle Impostazioni salendo di livello."
       },
       {
         icon: "🧠",
-        title: "Quiz Giornaliero",
-        body: "Ogni giorno c'è una domanda diversa dedicata a salute, abitudini, studio e costanza: rispondere correttamente ti fa guadagnare +20 XP."
+        title: "Quiz Giornaliero Progressivo",
+        body: "La difficoltà delle domande cresce con la tua serie e mostra sempre una spiegazione scientifica dopo ogni risposta (+20 XP)."
       },
       {
-        icon: "🔥",
-        title: "Serie 🔥, Soprannomi & Impostazioni",
-        body: "La fiamma della serie sblocca soprannomi d'onorificenza ai giorni 3, 10, 30, 100, 200 e 300. Nelle Impostazioni puoi cambiare lingua, fuso orario, genere e fare il backup (.json)."
+        icon: "📸",
+        title: "Card Riassuntiva & Backup (.json)",
+        body: "Usa il pulsante 📸 Card in alto per condividere i tuoi record in testo o PNG, attiva/disattiva l'audio (🔊) ed esporta salvataggi (.json) nelle Impostazioni."
       }
     ]
   },
@@ -648,6 +798,7 @@ const I18N = {
     goal_all: "🌍 Improve in everything",
     goal_best: "👑 Become the best version of myself",
     btn_start: "⚔️ START ADVENTURE",
+    btn_share_card: "📸 Card",
     lbl_level: "LEVEL",
     lbl_coins: "COINS",
     lbl_xp: "Experience (XP)",
@@ -663,6 +814,7 @@ const I18N = {
     tab_settings: "⚙️ Settings",
     title_daily: "Daily Quests",
     auto_reset_note: "Automatically resets at midnight (local time) • Completed quests stay saved in your history",
+    quick_habits_title: "⚡ Quick Habit Check-in (+5 XP each)",
     main_quests_title: "⚔️ Main Quests",
     side_quests_title: "🧭 Side Quests (2 chosen from dropdown)",
     hard_quest_title: "🔥 Hard Quest (1 chosen from dropdown)",
@@ -685,15 +837,20 @@ const I18N = {
     completed_log_title: "🗂️ Completed Quests Log",
     no_completed_log: "No completed quests recorded yet. Check off a quest in the Quests tab!",
     title_quiz: "Daily Quiz",
-    quiz_sub_ready: "A fresh question every day — right answer: +20 XP",
+    quiz_sub_ready: "Progressive difficulty with your streak — right answer: +20 XP",
     quiz_sub_done: "Today's quiz completed ({date}). Come back tomorrow for a new question!",
-    quiz_correct_msg: "✅ Spot on! You earned +20 XP! ",
-    quiz_wrong_msg: "❌ Not quite right for today. ",
+    quiz_tier_label: "Tier {tier}/3",
+    quiz_correct_msg: "✅ Spot on! (+20 XP) — Why it works: ",
+    quiz_wrong_msg: "❌ Not quite right for today — Why it works: ",
     title_shop: "Armory Accessories & Gadgets",
     shop_filter_all: "All",
     shop_filter_equipped: "Equipped",
     shop_equipped_count: "Equipped on hero: {equipped} / {total} (Owned: {owned})",
     no_equipped_items: "No accessories equipped right now. Select «All» to buy or equip gear.",
+    freeze_item_title: "Flame Shield (Streak Freeze)",
+    freeze_item_desc: "Automatically protects your streak if you miss opening the app for a day (max 2 shields). Also earned at streak milestones!",
+    toast_freeze_bought: "❄️ Flame Shield acquired!",
+    toast_freeze_saved: "❄️ Flame Shield activated! Your {streak}-day streak is safe!",
     shop_coins_word: "coins",
     shop_buy: "Buy",
     shop_equip: "Equip",
@@ -704,6 +861,17 @@ const I18N = {
     toast_gear_unequipped: "📦 Unequipped: {name}",
     title_shop_history: "📜 Purchases & Equipment Log",
     no_history: "No accessories purchased yet.",
+    themes_title: "🎨 Unlockable Visual Themes",
+    themes_desc: "Unlock new color palettes by leveling up or growing your daily streak.",
+    theme_active: "Active",
+    theme_select: "Select",
+    toast_theme_changed: "🎨 Theme equipped: {name}",
+    share_kicker: "✦ MILESTONE CARD",
+    share_challenges_lbl: "CHALLENGES",
+    share_quests_lbl: "QUESTS",
+    btn_copy_summary: "📋 Copy Text",
+    btn_download_png: "🖼️ Download PNG Card",
+    toast_copied: "📋 Summary copied to clipboard!",
     settings_profile_title: "Preferences, Language & Timezone",
     settings_profile_desc: "Edit your hero's identity (male or female), class, app language, or country for the real-time clock and automatic daily reset.",
     btn_save_settings: "💾 Save Changes",
@@ -724,7 +892,7 @@ const I18N = {
     streak_day_many: "days",
     honors_label: "Honorifics:",
     milestone_heading: "Streak Milestone Unlocked!",
-    milestone_desc: "You kept your flame burning! Here is your new honorific title:",
+    milestone_desc: "You kept your flame burning! You unlocked +1 ❄️ Flame Shield and this honorific title:",
     milestone_btn: "✨ Awesome!",
     toast_daily_bonus: "🔥 New day! +{xp} daily login XP (Streak: {streak})",
     toast_settings_saved: "✅ Settings updated!",
@@ -747,8 +915,13 @@ const I18N = {
       },
       {
         icon: "📜",
-        title: "Main, Side & Hard Daily Quests",
-        body: "Every day features Main Quests, 2 Side Quests chosen from a dropdown, and 1 Hard Quest chosen from a dropdown. Completed quests stay saved in your history."
+        title: "Quick Check-in & Daily Quests",
+        body: "Check off 3 quick habit check-ins (+5 XP), Main Quests, 2 Side Quests, and 1 Hard Quest. Completed quests stay saved in your history."
+      },
+      {
+        icon: "❄️",
+        title: "Flame Shield & Streaks 🔥",
+        body: "Your streak flame unlocks honorifics and Flame Shields (❄️) that automatically save your streak if you miss opening the app for a day."
       },
       {
         icon: "🐉",
@@ -756,24 +929,19 @@ const I18N = {
         body: "They progress automatically based on your completed daily quests and active days, granting XP and coins when reached."
       },
       {
-        icon: "📊",
-        title: "Quest History & Chart",
-        body: "In History & Chart you can view your last-7-days chart, attribute breakdown, and chronological log of all completed quests."
-      },
-      {
         icon: "🛒",
-        title: "Armory Accessories & Gadgets",
-        body: "Spend your coins (🪙) to buy and equip Runic Visor, Dawn Amulet, Steel Gauntlets, Shadow Hood, Gilded Cape, Solar Blade, Aegis Shield, and Crown."
+        title: "Armory & Unlockable Visual Themes",
+        body: "Spend coins (🪙) to equip weapons and gadgets on your hero, and unlock new color themes in Settings as you level up."
       },
       {
         icon: "🧠",
-        title: "Daily Quiz",
-        body: "Answer a fresh question every day focused on health, habits, study, and discipline to earn +20 XP."
+        title: "Progressive Daily Quiz",
+        body: "Question difficulty scales with your streak and always provides a concise explanation after every answer (+20 XP)."
       },
       {
-        icon: "🔥",
-        title: "Streaks 🔥, Honorifics & Settings",
-        body: "Your streak flame unlocks honorific titles on days 3, 10, 30, 100, 200, and 300. Adjust language, timezone, gender, and .json backups in Settings."
+        icon: "📸",
+        title: "Milestone Card & Backup (.json)",
+        body: "Tap 📸 Card at the top to copy or download a PNG summary card, toggle sound effects (🔊), and export .json backups in Settings."
       }
     ]
   }
@@ -818,6 +986,7 @@ const STAT_ICONS = {
 
 let state = null;
 let clockInterval = null;
+let lastRolloverCheckMs = 0;
 let pendingMilestones = [];
 let currentTutorialIndex = 0;
 let shopFilterMode = "all";
@@ -940,15 +1109,26 @@ function mergeTwoStates(base, incoming) {
     out.stats[k] = Math.max(clampStat(out.stats[k]), clampStat(incoming.stats?.[k]));
   });
 
-  out.streak = out.streak || { count: 1, unlockedMilestones: [], equippedHonorific: null };
+  out.streak = out.streak || { count: 1, freezeCount: 0, unlockedMilestones: [], equippedHonorific: null };
   const incStreak = incoming.streak || {};
   out.streak.count = Math.max(Number(out.streak.count) || 1, Number(incStreak.count) || 1);
+  out.streak.freezeCount = Math.min(
+    MAX_FREEZE_SHIELDS,
+    Math.max(Number(out.streak.freezeCount) || 0, Number(incStreak.freezeCount) || 0)
+  );
   out.streak.unlockedMilestones = Array.from(
     new Set([...(out.streak.unlockedMilestones || []), ...(incStreak.unlockedMilestones || [])])
   );
   if (out.streak.equippedHonorific == null && incStreak.equippedHonorific != null) {
     out.streak.equippedHonorific = incStreak.equippedHonorific;
   }
+
+  out.preferences = {
+    soundEnabled: true,
+    activeTheme: "default",
+    ...(incoming.preferences || {}),
+    ...(out.preferences || {})
+  };
 
   out.completedTodayMap = {
     ...(incoming.completedTodayMap || {}),
@@ -1018,11 +1198,13 @@ function mergeTwoStates(base, incoming) {
   if (incoming.challengeTracker || out.challengeTracker) {
     const bCt = out.challengeTracker || {};
     const iCt = incoming.challengeTracker || {};
+    const mergedFullDayKeys = Array.from(new Set([...(iCt.weeklyFullDayKeys || []), ...(bCt.weeklyFullDayKeys || [])]));
     out.challengeTracker = {
       ...iCt,
       ...bCt,
       weeklyQuestsCompleted: Math.max(Number(bCt.weeklyQuestsCompleted) || 0, Number(iCt.weeklyQuestsCompleted) || 0),
-      weeklyFullDays: Math.max(Number(bCt.weeklyFullDays) || 0, Number(iCt.weeklyFullDays) || 0),
+      weeklyFullDayKeys: mergedFullDayKeys,
+      weeklyFullDays: Math.max(mergedFullDayKeys.length, Number(bCt.weeklyFullDays) || 0, Number(iCt.weeklyFullDays) || 0),
       weeklyActiveDays: Math.max(Number(bCt.weeklyActiveDays) || 1, Number(iCt.weeklyActiveDays) || 1),
       monthlyQuestsCompleted: Math.max(Number(bCt.monthlyQuestsCompleted) || 0, Number(iCt.monthlyQuestsCompleted) || 0),
       monthlyActiveDays: Math.max(Number(bCt.monthlyActiveDays) || 1, Number(iCt.monthlyActiveDays) || 1),
@@ -1070,6 +1252,18 @@ function ensureStateStructure() {
   }
   if (!Array.isArray(state.equippedGear)) {
     state.equippedGear = [];
+  }
+  if (!state.preferences) {
+    state.preferences = { soundEnabled: true, activeTheme: "default" };
+  }
+  if (typeof state.preferences.soundEnabled !== "boolean") {
+    state.preferences.soundEnabled = true;
+  }
+  if (!state.preferences.activeTheme) {
+    state.preferences.activeTheme = "default";
+  }
+  if (!state.statXp) {
+    state.statXp = { forza: 0, intelligenza: 0, disciplina: 0, salute: 0, energia: 0 };
   }
 
   const lang = state.character.lang || "it";
@@ -1134,9 +1328,13 @@ function ensureStateStructure() {
   if (!state.streak) {
     state.streak = {
       count: 1,
+      freezeCount: 0,
       unlockedMilestones: [],
       equippedHonorific: null
     };
+  }
+  if (typeof state.streak.freezeCount !== "number") {
+    state.streak.freezeCount = 0;
   }
   if (!Array.isArray(state.streak.unlockedMilestones)) {
     state.streak.unlockedMilestones = [];
@@ -1155,6 +1353,7 @@ function ensureStateStructure() {
     state.challengeTracker = {
       weekKey,
       weeklyQuestsCompleted: 0,
+      weeklyFullDayKeys: [],
       weeklyFullDays: 0,
       weeklyActiveDays: 1,
       claimedWeeklyIds: [],
@@ -1163,6 +1362,9 @@ function ensureStateStructure() {
       monthlyActiveDays: 1,
       claimedMonthlyIds: []
     };
+  }
+  if (!Array.isArray(state.challengeTracker.weeklyFullDayKeys)) {
+    state.challengeTracker.weeklyFullDayKeys = [];
   }
   if (!Array.isArray(state.challengeTracker.claimedWeeklyIds)) {
     state.challengeTracker.claimedWeeklyIds = [];
@@ -1209,9 +1411,19 @@ function unlogQuestCompletion(slotKey) {
   }
 }
 
-function revertQuestReward(xpAmount, coinsAmount) {
+// FIX: scala anche statXp e attributi se si toglie la spunta
+function revertQuestReward(xpAmount, coinsAmount, statKey = null) {
   const xpPerLevel = getXpNeeded(state.character.difficulty);
   let remainingXpToRemove = Number(xpAmount) || 0;
+
+  if (statKey && state.statXp) {
+    let curStatXp = (state.statXp[statKey] || 0) - remainingXpToRemove;
+    while (curStatXp < 0 && state.stats[statKey] > 1) {
+      curStatXp += 50;
+      state.stats[statKey] = clampStat(state.stats[statKey] - 1);
+    }
+    state.statXp[statKey] = Math.max(0, curStatXp);
+  }
 
   while (remainingXpToRemove > 0) {
     if (state.character.xp >= remainingXpToRemove) {
@@ -1242,6 +1454,7 @@ function syncChallengePeriods(todayKey) {
   if (ct.weekKey !== currentWeek) {
     ct.weekKey = currentWeek;
     ct.weeklyQuestsCompleted = 0;
+    ct.weeklyFullDayKeys = [];
     ct.weeklyFullDays = 0;
     ct.weeklyActiveDays = 1;
     ct.claimedWeeklyIds = [];
@@ -1347,6 +1560,7 @@ function evaluateAutomaticChallengeRewards() {
       ct.claimedWeeklyIds.push(claimKey);
       awardedAny = true;
       addXpAndCoins(ch.xp, ch.stat, false);
+      playSfx("victory");
       showToast(dict.toast_challenge_done.replace("{title}", ch.title).replace("{xp}", ch.xp));
     }
   });
@@ -1357,6 +1571,7 @@ function evaluateAutomaticChallengeRewards() {
       ct.claimedMonthlyIds.push(claimKey);
       awardedAny = true;
       addXpAndCoins(ch.xp, ch.stat, false);
+      playSfx("victory");
       showToast(dict.toast_challenge_done.replace("{title}", ch.title).replace("{xp}", ch.xp));
     }
   });
@@ -1366,6 +1581,7 @@ function evaluateAutomaticChallengeRewards() {
   }
 }
 
+// FIX: weeklyFullDays tracciato per chiave data univoca
 function recordQuestProgressChange(delta) {
   const tz = state.character.timezone || "Europe/Rome";
   const todayKey = getLocalDateKey(tz);
@@ -1377,8 +1593,9 @@ function recordQuestProgressChange(delta) {
 
   const completedToday = getCompletedDailyQuestsCount();
   const fullDayTarget = Math.min(getTotalDailyQuestsCount(), 6);
-  if (delta > 0 && completedToday === fullDayTarget) {
-    ct.weeklyFullDays += 1;
+  if (delta > 0 && completedToday >= fullDayTarget && !ct.weeklyFullDayKeys.includes(todayKey)) {
+    ct.weeklyFullDayKeys.push(todayKey);
+    ct.weeklyFullDays = ct.weeklyFullDayKeys.length;
   }
 
   evaluateAutomaticChallengeRewards();
@@ -1390,6 +1607,7 @@ function checkNewMilestones(previousStreak, currentStreak) {
     if (!alreadyUnlocked && previousStreak < m.days && currentStreak >= m.days) {
       state.streak.unlockedMilestones.push(m.days);
       state.streak.equippedHonorific = m.days;
+      state.streak.freezeCount = Math.min(MAX_FREEZE_SHIELDS, (state.streak.freezeCount || 0) + 1);
       pendingMilestones.push(m);
     }
   });
@@ -1405,6 +1623,7 @@ function processNextMilestoneModal() {
   const dict = I18N[lang];
   const honorName = lang === "en" ? m.en : m.it;
 
+  playSfx("levelup");
   document.getElementById("milestone-emblem").textContent = m.emblem;
   document.getElementById("milestone-days").textContent =
     lang === "en" ? `${m.days}-DAY STREAK` : `SERIE DI ${m.days} GIORNI`;
@@ -1442,9 +1661,14 @@ function checkAutomaticDayRollover(notify = true) {
   if (state.lastActiveDate !== todayKey) {
     const dayGap = Math.max(1, diffDaysBetweenKeys(state.lastActiveDate, todayKey));
     const prevStreak = state.streak.count || 0;
+    let savedByFreeze = false;
 
     if (dayGap === 1) {
       state.streak.count = prevStreak + 1;
+    } else if (dayGap === 2 && (state.streak.freezeCount || 0) > 0) {
+      state.streak.freezeCount -= 1;
+      state.streak.count = prevStreak + 1;
+      savedByFreeze = true;
     } else {
       state.streak.count = 1;
     }
@@ -1452,8 +1676,8 @@ function checkAutomaticDayRollover(notify = true) {
     state.lastActiveDate = todayKey;
     syncChallengePeriods(todayKey);
 
-    state.challengeTracker.weeklyActiveDays = Math.min(7, (state.challengeTracker.weeklyActiveDays || 1) + Math.min(7, dayGap));
-    state.challengeTracker.monthlyActiveDays = Math.min(31, (state.challengeTracker.monthlyActiveDays || 1) + Math.min(31, dayGap));
+    state.challengeTracker.weeklyActiveDays = Math.min(7, (state.challengeTracker.weeklyActiveDays || 1) + 1);
+    state.challengeTracker.monthlyActiveDays = Math.min(31, (state.challengeTracker.monthlyActiveDays || 1) + 1);
 
     state.completedTodayMap[todayKey] = {};
     state.quests.forEach((q) => (q.completed = false));
@@ -1475,14 +1699,20 @@ function checkAutomaticDayRollover(notify = true) {
 
     if (notify) {
       const lang = state.character.lang || "it";
-      const msg = I18N[lang].toast_daily_bonus
-        .replace("{xp}", DAILY_LOGIN_XP)
-        .replace("{streak}", state.streak.count);
-      showToast(msg);
+      const dict = I18N[lang];
+      if (savedByFreeze) {
+        showToast(dict.toast_freeze_saved.replace("{streak}", state.streak.count));
+      } else {
+        const msg = dict.toast_daily_bonus
+          .replace("{xp}", DAILY_LOGIN_XP)
+          .replace("{streak}", state.streak.count);
+        showToast(msg);
+      }
     }
   }
 }
 
+// FIX: clock disaccoppiato da renderAll() e rollover controllato ogni 30s
 function startLiveClock() {
   if (clockInterval) clearInterval(clockInterval);
 
@@ -1514,7 +1744,11 @@ function startLiveClock() {
     document.getElementById("live-date").textContent = `📅 ${dateStr}`;
     document.getElementById("live-time").textContent = `${countryLabel} ${timeStr}`;
 
-    checkAutomaticDayRollover(true);
+    const nowMs = Date.now();
+    if (nowMs - lastRolloverCheckMs >= 30000) {
+      lastRolloverCheckMs = nowMs;
+      checkAutomaticDayRollover(true);
+    }
   };
 
   updateClock();
@@ -2045,7 +2279,7 @@ function renderHistoryAndChart() {
   }
 }
 
-// --- ARMERIA ACCESSORI & GADGET ---
+// --- ARMERIA ACCESSORI, SCUDO FIAMMA & GADGET ---
 function updateShopFilterButtons() {
   document.querySelectorAll(".shop-filter-btn").forEach((btn) => {
     const active = btn.dataset.filter === shopFilterMode;
@@ -2065,12 +2299,18 @@ function renderShop() {
   const lang = state.character.lang || "it";
   const dict = I18N[lang] || I18N.it;
   const coins = state.character.coins || 0;
+  const freezes = state.streak.freezeCount || 0;
 
   document.getElementById("shop-coins-pill").textContent = `🪙 ${coins} ${dict.shop_coins_word}`;
   document.getElementById("shop-equipped-summary").textContent = dict.shop_equipped_count
     .replace("{equipped}", state.equippedGear.length)
     .replace("{total}", HERO_GEAR_CATALOG.length)
     .replace("{owned}", state.ownedGear.length);
+
+  document.getElementById("freeze-owned-pill").textContent = `${freezes} / ${MAX_FREEZE_SHIELDS}`;
+  const buyFreezeBtn = document.getElementById("btn-buy-freeze");
+  buyFreezeBtn.textContent = `🪙 ${FREEZE_SHIELD_COST} ${dict.shop_buy}`;
+  buyFreezeBtn.disabled = coins < FREEZE_SHIELD_COST || freezes >= MAX_FREEZE_SHIELDS;
 
   grid.innerHTML = "";
 
@@ -2149,6 +2389,7 @@ function renderShop() {
       const gearName = (gear[lang] || gear.it).name;
       state.history.unshift(`${dateStr} — ${gear.icon} ${gearName} (-${gear.cost} 🪙)`);
 
+      playSfx("buy");
       saveState();
       renderAll();
       showToast(dict.toast_gear_bought.replace("{name}", gearName));
@@ -2162,6 +2403,7 @@ function renderShop() {
       if (!gear) return;
       const gearName = (gear[lang] || gear.it).name;
 
+      playSfx("click");
       if (state.equippedGear.includes(id)) {
         state.equippedGear = state.equippedGear.filter((x) => x !== id);
         saveState();
@@ -2184,9 +2426,19 @@ function renderShop() {
     : `<li>${dict.no_history}</li>`;
 }
 
-// --- QUIZ GIORNALIERO ---
-function getDailyQuizForDate(lang, dateKey) {
-  const pool = DAILY_QUIZZES[lang] || DAILY_QUIZZES.it;
+// --- QUIZ GIORNALIERO PROGRESSIVO CON SPIEGAZIONE ---
+function getStreakQuizTier(streakCount) {
+  if (streakCount >= 14) return 3;
+  if (streakCount >= 4) return 2;
+  return 1;
+}
+
+function getDailyQuizForDate(lang, dateKey, streakCount) {
+  const fullPool = DAILY_QUIZZES[lang] || DAILY_QUIZZES.it;
+  const maxTier = getStreakQuizTier(streakCount);
+  const eligible = fullPool.filter((q) => q.tier <= maxTier);
+  const pool = eligible.length ? eligible : fullPool;
+
   const numericSeed = dateKey
     .split("-")
     .map(Number)
@@ -2203,7 +2455,8 @@ function renderDailyQuiz() {
   const dict = I18N[lang] || I18N.it;
   const tz = state.character.timezone || "Europe/Rome";
   const todayKey = getLocalDateKey(tz);
-  const quiz = getDailyQuizForDate(lang, todayKey);
+  const streakCount = state.streak?.count || 1;
+  const quiz = getDailyQuizForDate(lang, todayKey, streakCount);
 
   const alreadyAnsweredToday = state.quizState.answeredDate === todayKey;
 
@@ -2211,6 +2464,7 @@ function renderDailyQuiz() {
     ? dict.quiz_sub_done.replace("{date}", todayKey)
     : dict.quiz_sub_ready;
 
+  document.getElementById("quiz-difficulty-pill").textContent = dict.quiz_tier_label.replace("{tier}", quiz.tier);
   document.getElementById("quiz-category-tag").textContent = quiz.cat;
   document.getElementById("quiz-question-text").textContent = quiz.q;
 
@@ -2261,11 +2515,190 @@ function handleQuizAnswer(selectedIndex, quiz, todayKey) {
   };
 
   if (isCorrect) {
+    playSfx("victory");
     addXpAndCoins(DAILY_QUIZ_XP, quiz.stat, true);
   } else {
+    playSfx("error");
     saveState();
     renderDailyQuiz();
   }
+}
+
+// --- TEMI VISIVI SBLOCCABILI ---
+function isThemeUnlocked(themeObj) {
+  const lvl = state?.character?.level || 1;
+  const stk = state?.streak?.count || 1;
+  return lvl >= themeObj.minLevel || stk >= themeObj.minStreak;
+}
+
+function applyActiveTheme() {
+  const activeId = state?.preferences?.activeTheme || "default";
+  const found = UNLOCKABLE_THEMES.find((t) => t.id === activeId && isThemeUnlocked(t));
+  const finalId = found ? found.id : "default";
+  document.body.setAttribute("data-theme", finalId);
+}
+
+function renderThemesSelector() {
+  const container = document.getElementById("themes-grid");
+  if (!container || !state) return;
+
+  const lang = state.character.lang || "it";
+  const dict = I18N[lang] || I18N.it;
+  const activeId = state.preferences.activeTheme || "default";
+  container.innerHTML = "";
+
+  UNLOCKABLE_THEMES.forEach((t) => {
+    const unlocked = isThemeUnlocked(t);
+    const isActive = activeId === t.id;
+    const info = t[lang] || t.it;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `theme-card-btn ${unlocked ? "unlocked" : "locked"} ${isActive ? "active" : ""}`;
+    btn.disabled = !unlocked;
+
+    const dotsHtml = t.swatches
+      .map((hex) => `<span class="theme-swatch-dot" style="background:${hex};"></span>`)
+      .join("");
+
+    btn.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>${unlocked ? info.name : `🔒 ${info.name}`}</strong>
+        <span class="badge">${isActive ? dict.theme_active : unlocked ? dict.theme_select : info.req}</span>
+      </div>
+      <div class="theme-swatches">${dotsHtml}</div>
+      <small class="meta-text">${info.req}</small>
+    `;
+
+    if (unlocked && !isActive) {
+      btn.addEventListener("click", () => {
+        state.preferences.activeTheme = t.id;
+        playSfx("click");
+        saveState();
+        applyActiveTheme();
+        renderThemesSelector();
+        showToast(dict.toast_theme_changed.replace("{name}", info.name));
+      });
+    }
+
+    container.appendChild(btn);
+  });
+}
+
+// --- CARD RIASSUNTIVA & CONDIVISIONE ---
+function getCompletedChallengesCount() {
+  const ct = state?.challengeTracker || {};
+  return (ct.claimedWeeklyIds?.length || 0) + (ct.claimedMonthlyIds?.length || 0);
+}
+
+function openShareModal() {
+  if (!state || !state.character) return;
+  const c = state.character;
+  const lang = c.lang || "it";
+  const dict = I18N[lang] || I18N.it;
+  const s = state.stats;
+  const totalPower =
+    clampStat(s.forza) +
+    clampStat(s.intelligenza) +
+    clampStat(s.disciplina) +
+    clampStat(s.salute) +
+    clampStat(s.energia);
+
+  const equippedDays = state.streak.equippedHonorific;
+  const equippedObj = STREAK_MILESTONES.find((m) => m.days === equippedDays);
+  const honorStr = equippedObj ? ` • ${equippedObj.emblem} ${lang === "en" ? equippedObj.en : equippedObj.it}` : "";
+
+  document.getElementById("share-rank-pill").textContent = getTitleForLevel(c.level, lang);
+  document.getElementById("share-streak-pill").textContent = `🔥 ${state.streak.count} ${state.streak.count === 1 ? dict.streak_day_one : dict.streak_day_many}`;
+  document.getElementById("share-hero-name").textContent = c.name;
+  document.getElementById("share-hero-sub").textContent = `${c.charClass}${honorStr}`;
+  document.getElementById("share-val-level").textContent = c.level;
+  document.getElementById("share-val-xp").textContent = `${c.xp}/${getXpNeeded(c.difficulty)}`;
+  document.getElementById("share-val-challenges").textContent = getCompletedChallengesCount();
+  document.getElementById("share-val-quests").textContent = state.completedQuestLog?.length || 0;
+  document.getElementById("share-val-power").textContent = `${totalPower} / 500`;
+
+  playSfx("click");
+  document.getElementById("share-modal").classList.remove("hidden");
+}
+
+function downloadShareCardPng() {
+  if (!state || !state.character) return;
+  const c = state.character;
+  const lang = c.lang || "it";
+  const s = state.stats;
+  const totalPower =
+    clampStat(s.forza) +
+    clampStat(s.intelligenza) +
+    clampStat(s.disciplina) +
+    clampStat(s.salute) +
+    clampStat(s.energia);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 800;
+  canvas.height = 440;
+  const ctx = canvas.getContext("2d");
+
+  const grad = ctx.createLinearGradient(0, 0, 800, 440);
+  grad.addColorStop(0, "#0f172a");
+  grad.addColorStop(1, "#1e1b4b");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 800, 440);
+
+  ctx.strokeStyle = "#f59e0b";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(18, 18, 764, 404);
+
+  ctx.fillStyle = "#fde68a";
+  ctx.font = "bold 18px sans-serif";
+  ctx.fillText("⚔️ LIFE RPG — CHRONICLE CARD", 44, 60);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 42px sans-serif";
+  ctx.fillText(c.name, 44, 118);
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "600 22px sans-serif";
+  ctx.fillText(`${getTitleForLevel(c.level, lang)} • ${c.charClass}`, 44, 152);
+
+  const boxes = [
+    { label: lang === "en" ? "LEVEL" : "LIVELLO", val: String(c.level) },
+    { label: "XP", val: `${c.xp}/${getXpNeeded(c.difficulty)}` },
+    { label: "STREAK", val: `🔥 ${state.streak.count}d` },
+    { label: lang === "en" ? "CHALLENGES" : "SFIDE", val: String(getCompletedChallengesCount()) }
+  ];
+
+  boxes.forEach((b, idx) => {
+    const bx = 44 + idx * 182;
+    const by = 195;
+    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+    ctx.fillRect(bx, by, 166, 115);
+    ctx.strokeStyle = "rgba(245, 158, 11, 0.45)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(bx, by, 166, 115);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "bold 14px sans-serif";
+    ctx.fillText(b.label, bx + 16, by + 34);
+
+    ctx.fillStyle = "#fde68a";
+    ctx.font = "bold 30px sans-serif";
+    ctx.fillText(b.val, bx + 16, by + 82);
+  });
+
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "bold 20px sans-serif";
+  ctx.fillText(
+    `${lang === "en" ? "Total Power" : "Potenza Totale"}: ${totalPower} / 500   •   ${lang === "en" ? "Quests Completed" : "Missioni Completate"}: ${state.completedQuestLog?.length || 0}`,
+    44,
+    375
+  );
+
+  const link = document.createElement("a");
+  link.download = `life-rpg-${c.name.toLowerCase()}-lv${c.level}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+  playSfx("buy");
 }
 
 // --- TUTORIAL & CONFERMA CHIUSURA ---
@@ -2399,6 +2832,7 @@ function saveState() {
 function showApp() {
   document.getElementById("onboarding-screen").classList.add("hidden");
   document.getElementById("app-screen").classList.remove("hidden");
+  lastRolloverCheckMs = Date.now();
   checkAutomaticDayRollover(true);
   evaluateAutomaticChallengeRewards();
   renderAll();
@@ -2459,6 +2893,9 @@ function addXpAndCoins(xpAmount, statKey = null, emitToast = true) {
 
   if (leveledUp) {
     triggerLevelFlash = true;
+    playSfx("levelup");
+  } else if (emitToast) {
+    playSfx("check");
   }
 
   if (emitToast) {
@@ -2478,17 +2915,27 @@ function addXpAndCoins(xpAmount, statKey = null, emitToast = true) {
 // --- RENDERING INTERFACCIA ---
 function renderAll() {
   const lang = state.character.lang || "it";
+  applyActiveTheme();
   applyTranslations(lang);
+  renderSoundToggle();
   renderHero();
   renderStreakAndHonors();
   renderHeroAvatar();
   renderStats();
+  renderQuickHabits();
   renderQuests();
   renderChallenges();
   renderHistoryAndChart();
   renderDailyQuiz();
   renderShop();
+  renderThemesSelector();
   populateSettingsForm();
+}
+
+function renderSoundToggle() {
+  const btn = document.getElementById("btn-toggle-sound");
+  if (!btn || !state) return;
+  btn.textContent = state.preferences.soundEnabled ? "🔊" : "🔇";
 }
 
 function renderHero() {
@@ -2558,6 +3005,7 @@ function renderStreakAndHonors() {
   const lang = state.character.lang || "it";
   const dict = I18N[lang];
   const count = state.streak.count || 1;
+  const freezes = state.streak.freezeCount || 0;
 
   const flameEl = document.getElementById("streak-flame");
   flameEl.className = "streak-flame";
@@ -2568,6 +3016,7 @@ function renderStreakAndHonors() {
   document.getElementById("streak-count").textContent = count;
   document.getElementById("streak-label").textContent =
     count === 1 ? dict.streak_day_one : dict.streak_day_many;
+  document.getElementById("freeze-count").textContent = freezes;
 
   const honorEl = document.getElementById("display-honorific");
   const equippedDays = state.streak.equippedHonorific;
@@ -2597,6 +3046,7 @@ function renderStreakAndHonors() {
 
     if (unlocked) {
       btn.addEventListener("click", () => {
+        playSfx("click");
         state.streak.equippedHonorific = isEquipped ? null : m.days;
         saveState();
         renderStreakAndHonors();
@@ -2640,6 +3090,7 @@ function renderStats() {
     btn.addEventListener("click", () => {
       const stat = btn.dataset.stat;
       if (state.character.unspentStatPoints > 0 && state.stats[stat] < MAX_STAT_VALUE) {
+        playSfx("check");
         state.stats[stat] = clampStat(state.stats[stat] + 1);
         state.character.unspentStatPoints -= 1;
         saveState();
@@ -2650,13 +3101,12 @@ function renderStats() {
   });
 }
 
-function renderQuests() {
-  ensureStateStructure();
-  const mainList = document.getElementById("main-quests-list");
-  const sideList = document.getElementById("side-quests-list");
-  const hardList = document.getElementById("hard-quest-list");
+// --- MINI-SFIDE GIORNALIERE ABITUDINI ---
+function renderQuickHabits() {
+  const container = document.getElementById("quick-habits-list");
+  if (!container || !state) return;
+
   const lang = state.character.lang || "it";
-  const dict = I18N[lang] || I18N.it;
   const tz = state.character.timezone || "Europe/Rome";
   const todayKey = getLocalDateKey(tz);
   if (!state.completedTodayMap[todayKey]) {
@@ -2664,269 +3114,277 @@ function renderQuests() {
   }
   const dayMap = state.completedTodayMap[todayKey];
 
-  mainList.innerHTML = "";
-  state.quests.forEach((q) => {
-    const slotKey = `main_${q.id}`;
-    const isDone = Boolean(dayMap[slotKey]);
-    q.completed = isDone;
+  let doneCount = 0;
+  container.innerHTML = "";
 
-    const icon = STAT_ICONS[q.stat] || "⭐";
-    const label = dict["stat_" + q.stat] || "";
-    const coinsReward = calculateCoinsForXp(q.xp);
-    const coinLabel = coinsReward > 0 ? ` • +${coinsReward} 🪙` : "";
-    const div = document.createElement("div");
-    div.className = `item-card ${isDone ? "completed" : ""}`;
-    div.innerHTML = `
-      <div class="item-main">
-        <input type="checkbox" class="quest-check main-quest-check" ${isDone ? "checked" : ""} data-id="${q.id}">
-        <div>
-          <span class="item-title">${q.title}</span>
-          <span class="item-tags">+${q.xp} XP${coinLabel} • ${icon} ${label}</span>
-        </div>
-      </div>
+  QUICK_HABITS.forEach((qh) => {
+    const isDone = Boolean(dayMap[qh.id]);
+    if (isDone) doneCount += 1;
+
+    const label = document.createElement("label");
+    label.className = `quick-habit-chip ${isDone ? "done" : ""}`;
+    label.innerHTML = `
+      <input type="checkbox" ${isDone ? "checked" : ""}>
+      <span>${qh.icon} ${lang === "en" ? qh.en : qh.it}</span>
     `;
-    mainList.appendChild(div);
-  });
 
-  mainList.querySelectorAll(".main-quest-check").forEach((cb) => {
-    cb.addEventListener("change", (e) => {
-      const id = Number(e.target.dataset.id);
-      const quest = state.quests.find((item) => item.id === id);
-      if (!quest) return;
-      const slotKey = `main_${quest.id}`;
-      const coinsReward = calculateCoinsForXp(quest.xp);
-
-      if (e.target.checked && !quest.completed) {
-        quest.completed = true;
-        dayMap[slotKey] = true;
-        logQuestCompletion(slotKey, quest.title, quest.xp, quest.stat);
-        recordQuestProgressChange(1);
-        addXpAndCoins(quest.xp, quest.stat);
-      } else if (!e.target.checked && quest.completed) {
-        quest.completed = false;
-        delete dayMap[slotKey];
-        unlogQuestCompletion(slotKey);
-        recordQuestProgressChange(-1);
-        revertQuestReward(quest.xp, coinsReward);
+    const chk = label.querySelector("input");
+    chk.addEventListener("change", () => {
+      if (chk.checked) {
+        dayMap[qh.id] = true;
+        addXpAndCoins(QUICK_HABIT_XP, qh.stat, true);
+      } else {
+        delete dayMap[qh.id];
+        revertQuestReward(QUICK_HABIT_XP, 0, qh.stat);
+        playSfx("click");
         saveState();
         renderAll();
       }
     });
+
+    container.appendChild(label);
+  });
+
+  const pill = document.getElementById("quick-habits-pill");
+  if (pill) {
+    pill.textContent = `${doneCount} / ${QUICK_HABITS.length}`;
+  }
+}
+
+// --- MISSIONI PRINCIPALI, 2 SECONDARIE E 1 DIFFICILE ---
+function renderQuests() {
+  ensureStateStructure();
+  const mainList = document.getElementById("main-quests-list");
+  const sideList = document.getElementById("side-quests-list");
+  const hardList = document.getElementById("hard-quest-list");
+  const lang = state.character.lang || "it";
+  const dict = I18N[lang];
+  const tz = state.character.timezone || "Europe/Rome";
+  const todayKey = getLocalDateKey(tz);
+
+  if (!state.completedTodayMap[todayKey]) {
+    state.completedTodayMap[todayKey] = {};
+  }
+  const dayMap = state.completedTodayMap[todayKey];
+
+  mainList.innerHTML = "";
+  state.quests.forEach((q) => {
+    const statLabel = dict["stat_" + q.stat] || q.stat;
+    const coinReward = calculateCoinsForXp(q.xp);
+    const coinBadge = coinReward > 0 ? ` • +${coinReward} 🪙` : "";
+    const card = document.createElement("div");
+    card.className = `item-card ${q.completed ? "completed" : ""}`;
+    card.innerHTML = `
+      <div class="item-main">
+        <input type="checkbox" class="quest-check" ${q.completed ? "checked" : ""}>
+        <div>
+          <span class="item-title">${q.title}</span>
+          <span class="item-tags">+${q.xp} XP${coinBadge} • ${STAT_ICONS[q.stat] || "⭐"} ${statLabel}</span>
+        </div>
+      </div>
+    `;
+
+    const chk = card.querySelector(".quest-check");
+    chk.addEventListener("change", () => {
+      const mKey = `main_${q.id}`;
+      if (chk.checked && !q.completed) {
+        q.completed = true;
+        dayMap[mKey] = true;
+        logQuestCompletion(mKey, q.title, q.xp, q.stat);
+        recordQuestProgressChange(1);
+        addXpAndCoins(q.xp, q.stat, true);
+      } else if (!chk.checked && q.completed) {
+        q.completed = false;
+        delete dayMap[mKey];
+        unlogQuestCompletion(mKey);
+        revertQuestReward(q.xp, coinReward, q.stat);
+        recordQuestProgressChange(-1);
+        playSfx("click");
+        saveState();
+        renderAll();
+      }
+    });
+
+    mainList.appendChild(card);
   });
 
   sideList.innerHTML = "";
-  const ds = state.dailySlots;
-  const sideSlots = [
+  const sideConfigs = [
     {
       slotKey: "side1",
-      labelText: dict.side_slot_1,
-      selectedId: ds.side1Id,
-      completed: Boolean(ds.side1Completed || dayMap.side1)
+      label: dict.side_slot_1,
+      idProp: "side1Id",
+      doneProp: "side1Completed",
+      otherId: state.dailySlots.side2Id
     },
     {
       slotKey: "side2",
-      labelText: dict.side_slot_2,
-      selectedId: ds.side2Id,
-      completed: Boolean(ds.side2Completed || dayMap.side2)
+      label: dict.side_slot_2,
+      idProp: "side2Id",
+      doneProp: "side2Completed",
+      otherId: state.dailySlots.side1Id
     }
   ];
 
-  sideSlots.forEach((slot) => {
-    const chosen = SECONDARY_QUEST_OPTIONS.find((opt) => opt.id === slot.selectedId) || SECONDARY_QUEST_OPTIONS[0];
-    const titleStr = chosen[lang] || chosen.it;
-    const icon = STAT_ICONS[chosen.stat] || "🧭";
-    const statLabel = dict["stat_" + chosen.stat] || "";
-    const coinsReward = calculateCoinsForXp(chosen.xp);
-    const coinLabel = coinsReward > 0 ? ` • +${coinsReward} 🪙` : "";
+  sideConfigs.forEach((cfg) => {
+    const selectedId = state.dailySlots[cfg.idProp];
+    const isCompleted = Boolean(state.dailySlots[cfg.doneProp]);
+    const currentOpt = SECONDARY_QUEST_OPTIONS.find((o) => o.id === selectedId) || SECONDARY_QUEST_OPTIONS[0];
+    const optTitle = lang === "en" ? currentOpt.en : currentOpt.it;
+    const statLabel = dict["stat_" + currentOpt.stat] || currentOpt.stat;
+    const coinReward = calculateCoinsForXp(currentOpt.xp);
+    const coinBadge = coinReward > 0 ? ` • +${coinReward} 🪙` : "";
 
-    const optionsHtml = SECONDARY_QUEST_OPTIONS.map((opt) => {
-      const txt = opt[lang] || opt.it;
-      const selAttr = opt.id === chosen.id ? "selected" : "";
-      return `<option value="${opt.id}" ${selAttr}>${txt} (+${opt.xp} XP)</option>`;
+    const optionsHtml = SECONDARY_QUEST_OPTIONS.map((o) => {
+      const labelTxt = lang === "en" ? o.en : o.it;
+      const disabledAttr = o.id === cfg.otherId ? "disabled" : "";
+      const selectedAttr = o.id === currentOpt.id ? "selected" : "";
+      return `<option value="${o.id}" ${selectedAttr} ${disabledAttr}>${labelTxt} (+${o.xp} XP)</option>`;
     }).join("");
 
     const card = document.createElement("div");
-    card.className = `item-card ${slot.completed ? "completed" : ""}`;
+    card.className = `item-card ${isCompleted ? "completed" : ""}`;
     card.innerHTML = `
       <div class="item-main">
-        <input type="checkbox" class="quest-check side-quest-check" data-slot="${slot.slotKey}" ${slot.completed ? "checked" : ""}>
+        <input type="checkbox" class="quest-check" ${isCompleted ? "checked" : ""}>
         <div class="quest-select-wrap">
-          <span class="quest-slot-label">${slot.labelText}</span>
-          <select class="quest-dropdown side-quest-select" data-slot="${slot.slotKey}">
+          <span class="quest-slot-label">${cfg.label}</span>
+          <select class="quest-dropdown" ${isCompleted ? "disabled" : ""}>
             ${optionsHtml}
           </select>
-          <span class="item-tags">${titleStr} • +${chosen.xp} XP${coinLabel} • ${icon} ${statLabel}</span>
+          <span class="item-tags">+${currentOpt.xp} XP${coinBadge} • ${STAT_ICONS[currentOpt.stat]} ${statLabel}</span>
         </div>
       </div>
     `;
-    sideList.appendChild(card);
-  });
 
-  sideList.querySelectorAll(".side-quest-select").forEach((sel) => {
-    sel.addEventListener("change", (e) => {
-      const slotKey = e.target.dataset.slot;
-      const newId = e.target.value;
-      if (slotKey === "side1") {
-        if (ds.side1Completed) {
-          const prev = SECONDARY_QUEST_OPTIONS.find((o) => o.id === ds.side1Id) || SECONDARY_QUEST_OPTIONS[0];
-          delete dayMap.side1;
-          unlogQuestCompletion("side1");
-          recordQuestProgressChange(-1);
-          revertQuestReward(prev.xp, calculateCoinsForXp(prev.xp));
-          ds.side1Completed = false;
-        }
-        ds.side1Id = newId;
-      } else {
-        if (ds.side2Completed) {
-          const prev = SECONDARY_QUEST_OPTIONS.find((o) => o.id === ds.side2Id) || SECONDARY_QUEST_OPTIONS[1];
-          delete dayMap.side2;
-          unlogQuestCompletion("side2");
-          recordQuestProgressChange(-1);
-          revertQuestReward(prev.xp, calculateCoinsForXp(prev.xp));
-          ds.side2Completed = false;
-        }
-        ds.side2Id = newId;
-      }
+    const sel = card.querySelector(".quest-dropdown");
+    sel.addEventListener("change", () => {
+      playSfx("click");
+      state.dailySlots[cfg.idProp] = sel.value;
       saveState();
-      renderAll();
+      renderQuests();
     });
-  });
 
-  sideList.querySelectorAll(".side-quest-check").forEach((cb) => {
-    cb.addEventListener("change", (e) => {
-      const slotKey = e.target.dataset.slot;
-      const isSide1 = slotKey === "side1";
-      const chosenId = isSide1 ? ds.side1Id : ds.side2Id;
-      const wasDone = isSide1 ? ds.side1Completed : ds.side2Completed;
-      const chosen = SECONDARY_QUEST_OPTIONS.find((o) => o.id === chosenId) || SECONDARY_QUEST_OPTIONS[0];
-      const chosenTitle = chosen[lang] || chosen.it;
-      const coinsReward = calculateCoinsForXp(chosen.xp);
-
-      if (e.target.checked && !wasDone) {
-        if (isSide1) ds.side1Completed = true;
-        else ds.side2Completed = true;
-        dayMap[slotKey] = true;
-        logQuestCompletion(slotKey, chosenTitle, chosen.xp, chosen.stat);
+    const chk = card.querySelector(".quest-check");
+    chk.addEventListener("change", () => {
+      if (chk.checked && !state.dailySlots[cfg.doneProp]) {
+        state.dailySlots[cfg.doneProp] = true;
+        dayMap[cfg.slotKey] = true;
+        logQuestCompletion(cfg.slotKey, optTitle, currentOpt.xp, currentOpt.stat);
         recordQuestProgressChange(1);
-        addXpAndCoins(chosen.xp, chosen.stat);
-      } else if (!e.target.checked && wasDone) {
-        if (isSide1) ds.side1Completed = false;
-        else ds.side2Completed = false;
-        delete dayMap[slotKey];
-        unlogQuestCompletion(slotKey);
+        addXpAndCoins(currentOpt.xp, currentOpt.stat, true);
+      } else if (!chk.checked && state.dailySlots[cfg.doneProp]) {
+        state.dailySlots[cfg.doneProp] = false;
+        delete dayMap[cfg.slotKey];
+        unlogQuestCompletion(cfg.slotKey);
+        revertQuestReward(currentOpt.xp, coinReward, currentOpt.stat);
         recordQuestProgressChange(-1);
-        revertQuestReward(chosen.xp, coinsReward);
+        playSfx("click");
         saveState();
         renderAll();
       }
     });
+
+    sideList.appendChild(card);
   });
 
   hardList.innerHTML = "";
-  const chosenHard = HARD_QUEST_OPTIONS.find((o) => o.id === ds.hardId) || HARD_QUEST_OPTIONS[0];
-  const hardTitle = chosenHard[lang] || chosenHard.it;
-  const hardIcon = STAT_ICONS[chosenHard.stat] || "🔥";
-  const hardStatLabel = dict["stat_" + chosenHard.stat] || "";
-  const isHardDone = Boolean(ds.hardCompleted || dayMap.hard1);
-  const hardCoinsReward = calculateCoinsForXp(chosenHard.xp);
-  const hardCoinLabel = hardCoinsReward > 0 ? ` • +${hardCoinsReward} 🪙` : "";
+  const hardOpt = HARD_QUEST_OPTIONS.find((o) => o.id === state.dailySlots.hardId) || HARD_QUEST_OPTIONS[0];
+  const hardCompleted = Boolean(state.dailySlots.hardCompleted);
+  const hardTitle = lang === "en" ? hardOpt.en : hardOpt.it;
+  const hardStatLabel = dict["stat_" + hardOpt.stat] || hardOpt.stat;
+  const hardCoins = calculateCoinsForXp(hardOpt.xp);
+  const hardCoinBadge = hardCoins > 0 ? ` • +${hardCoins} 🪙` : "";
 
-  const hardOptionsHtml = HARD_QUEST_OPTIONS.map((opt) => {
-    const txt = opt[lang] || opt.it;
-    const selAttr = opt.id === chosenHard.id ? "selected" : "";
-    return `<option value="${opt.id}" ${selAttr}>${txt} (+${opt.xp} XP)</option>`;
+  const hardOptionsHtml = HARD_QUEST_OPTIONS.map((o) => {
+    const labelTxt = lang === "en" ? o.en : o.it;
+    const selectedAttr = o.id === hardOpt.id ? "selected" : "";
+    return `<option value="${o.id}" ${selectedAttr}>${labelTxt} (+${o.xp} XP)</option>`;
   }).join("");
 
   const hardCard = document.createElement("div");
-  hardCard.className = `item-card hard-quest-card ${isHardDone ? "completed" : ""}`;
+  hardCard.className = `item-card hard-quest-card ${hardCompleted ? "completed" : ""}`;
   hardCard.innerHTML = `
     <div class="item-main">
-      <input type="checkbox" class="quest-check hard-quest-check" ${isHardDone ? "checked" : ""}>
+      <input type="checkbox" class="quest-check" ${hardCompleted ? "checked" : ""}>
       <div class="quest-select-wrap">
-        <span class="quest-slot-label" style="color:#fca5a5;">${dict.hard_slot_1}</span>
-        <select class="quest-dropdown hard-quest-select">
+        <span class="quest-slot-label">${dict.hard_slot_1}</span>
+        <select class="quest-dropdown" ${hardCompleted ? "disabled" : ""}>
           ${hardOptionsHtml}
         </select>
-        <span class="item-tags">${hardTitle} • +${chosenHard.xp} XP${hardCoinLabel} • ${hardIcon} ${hardStatLabel}</span>
+        <span class="item-tags">+${hardOpt.xp} XP${hardCoinBadge} • ${STAT_ICONS[hardOpt.stat]} ${hardStatLabel}</span>
       </div>
     </div>
   `;
-  hardList.appendChild(hardCard);
 
-  hardList.querySelector(".hard-quest-select").addEventListener("change", (e) => {
-    if (ds.hardCompleted) {
-      const prev = HARD_QUEST_OPTIONS.find((o) => o.id === ds.hardId) || HARD_QUEST_OPTIONS[0];
-      delete dayMap.hard1;
-      unlogQuestCompletion("hard1");
-      recordQuestProgressChange(-1);
-      revertQuestReward(prev.xp, calculateCoinsForXp(prev.xp));
-      ds.hardCompleted = false;
-    }
-    ds.hardId = e.target.value;
+  const hardSel = hardCard.querySelector(".quest-dropdown");
+  hardSel.addEventListener("change", () => {
+    playSfx("click");
+    state.dailySlots.hardId = hardSel.value;
     saveState();
-    renderAll();
+    renderQuests();
   });
 
-  hardList.querySelector(".hard-quest-check").addEventListener("change", (e) => {
-    const chosen = HARD_QUEST_OPTIONS.find((o) => o.id === ds.hardId) || HARD_QUEST_OPTIONS[0];
-    const titleStr = chosen[lang] || chosen.it;
-    if (e.target.checked && !ds.hardCompleted) {
-      ds.hardCompleted = true;
+  const hardChk = hardCard.querySelector(".quest-check");
+  hardChk.addEventListener("change", () => {
+    if (hardChk.checked && !state.dailySlots.hardCompleted) {
+      state.dailySlots.hardCompleted = true;
       dayMap.hard1 = true;
-      logQuestCompletion("hard1", titleStr, chosen.xp, chosen.stat);
+      logQuestCompletion("hard1", hardTitle, hardOpt.xp, hardOpt.stat);
       recordQuestProgressChange(1);
-      addXpAndCoins(chosen.xp, chosen.stat);
-    } else if (!e.target.checked && ds.hardCompleted) {
-      ds.hardCompleted = false;
+      addXpAndCoins(hardOpt.xp, hardOpt.stat, true);
+    } else if (!hardChk.checked && state.dailySlots.hardCompleted) {
+      state.dailySlots.hardCompleted = false;
       delete dayMap.hard1;
       unlogQuestCompletion("hard1");
+      revertQuestReward(hardOpt.xp, hardCoins, hardOpt.stat);
       recordQuestProgressChange(-1);
-      revertQuestReward(chosen.xp, calculateCoinsForXp(chosen.xp));
+      playSfx("click");
       saveState();
       renderAll();
     }
   });
+
+  hardList.appendChild(hardCard);
 }
 
+// --- SFIDE SETTIMANALI (4) & MENSILI (2) AUTOMATICHE ---
 function renderChallenges() {
   const weeklyContainer = document.getElementById("weekly-challenges-list");
   const monthlyContainer = document.getElementById("monthly-challenges-list");
-  if (!weeklyContainer || !monthlyContainer || !state) return;
+  if (!weeklyContainer || !monthlyContainer) return;
 
+  ensureStateStructure();
   const lang = state.character.lang || "it";
-  const dict = I18N[lang] || I18N.it;
+  const dict = I18N[lang];
   const ct = state.challengeTracker;
+  const { weekly, monthly } = buildAutomaticChallenges(lang);
 
   document.getElementById("challenges-cycle-info").textContent = dict.challenges_cycle_note
     .replace("{week}", ct.weekKey)
     .replace("{month}", ct.monthKey);
 
-  const { weekly, monthly } = buildAutomaticChallenges(lang);
-
-  const renderGroup = (items, container, claimedList, periodKey, badgePrefix) => {
+  const renderChallengeGroup = (items, container, periodKey, claimedArray) => {
     container.innerHTML = "";
     items.forEach((ch) => {
-      const pct = Math.min(100, Math.round((ch.current / ch.target) * 100));
       const claimKey = `${periodKey}_${ch.id}`;
-      const isDone = claimedList.includes(claimKey) || claimedList.includes(ch.id) || ch.current >= ch.target;
-      const coinReward = calculateCoinsForXp(ch.xp);
-      const coinText = coinReward > 0 ? ` • +${coinReward} 🪙` : "";
+      const isDone = claimedArray.includes(claimKey) || ch.current >= ch.target;
+      const pct = Math.min(100, Math.round((ch.current / ch.target) * 100));
+      const statName = dict["stat_" + ch.stat] || ch.stat;
+      const rewardCoins = calculateCoinsForXp(ch.xp);
 
       const card = document.createElement("div");
       card.className = `boss-card ${isDone ? "completed" : ""}`;
       card.innerHTML = `
         <div class="boss-top">
-          <strong>${badgePrefix} ${ch.title}</strong>
-          <span class="badge">+${ch.xp} XP</span>
-        </div>
-        <div class="xp-labels">
-          <span>${ch.current} / ${ch.target}</span>
-          <span>${dict.challenge_reward_lbl}: +${ch.xp} XP${coinText}</span>
+          <strong>${isDone ? "🏆" : "⚔️"} ${ch.title}</strong>
+          <span class="badge">${ch.current} / ${ch.target}</span>
         </div>
         <div class="progress-bar">
-          <div class="progress-fill boss-fill" style="width: ${pct}%;"></div>
+          <div class="progress-fill ${isDone ? "xp-fill" : "boss-fill"}" style="width: ${pct}%;"></div>
         </div>
         <div class="boss-actions">
+          <span class="item-tags">${dict.challenge_reward_lbl}: +${ch.xp} XP, +${rewardCoins} 🪙 (${STAT_ICONS[ch.stat]} ${statName})</span>
           <span class="item-tags">${isDone ? dict.challenge_claimed : dict.challenge_in_progress}</span>
         </div>
       `;
@@ -2934,12 +3392,12 @@ function renderChallenges() {
     });
   };
 
-  renderGroup(weekly, weeklyContainer, ct.claimedWeeklyIds, ct.weekKey, "🗓️");
-  renderGroup(monthly, monthlyContainer, ct.claimedMonthlyIds, ct.monthKey, "🌙");
+  renderChallengeGroup(weekly, weeklyContainer, ct.weekKey, ct.claimedWeeklyIds);
+  renderChallengeGroup(monthly, monthlyContainer, ct.monthKey, ct.claimedMonthlyIds);
 }
 
+// --- SETTINGS FORM ---
 function populateSettingsForm() {
-  if (!state || !state.character) return;
   const c = state.character;
   document.getElementById("set-lang").value = c.lang || "it";
   document.getElementById("set-tz").value = c.timezone || "Europe/Rome";
@@ -2947,11 +3405,64 @@ function populateSettingsForm() {
   document.getElementById("set-gender").value = c.gender || "male";
   document.getElementById("set-class").value = c.charClass;
   document.getElementById("set-difficulty").value = c.difficulty;
-  document.getElementById("set-goal").value = c.goal;
+  document.getElementById("set-goal").value = c.goal || "goal_strong";
 }
 
-// --- EVENTI & FORM ---
+// --- EVENTI ---
 function bindEvents() {
+  document.getElementById("char-lang").addEventListener("change", (e) => {
+    applyTranslations(e.target.value);
+  });
+
+  document.getElementById("btn-toggle-sound").addEventListener("click", () => {
+    if (!state) return;
+    state.preferences.soundEnabled = !state.preferences.soundEnabled;
+    if (state.preferences.soundEnabled) playSfx("check");
+    saveState();
+    renderSoundToggle();
+  });
+
+  document.getElementById("btn-open-share").addEventListener("click", openShareModal);
+  document.getElementById("btn-close-share").addEventListener("click", () => {
+    document.getElementById("share-modal").classList.add("hidden");
+  });
+  document.getElementById("share-modal").addEventListener("click", (e) => {
+    if (e.target.id === "share-modal") {
+      document.getElementById("share-modal").classList.add("hidden");
+    }
+  });
+  document.getElementById("btn-copy-share").addEventListener("click", async () => {
+    if (!state) return;
+    const c = state.character;
+    const lang = c.lang || "it";
+    const dict = I18N[lang];
+    const summaryText = `⚔️ LIFE RPG — ${c.name} (${getTitleForLevel(c.level, lang)} • ${c.charClass})\n` +
+      `⭐ Lv ${c.level} (${c.xp}/${getXpNeeded(c.difficulty)} XP) | 🔥 Streak: ${state.streak.count}d | 🏆 Sfide: ${getCompletedChallengesCount()} | 📜 Missioni: ${state.completedQuestLog?.length || 0}`;
+    try {
+      await navigator.clipboard.writeText(summaryText);
+      playSfx("buy");
+      showToast(dict.toast_copied);
+    } catch {
+      showToast(summaryText);
+    }
+  });
+  document.getElementById("btn-download-share").addEventListener("click", downloadShareCardPng);
+
+  document.getElementById("btn-buy-freeze").addEventListener("click", () => {
+    if (!state) return;
+    const lang = state.character.lang || "it";
+    const dict = I18N[lang];
+    if (state.character.coins < FREEZE_SHIELD_COST || state.streak.freezeCount >= MAX_FREEZE_SHIELDS) return;
+    state.character.coins -= FREEZE_SHIELD_COST;
+    state.streak.freezeCount += 1;
+    const dateStr = getLocalDateKey(state.character.timezone || "Europe/Rome");
+    state.history.unshift(`${dateStr} — ❄️ ${dict.freeze_item_title} (-${FREEZE_SHIELD_COST} 🪙)`);
+    playSfx("buy");
+    saveState();
+    renderAll();
+    showToast(dict.toast_freeze_bought);
+  });
+
   document.getElementById("btn-open-tutorial").addEventListener("click", () => openTutorial(0));
   document.getElementById("btn-close-tutorial").addEventListener("click", askCloseTutorial);
   document.getElementById("btn-tut-back-to-guide").addEventListener("click", () => {
@@ -2959,6 +3470,9 @@ function bindEvents() {
     document.getElementById("tutorial-slide-view").classList.remove("hidden");
   });
   document.getElementById("btn-tut-confirm-close").addEventListener("click", finalizeCloseTutorial);
+  document.getElementById("tutorial-modal").addEventListener("click", (e) => {
+    if (e.target.id === "tutorial-modal") askCloseTutorial();
+  });
   document.getElementById("btn-tutorial-prev").addEventListener("click", () => {
     if (currentTutorialIndex > 0) {
       currentTutorialIndex -= 1;
@@ -2967,12 +3481,19 @@ function bindEvents() {
   });
   document.getElementById("btn-tutorial-next").addEventListener("click", () => {
     const lang = state?.character?.lang || "it";
-    const slides = (I18N[lang] || I18N.it).tutorial_slides;
-    if (currentTutorialIndex < slides.length - 1) {
+    const total = (I18N[lang] || I18N.it).tutorial_slides.length;
+    if (currentTutorialIndex < total - 1) {
       currentTutorialIndex += 1;
       renderTutorialSlide();
     } else {
       askCloseTutorial();
+    }
+  });
+
+  document.getElementById("btn-close-milestone").addEventListener("click", () => {
+    document.getElementById("milestone-modal").classList.add("hidden");
+    if (pendingMilestones.length > 0) {
+      setTimeout(processNextMilestoneModal, 220);
     }
   });
 
@@ -2983,24 +3504,17 @@ function bindEvents() {
     });
   });
 
-  document.getElementById("btn-close-milestone").addEventListener("click", () => {
-    document.getElementById("milestone-modal").classList.add("hidden");
-    processNextMilestoneModal();
-  });
-
-  document.getElementById("char-lang").addEventListener("change", (e) => {
-    applyTranslations(e.target.value);
-  });
-
   document.getElementById("character-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const lang = document.getElementById("char-lang").value;
-    const timezone = document.getElementById("char-tz").value;
-    const name = document.getElementById("char-name").value.trim();
-    const gender = document.querySelector('input[name="char-gender"]:checked')?.value || "male";
+    const tz = document.getElementById("char-tz").value;
+    const name = document.getElementById("char-name").value.trim() || "Avventuriero";
+    const genderInput = document.querySelector('input[name="char-gender"]:checked');
+    const gender = genderInput ? genderInput.value : "male";
     const charClass = document.querySelector('input[name="char-class"]:checked').value;
     const difficulty = document.getElementById("char-difficulty").value;
     const goal = document.getElementById("char-goal").value;
+    const todayKey = getLocalDateKey(tz);
 
     const stats = { forza: 1, intelligenza: 1, disciplina: 1, salute: 1, energia: 1 };
     if (charClass === "Guerriero") stats.forza += 2;
@@ -3008,8 +3522,6 @@ function bindEvents() {
     if (charClass === "Assassino") stats.disciplina += 2;
     if (charClass === "Paladino") stats.salute += 2;
     if (charClass === "Avventuriero") stats.energia += 2;
-
-    const todayKey = getLocalDateKey(timezone);
 
     state = {
       character: {
@@ -3019,14 +3531,28 @@ function bindEvents() {
         difficulty,
         goal,
         lang,
-        timezone,
+        timezone: tz,
         level: 1,
         xp: 0,
-        coins: 0,
+        coins: 50,
         unspentStatPoints: 0
       },
+      preferences: {
+        soundEnabled: true,
+        activeTheme: "default"
+      },
+      stats,
+      statXp: { forza: 0, intelligenza: 0, disciplina: 0, salute: 0, energia: 0 },
+      lastActiveDate: todayKey,
+      lastDailyBonusDate: todayKey,
+      hasSeenTutorial: false,
+      ownedGear: [],
+      equippedGear: [],
+      completedTodayMap: { [todayKey]: {} },
+      completedQuestLog: [],
       streak: {
         count: 1,
+        freezeCount: 1,
         unlockedMilestones: [],
         equippedHonorific: null
       },
@@ -3034,17 +3560,6 @@ function bindEvents() {
         answeredDate: null,
         selectedIndex: null,
         isCorrect: null
-      },
-      challengeTracker: {
-        weekKey: getWeekKey(todayKey),
-        weeklyQuestsCompleted: 0,
-        weeklyFullDays: 0,
-        weeklyActiveDays: 1,
-        claimedWeeklyIds: [],
-        monthKey: getMonthKey(todayKey),
-        monthlyQuestsCompleted: 0,
-        monthlyActiveDays: 1,
-        claimedMonthlyIds: []
       },
       dailySlots: {
         side1Id: SECONDARY_QUEST_OPTIONS[0].id,
@@ -3054,81 +3569,58 @@ function bindEvents() {
         hardId: HARD_QUEST_OPTIONS[0].id,
         hardCompleted: false
       },
-      completedTodayMap: {
-        [todayKey]: {}
+      challengeTracker: {
+        weekKey: getWeekKey(todayKey),
+        weeklyQuestsCompleted: 0,
+        weeklyFullDayKeys: [],
+        weeklyFullDays: 0,
+        weeklyActiveDays: 1,
+        claimedWeeklyIds: [],
+        monthKey: getMonthKey(todayKey),
+        monthlyQuestsCompleted: 0,
+        monthlyActiveDays: 1,
+        claimedMonthlyIds: []
       },
-      completedQuestLog: [],
-      ownedGear: [],
-      equippedGear: [],
-      hasSeenTutorial: false,
-      lastActiveDate: todayKey,
-      lastDailyBonusDate: todayKey,
-      stats,
-      statXp: { forza: 0, intelligenza: 0, disciplina: 0, salute: 0, energia: 0 },
       quests: getDefaultMainQuests(lang),
       history: []
     };
 
+    playSfx("victory");
     saveState();
     showApp();
   });
 
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      playSfx("click");
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".tab-content").forEach((c) => {
+        c.classList.add("hidden");
+        c.classList.remove("active");
+      });
+      btn.classList.add("active");
+      const target = document.getElementById(`tab-${btn.dataset.tab}`);
+      target.classList.remove("hidden");
+      target.classList.add("active");
+    });
+  });
+
   document.getElementById("settings-form").addEventListener("submit", (e) => {
     e.preventDefault();
-    const newLang = document.getElementById("set-lang").value;
-    const newTz = document.getElementById("set-tz").value;
-
-    state.character.lang = newLang;
-    state.character.timezone = newTz;
-    state.character.name = document.getElementById("set-name").value.trim();
-    state.character.gender = document.getElementById("set-gender").value || "male";
+    const newName = document.getElementById("set-name").value.trim();
+    if (newName) state.character.name = newName;
+    state.character.gender = document.getElementById("set-gender").value;
+    state.character.lang = document.getElementById("set-lang").value;
+    state.character.timezone = document.getElementById("set-tz").value;
     state.character.charClass = document.getElementById("set-class").value;
     state.character.difficulty = document.getElementById("set-difficulty").value;
     state.character.goal = document.getElementById("set-goal").value;
 
+    playSfx("check");
     saveState();
-    checkAutomaticDayRollover(true);
+    checkAutomaticDayRollover(false);
     renderAll();
-    startLiveClock();
-    showToast(I18N[newLang].toast_settings_saved);
-  });
-
-  document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-      document.querySelectorAll(".tab-content").forEach((c) => c.classList.add("hidden"));
-      btn.classList.add("active");
-      document.getElementById(`tab-${btn.dataset.tab}`).classList.remove("hidden");
-    });
-  });
-
-  document.getElementById("btn-force-reset-day").addEventListener("click", () => {
-    ensureStateStructure();
-    const tz = state.character.timezone || "Europe/Rome";
-    const prevStreak = state.streak.count || 0;
-    const todayKey = getLocalDateKey(tz);
-    state.streak.count = prevStreak + 1;
-    state.lastActiveDate = todayKey;
-    syncChallengePeriods(todayKey);
-    state.challengeTracker.weeklyActiveDays = Math.min(7, (state.challengeTracker.weeklyActiveDays || 1) + 1);
-    state.challengeTracker.monthlyActiveDays = Math.min(31, (state.challengeTracker.monthlyActiveDays || 1) + 1);
-    state.completedTodayMap[todayKey] = {};
-    state.quests.forEach((q) => (q.completed = false));
-    state.dailySlots.side1Completed = false;
-    state.dailySlots.side2Completed = false;
-    state.dailySlots.hardCompleted = false;
-    resetDailyQuizState(todayKey);
-    state.lastDailyBonusDate = todayKey;
-    addXpAndCoins(DAILY_LOGIN_XP, "disciplina", false);
-    checkNewMilestones(prevStreak, state.streak.count);
-    evaluateAutomaticChallengeRewards();
-    saveState();
-    renderAll();
-    showToast(
-      I18N[state.character.lang || "it"].toast_daily_bonus
-        .replace("{xp}", DAILY_LOGIN_XP)
-        .replace("{streak}", state.streak.count)
-    );
+    showToast(I18N[state.character.lang].toast_settings_saved);
   });
 
   document.getElementById("btn-export").addEventListener("click", () => {
@@ -3136,7 +3628,7 @@ function bindEvents() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `life-rpg-save-${state.character.name.toLowerCase()}.json`;
+    a.download = `life-rpg-${state.character.name.toLowerCase()}.json`;
     a.click();
     URL.revokeObjectURL(url);
   });
@@ -3145,43 +3637,51 @@ function bindEvents() {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = (event) => {
+    reader.onload = (ev) => {
       try {
-        const imported = JSON.parse(event.target.result);
-        if (imported && (imported.character || imported.stats || imported.quests)) {
-          state = mergeTwoStates(state, imported);
+        const parsed = JSON.parse(ev.target.result);
+        if (parsed && parsed.character && parsed.stats) {
+          state = mergeTwoStates(state, parsed);
           ensureStateStructure();
           saveState();
           renderAll();
-          startLiveClock();
-          showToast("✅ Backup unito senza perdere i progressi!");
+          showToast("✅ Salvataggio importato e unito ai progressi!");
         }
       } catch {
-        alert("JSON Error");
+        showToast("❌ File non valido.");
       }
     };
     reader.readAsText(file);
   });
 
+  document.getElementById("btn-force-reset-day").addEventListener("click", () => {
+    state.lastActiveDate = "2000-01-01";
+    checkAutomaticDayRollover(true);
+  });
+
   document.getElementById("btn-reset").addEventListener("click", () => {
-    const lang = state.character.lang || "it";
+    const lang = state?.character?.lang || "it";
     if (confirm(I18N[lang].confirm_reset)) {
       getAllSaveKeys().forEach((k) => localStorage.removeItem(k));
       location.reload();
     }
   });
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && state && state.character) {
+      lastRolloverCheckMs = Date.now();
+      checkAutomaticDayRollover(true);
+    }
+  });
 }
 
-// --- NOTIFICHE TOAST ---
-let toastTimeout;
+let toastTimer = null;
 function showToast(msg) {
-  const toast = document.getElementById("toast");
-  toast.textContent = msg;
-  toast.classList.remove("hidden");
-  clearTimeout(toastTimeout);
-  toastTimeout = setTimeout(() => {
-    toast.classList.add("hidden");
-  }, 3200);
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
 }
 
 init();
