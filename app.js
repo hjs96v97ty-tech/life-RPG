@@ -1,4 +1,4 @@
-const STORAGE_KEY = "life_rpg_save_v2.1";
+const STORAGE_KEY = "life_rpg_save_v2.11";
 const LATEST_MIRROR_KEY = "life_rpg_save_latest";
 const LEGACY_KEYS = [
   "life_rpg_save_v17",
@@ -348,7 +348,6 @@ const HARD_QUEST_OPTIONS = [
   }
 ];
 
-// Quiz organizzati per fascia di difficoltà progressiva (tier 1 -> 3)
 const DAILY_QUIZZES = {
   it: [
     {
@@ -1039,7 +1038,7 @@ function diffDaysBetweenKeys(prevKey, currKey) {
   return Math.round((utc2 - utc1) / (1000 * 60 * 60 * 24));
 }
 
-// --- PERSISTENZA E FUSIONE CUMULATIVA TRA VERSIONI ---
+// --- PERSISTENZA E CARICAMENTO AFFIDABILE ---
 function getAllSaveKeys() {
   const dynamicKeys = [];
   try {
@@ -1055,113 +1054,129 @@ function getAllSaveKeys() {
   return [STORAGE_KEY, LATEST_MIRROR_KEY, ...LEGACY_KEYS, ...dynamicKeys];
 }
 
+function parseSaveSafe(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || !parsed.character) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function compareSaveProgress(a, b) {
+  const dateA = a.lastActiveDate || "";
+  const dateB = b.lastActiveDate || "";
+  if (dateA !== dateB) return dateA > dateB ? 1 : -1;
+
+  const logA = Array.isArray(a.completedQuestLog) ? a.completedQuestLog.length : 0;
+  const logB = Array.isArray(b.completedQuestLog) ? b.completedQuestLog.length : 0;
+  if (logA !== logB) return logA > logB ? 1 : -1;
+
+  const lvlA = Number(a.character?.level) || 1;
+  const lvlB = Number(b.character?.level) || 1;
+  if (lvlA !== lvlB) return lvlA > lvlB ? 1 : -1;
+
+  const xpA = Number(a.character?.xp) || 0;
+  const xpB = Number(b.character?.xp) || 0;
+  return xpA > xpB ? 1 : xpA < xpB ? -1 : 0;
+}
+
 function mergeTwoStates(base, incoming) {
   if (!base) return incoming ? JSON.parse(JSON.stringify(incoming)) : null;
   if (!incoming) return JSON.parse(JSON.stringify(base));
 
-  const out = JSON.parse(JSON.stringify(base));
+  // Se uno dei due salvataggi è chiaramente più recente come data attiva, parte da quello come base
+  const incomingIsNewer = (incoming.lastActiveDate || "") > (base.lastActiveDate || "");
+  const primary = incomingIsNewer ? incoming : base;
+  const secondary = incomingIsNewer ? base : incoming;
+
+  const out = JSON.parse(JSON.stringify(primary));
 
   out.character = {
-    ...(incoming.character || {}),
-    ...(out.character || {})
+    ...(secondary.character || {}),
+    ...(primary.character || {})
   };
 
-  out.character.name = out.character.name || incoming.character?.name || "Avventuriero";
-  out.character.gender = out.character.gender || incoming.character?.gender || "male";
-  out.character.charClass = out.character.charClass || incoming.character?.charClass || "Guerriero";
-  out.character.difficulty = out.character.difficulty || incoming.character?.difficulty || "Normale";
-  out.character.goal = out.character.goal || incoming.character?.goal || "goal_strong";
-  out.character.lang = out.character.lang || incoming.character?.lang || "it";
-  out.character.timezone = out.character.timezone || incoming.character?.timezone || "Europe/Rome";
+  out.character.name = primary.character?.name || secondary.character?.name || "Avventuriero";
+  out.character.gender = primary.character?.gender || secondary.character?.gender || "male";
+  out.character.charClass = primary.character?.charClass || secondary.character?.charClass || "Guerriero";
+  out.character.difficulty = primary.character?.difficulty || secondary.character?.difficulty || "Normale";
+  out.character.goal = primary.character?.goal || secondary.character?.goal || "goal_strong";
+  out.character.lang = primary.character?.lang || secondary.character?.lang || "it";
+  out.character.timezone = primary.character?.timezone || secondary.character?.timezone || "Europe/Rome";
 
-  const bLvl = Number(out.character.level) || 1;
-  const iLvl = Number(incoming.character?.level) || 1;
-  const bXp = Number(out.character.xp) || 0;
-  const iXp = Number(incoming.character?.xp) || 0;
-
-  if (iLvl > bLvl || (iLvl === bLvl && iXp > bXp)) {
-    out.character.level = iLvl;
-    out.character.xp = iXp;
-  } else {
-    out.character.level = bLvl;
-    out.character.xp = bXp;
-  }
-
-  const bCoins = Number(out.character.coins) || 0;
-  const iCoins = Number(incoming.character?.coins) || 0;
-  const bDate = out.lastActiveDate || "";
-  const iDate = incoming.lastActiveDate || "";
-  if (iDate > bDate) {
-    out.character.coins = iCoins;
-  } else if (bDate === iDate) {
-    out.character.coins = Math.max(bCoins, iCoins);
-  } else {
-    out.character.coins = bCoins;
-  }
-
-  out.character.unspentStatPoints = Math.max(
-    Number(out.character.unspentStatPoints) || 0,
-    Number(incoming.character?.unspentStatPoints) || 0
-  );
+  out.character.level = Number(primary.character?.level ?? secondary.character?.level) || 1;
+  out.character.xp = Number(primary.character?.xp ?? secondary.character?.xp) || 0;
+  out.character.coins = Number(primary.character?.coins ?? secondary.character?.coins) || 0;
+  out.character.unspentStatPoints = Number(primary.character?.unspentStatPoints ?? secondary.character?.unspentStatPoints) || 0;
 
   out.stats = out.stats || {};
   Object.keys(STAT_ICONS).forEach((k) => {
-    out.stats[k] = Math.max(clampStat(out.stats[k]), clampStat(incoming.stats?.[k]));
+    out.stats[k] = clampStat(primary.stats?.[k] ?? secondary.stats?.[k]);
   });
 
-  out.streak = out.streak || { count: 1, freezeCount: 0, unlockedMilestones: [], equippedHonorific: null };
-  const incStreak = incoming.streak || {};
-  out.streak.count = Math.max(Number(out.streak.count) || 1, Number(incStreak.count) || 1);
-  out.streak.freezeCount = Math.min(
-    MAX_FREEZE_SHIELDS,
-    Math.max(Number(out.streak.freezeCount) || 0, Number(incStreak.freezeCount) || 0)
-  );
+  out.statXp = {
+    forza: 0,
+    intelligenza: 0,
+    disciplina: 0,
+    salute: 0,
+    energia: 0,
+    ...(secondary.statXp || {}),
+    ...(primary.statXp || {})
+  };
+
+  out.streak = {
+    count: 1,
+    freezeCount: 0,
+    unlockedMilestones: [],
+    equippedHonorific: null,
+    ...(secondary.streak || {}),
+    ...(primary.streak || {})
+  };
+  out.streak.freezeCount = Math.min(MAX_FREEZE_SHIELDS, Number(out.streak.freezeCount) || 0);
   out.streak.unlockedMilestones = Array.from(
-    new Set([...(out.streak.unlockedMilestones || []), ...(incStreak.unlockedMilestones || [])])
+    new Set([...(secondary.streak?.unlockedMilestones || []), ...(primary.streak?.unlockedMilestones || [])])
   );
-  if (out.streak.equippedHonorific == null && incStreak.equippedHonorific != null) {
-    out.streak.equippedHonorific = incStreak.equippedHonorific;
-  }
 
   out.preferences = {
     soundEnabled: true,
     activeTheme: "default",
-    ...(incoming.preferences || {}),
-    ...(out.preferences || {})
+    ...(secondary.preferences || {}),
+    ...(primary.preferences || {})
   };
 
   out.completedTodayMap = {
-    ...(incoming.completedTodayMap || {}),
-    ...(out.completedTodayMap || {})
+    ...(secondary.completedTodayMap || {}),
+    ...(primary.completedTodayMap || {})
   };
   const allDates = new Set([
-    ...Object.keys(incoming.completedTodayMap || {}),
-    ...Object.keys(out.completedTodayMap || {})
+    ...Object.keys(secondary.completedTodayMap || {}),
+    ...Object.keys(primary.completedTodayMap || {})
   ]);
   allDates.forEach((dKey) => {
     out.completedTodayMap[dKey] = {
-      ...(incoming.completedTodayMap?.[dKey] || {}),
-      ...(out.completedTodayMap?.[dKey] || {})
+      ...(secondary.completedTodayMap?.[dKey] || {}),
+      ...(primary.completedTodayMap?.[dKey] || {})
     };
   });
 
-  const activeDate = bDate || iDate || getLocalDateKey(out.character.timezone);
-  const baseQuests = Array.isArray(out.quests) ? out.quests : [];
-  const incQuests = Array.isArray(incoming.quests) ? incoming.quests : [];
+  const activeDate = out.lastActiveDate || getLocalDateKey(out.character.timezone);
+  const pQuests = Array.isArray(primary.quests) ? primary.quests : [];
+  const sQuests = Array.isArray(secondary.quests) ? secondary.quests : [];
   const questById = new Map();
 
-  incQuests.forEach((q) => {
+  sQuests.forEach((q) => {
     if (q && q.id != null) questById.set(q.id, { ...q });
   });
-  baseQuests.forEach((q) => {
+  pQuests.forEach((q) => {
     if (!q || q.id == null) return;
     const prev = questById.get(q.id);
-    questById.set(q.id, {
-      ...(prev || {}),
-      ...q,
-      completed: Boolean(q.completed || prev?.completed)
-    });
+    questById.set(q.id, { ...(prev || {}), ...q });
   });
+
   if (questById.size > 0) {
     out.quests = Array.from(questById.values()).map((q) => ({
       ...q,
@@ -1169,20 +1184,20 @@ function mergeTwoStates(base, incoming) {
     }));
   }
 
-  const bDs = out.dailySlots || {};
-  const iDs = incoming.dailySlots || {};
+  const pDs = primary.dailySlots || {};
+  const sDs = secondary.dailySlots || {};
   const activeDayMap = out.completedTodayMap?.[activeDate] || {};
   out.dailySlots = {
-    side1Id: bDs.side1Id || iDs.side1Id || SECONDARY_QUEST_OPTIONS[0].id,
-    side1Completed: Boolean(activeDayMap.side1 ?? (bDs.side1Completed || iDs.side1Completed)),
-    side2Id: bDs.side2Id || iDs.side2Id || SECONDARY_QUEST_OPTIONS[1].id,
-    side2Completed: Boolean(activeDayMap.side2 ?? (bDs.side2Completed || iDs.side2Completed)),
-    hardId: bDs.hardId || iDs.hardId || HARD_QUEST_OPTIONS[0].id,
-    hardCompleted: Boolean(activeDayMap.hard1 ?? (bDs.hardCompleted || iDs.hardCompleted))
+    side1Id: pDs.side1Id || sDs.side1Id || SECONDARY_QUEST_OPTIONS[0].id,
+    side1Completed: Boolean(activeDayMap.side1 ?? pDs.side1Completed ?? sDs.side1Completed ?? false),
+    side2Id: pDs.side2Id || sDs.side2Id || SECONDARY_QUEST_OPTIONS[1].id,
+    side2Completed: Boolean(activeDayMap.side2 ?? pDs.side2Completed ?? sDs.side2Completed ?? false),
+    hardId: pDs.hardId || sDs.hardId || HARD_QUEST_OPTIONS[0].id,
+    hardCompleted: Boolean(activeDayMap.hard1 ?? pDs.hardCompleted ?? sDs.hardCompleted ?? false)
   };
 
   const logMap = new Map();
-  [...(incoming.completedQuestLog || []), ...(out.completedQuestLog || [])].forEach((entry) => {
+  [...(primary.completedQuestLog || []), ...(secondary.completedQuestLog || [])].forEach((entry) => {
     if (!entry) return;
     const key = entry.uid || `${entry.date}_${entry.slotKey}_${entry.title}`;
     if (!logMap.has(key)) {
@@ -1191,56 +1206,70 @@ function mergeTwoStates(base, incoming) {
   });
   out.completedQuestLog = Array.from(logMap.values()).slice(0, 250);
 
-  out.ownedGear = Array.from(new Set([...(incoming.ownedGear || []), ...(out.ownedGear || [])]));
-  out.equippedGear = Array.from(new Set([...(incoming.equippedGear || []), ...(out.equippedGear || [])]));
-  out.history = Array.from(new Set([...(incoming.history || []), ...(out.history || [])]));
+  out.ownedGear = Array.from(new Set([...(primary.ownedGear || []), ...(secondary.ownedGear || [])]));
+  out.equippedGear = Array.isArray(primary.equippedGear)
+    ? [...primary.equippedGear]
+    : [...(secondary.equippedGear || [])];
+  out.history = Array.from(new Set([...(primary.history || []), ...(secondary.history || [])]));
 
-  if (incoming.challengeTracker || out.challengeTracker) {
-    const bCt = out.challengeTracker || {};
-    const iCt = incoming.challengeTracker || {};
-    const mergedFullDayKeys = Array.from(new Set([...(iCt.weeklyFullDayKeys || []), ...(bCt.weeklyFullDayKeys || [])]));
-    out.challengeTracker = {
-      ...iCt,
-      ...bCt,
-      weeklyQuestsCompleted: Math.max(Number(bCt.weeklyQuestsCompleted) || 0, Number(iCt.weeklyQuestsCompleted) || 0),
-      weeklyFullDayKeys: mergedFullDayKeys,
-      weeklyFullDays: Math.max(mergedFullDayKeys.length, Number(bCt.weeklyFullDays) || 0, Number(iCt.weeklyFullDays) || 0),
-      weeklyActiveDays: Math.max(Number(bCt.weeklyActiveDays) || 1, Number(iCt.weeklyActiveDays) || 1),
-      monthlyQuestsCompleted: Math.max(Number(bCt.monthlyQuestsCompleted) || 0, Number(iCt.monthlyQuestsCompleted) || 0),
-      monthlyActiveDays: Math.max(Number(bCt.monthlyActiveDays) || 1, Number(iCt.monthlyActiveDays) || 1),
-      claimedWeeklyIds: Array.from(new Set([...(iCt.claimedWeeklyIds || []), ...(bCt.claimedWeeklyIds || [])])),
-      claimedMonthlyIds: Array.from(new Set([...(iCt.claimedMonthlyIds || []), ...(bCt.claimedMonthlyIds || [])]))
-    };
-  }
+  out.challengeTracker = {
+    ...(secondary.challengeTracker || {}),
+    ...(primary.challengeTracker || {})
+  };
 
-  if (!out.lastDailyBonusDate || (incoming.lastDailyBonusDate && incoming.lastDailyBonusDate > out.lastDailyBonusDate)) {
-    out.lastDailyBonusDate = incoming.lastDailyBonusDate || out.lastDailyBonusDate;
-  }
-
-  if (incoming.lastActiveDate && (!out.lastActiveDate || incoming.lastActiveDate > out.lastActiveDate)) {
-    out.lastActiveDate = incoming.lastActiveDate;
-  }
+  out.lastDailyBonusDate = primary.lastDailyBonusDate || secondary.lastDailyBonusDate || activeDate;
+  out.lastActiveDate = activeDate;
 
   return out;
 }
 
 function loadAndMigrateSave() {
-  let merged = null;
-  const keysToCheck = getAllSaveKeys();
+  const mainSave = parseSaveSafe(STORAGE_KEY);
+  const mirrorSave = parseSaveSafe(LATEST_MIRROR_KEY);
 
-  for (const key of keysToCheck) {
-    const raw = localStorage.getItem(key);
-    if (!raw) continue;
-    try {
-      const parsed = JSON.parse(raw);
-      if (!parsed || !parsed.character) continue;
-      merged = mergeTwoStates(merged, parsed);
-    } catch {
-      // Ignora salvataggi corrotti
-    }
+  let currentBest = null;
+  if (mainSave && mirrorSave) {
+    currentBest = compareSaveProgress(mirrorSave, mainSave) > 0 ? mirrorSave : mainSave;
+  } else {
+    currentBest = mainSave || mirrorSave;
   }
 
-  return merged;
+  // Se esiste già un salvataggio attivo principale/mirror, usiamo quello come base primaria
+  // e integriamo solo eventuali dati mancanti da chiavi legacy più vecchie senza sovrascrivere lo stato corrente.
+  if (currentBest) {
+    let result = JSON.parse(JSON.stringify(currentBest));
+    const legacyCandidates = [STORAGE_KEY, LATEST_MIRROR_KEY, ...LEGACY_KEYS]
+      .filter((k) => k !== STORAGE_KEY && k !== LATEST_MIRROR_KEY)
+      .map(parseSaveSafe)
+      .filter(Boolean);
+
+    for (const oldSave of legacyCandidates) {
+      if ((oldSave.lastActiveDate || "") <= (result.lastActiveDate || "")) {
+        if (!result.completedQuestLog?.length && oldSave.completedQuestLog?.length) {
+          result.completedQuestLog = oldSave.completedQuestLog;
+        }
+        if (!result.ownedGear?.length && oldSave.ownedGear?.length) {
+          result.ownedGear = oldSave.ownedGear;
+        }
+        if (!result.history?.length && oldSave.history?.length) {
+          result.history = oldSave.history;
+        }
+      } else {
+        result = mergeTwoStates(result, oldSave);
+      }
+    }
+    return result;
+  }
+
+  // Nessun salvataggio v2.1 / latest: cerca tra le chiavi legacy
+  let mergedLegacy = null;
+  for (const key of LEGACY_KEYS) {
+    const parsed = parseSaveSafe(key);
+    if (parsed) {
+      mergedLegacy = mergeTwoStates(mergedLegacy, parsed);
+    }
+  }
+  return mergedLegacy;
 }
 
 function ensureStateStructure() {
@@ -1273,6 +1302,9 @@ function ensureStateStructure() {
   const weekKey = getWeekKey(realTodayKey);
   const monthKey = getMonthKey(realTodayKey);
 
+  if (!state.lastActiveDate) {
+    state.lastActiveDate = realTodayKey;
+  }
   if (!state.lastDailyBonusDate) {
     state.lastDailyBonusDate = realTodayKey;
   }
@@ -1292,7 +1324,7 @@ function ensureStateStructure() {
 
   state.quests = state.quests.map((q) => {
     const key = `main_${q.id}`;
-    const isDone = isNewDay ? false : Boolean(dayMap[key]);
+    const isDone = isNewDay ? false : Boolean(dayMap[key] ?? q.completed);
     q.completed = isDone;
     if (isDone) dayMap[key] = true;
     return q;
@@ -1312,9 +1344,9 @@ function ensureStateStructure() {
     state.dailySlots.side2Id = state.dailySlots.side2Id || SECONDARY_QUEST_OPTIONS[1].id;
     state.dailySlots.hardId = state.dailySlots.hardId || HARD_QUEST_OPTIONS[0].id;
 
-    state.dailySlots.side1Completed = isNewDay ? false : Boolean(dayMap.side1);
-    state.dailySlots.side2Completed = isNewDay ? false : Boolean(dayMap.side2);
-    state.dailySlots.hardCompleted = isNewDay ? false : Boolean(dayMap.hard1);
+    state.dailySlots.side1Completed = isNewDay ? false : Boolean(dayMap.side1 ?? state.dailySlots.side1Completed);
+    state.dailySlots.side2Completed = isNewDay ? false : Boolean(dayMap.side2 ?? state.dailySlots.side2Completed);
+    state.dailySlots.hardCompleted = isNewDay ? false : Boolean(dayMap.hard1 ?? state.dailySlots.hardCompleted);
 
     if (state.dailySlots.side1Completed) dayMap.side1 = true;
     if (state.dailySlots.side2Completed) dayMap.side2 = true;
@@ -1411,7 +1443,6 @@ function unlogQuestCompletion(slotKey) {
   }
 }
 
-// FIX: scala anche statXp e attributi se si toglie la spunta
 function revertQuestReward(xpAmount, coinsAmount, statKey = null) {
   const xpPerLevel = getXpNeeded(state.character.difficulty);
   let remainingXpToRemove = Number(xpAmount) || 0;
@@ -1581,7 +1612,6 @@ function evaluateAutomaticChallengeRewards() {
   }
 }
 
-// FIX: weeklyFullDays tracciato per chiave data univoca
 function recordQuestProgressChange(delta) {
   const tz = state.character.timezone || "Europe/Rome";
   const todayKey = getLocalDateKey(tz);
@@ -1712,7 +1742,6 @@ function checkAutomaticDayRollover(notify = true) {
   }
 }
 
-// FIX: clock disaccoppiato da renderAll() e rollover controllato ogni 30s
 function startLiveClock() {
   if (clockInterval) clearInterval(clockInterval);
 
@@ -2825,8 +2854,12 @@ function saveState() {
   if (!state) return;
   ensureStateStructure();
   const serialized = JSON.stringify(state);
-  localStorage.setItem(STORAGE_KEY, serialized);
-  localStorage.setItem(LATEST_MIRROR_KEY, serialized);
+  try {
+    localStorage.setItem(STORAGE_KEY, serialized);
+    localStorage.setItem(LATEST_MIRROR_KEY, serialized);
+  } catch {
+    // Ignora eventuali quote piene o restrizioni storage
+  }
 }
 
 function showApp() {
